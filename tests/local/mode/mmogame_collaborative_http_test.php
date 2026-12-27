@@ -29,10 +29,12 @@ use mod_mmogame\local\mode\mmogame_collaborative_http as Http;
 use LogicException;
 use JsonException;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_http::class)]
 /**
  * Regression coverage for mmogame collaborative http.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_http
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_http::class)]
 final class mmogame_collaborative_http_test extends \basic_testcase {
     /**
      * Check HTTP envelopes, origin, commands and teacher POST validation.

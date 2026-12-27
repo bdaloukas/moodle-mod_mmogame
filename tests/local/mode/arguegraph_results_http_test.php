@@ -28,10 +28,12 @@ namespace mod_mmogame\local\mode;
 use mod_mmogame\local\mode\mmogame_collaborative_http as Http;
 use LogicException;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_http::class)]
 /**
  * Regression coverage for arguegraph results http.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_http
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_http::class)]
 final class arguegraph_results_http_test extends \basic_testcase {
     /**
      * Check read and export requests for historical ArgueGraph results.

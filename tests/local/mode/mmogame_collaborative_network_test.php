@@ -28,10 +28,12 @@ namespace mod_mmogame\local\mode;
 use mod_mmogame\local\mode\mmogame_collaborative_network as Network;
 use LogicException;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_network::class)]
 /**
  * Regression coverage for mmogame collaborative network.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_network
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_network::class)]
 final class mmogame_collaborative_network_test extends \basic_testcase {
     /**
      * Check CIDR, direct TLS, proxy rejection and loopback policy.

@@ -1,5 +1,13 @@
 # Changes
 
+## 2026122703 — 27 December 2026 (compatibility candidate)
+
+- Make Quiz reset orphan cleanup portable across MariaDB and PostgreSQL, including null activity IDs. Extend ADuel regression coverage to verify removal of both kinds of orphan records and preservation of another activity's records.
+- Exercise the native deletion/recycle-bin lifecycle on older Moodle branches via the legacy course API, retaining the synchronous and asynchronous round-trip assertions.
+- Provide matching PHPUnit 9 docblock and PHPUnit 11 attribute coverage metadata on all 29 test classes; keep both Moodle-CS branch checks strict.
+- Document the return value of the offline GUID erasure method without changing its sensitive-parameter protection. Remove one extra Gherkin blank line.
+- Retain the Moodle 4.5 minimum and the unified component version. No schema or JavaScript changes. Native revalidation is pending.
+
 ## 2026122702 — 27 December 2026 (compatibility candidate)
 
 - Declare Moodle 4.5 as the minimum on the activity and all eight game types. Native compatibility validation is pending.

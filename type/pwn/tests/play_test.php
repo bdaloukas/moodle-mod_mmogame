@@ -27,6 +27,7 @@ use mod_mmogame\local\database\mmogame_database_moodle;
 use mod_mmogame\local\lifecycle\activity_deletion;
 use mod_mmogame\local\mmogame;
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Test the arithmetic engine and the public station API on real activities.
  *
@@ -34,8 +35,9 @@ use mod_mmogame\local\mmogame;
  * @category test
  * @copyright 2026 Vasilis Daloukas
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ *
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class play_test extends \advanced_testcase {
     /**
      * Exercise real parent locks with committed fixtures.

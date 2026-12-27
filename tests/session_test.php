@@ -30,10 +30,12 @@ use mod_mmogame\external\start_sessions;
 use mod_mmogame\local\legacy_access;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Tests session creation and optional appearance data against Moodle.
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class session_test extends \advanced_testcase {
     /**
      * Verify the legacy single- and multi-session service contracts.

@@ -27,10 +27,12 @@ namespace mod_mmogame\local\mode;
 
 use mod_mmogame\local\mode\mmogame_collaborative_catalog as Catalog;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_catalog::class)]
 /**
  * Regression coverage for collaborative catalog integration.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_catalog
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_catalog::class)]
 final class collaborative_catalog_integration_test extends \advanced_testcase {
     /**
      * Check the installed avatar, palette and language inventories.

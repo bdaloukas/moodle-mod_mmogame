@@ -35,13 +35,18 @@ use core_external\external_api;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
 
-/**
- * Test Majority/Unanimity through both supported station identity mechanisms.
- */
 #[CoversClass(Api::class)]
 #[CoversClass(Store::class)]
 #[CoversClass(Round::class)]
 #[CoversClass(Guid::class)]
+/**
+ * Test Majority/Unanimity through both supported station identity mechanisms.
+ *
+ * @covers \mod_mmogame\external\collaboration_round
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_store
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_round
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_guid
+ */
 final class collaborative_gameplay_test extends \advanced_testcase {
     /**
      * Store requires real transactions, without an enclosing PHPUnit transaction.

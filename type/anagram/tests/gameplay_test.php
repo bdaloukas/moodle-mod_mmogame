@@ -33,14 +33,16 @@ use mod_mmogame\local\database\mmogame_database_moodle;
 use mod_mmogame\local\mmogame;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Anagram regression tests against Moodle's database and external return schemas.
  *
  * @package mmogametype_anagram
  * @copyright 2026 Vasilis Daloukas
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class gameplay_test extends \advanced_testcase {
     /**
      * Create a game, an optional set of short answers and a multi-player station.

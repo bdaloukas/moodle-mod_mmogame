@@ -29,9 +29,6 @@ use mod_mmogame\local\selection\mmogame_selection;
 use mod_mmogame\local\selection\mmogame_selection_irt;
 use mod_mmogame\local\selection\mmogame_selection_heuristic;
 
-/**
- * Pure tests of shared adaptive ranking and additional question reports.
- */
 #[\PHPUnit\Framework\Attributes\CoversClass(mmogame_arguegraph_practice::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(mmogame_arguegraph_phase2::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(mmogame_arguegraph_roster::class)]
@@ -42,6 +39,20 @@ use mod_mmogame\local\selection\mmogame_selection_heuristic;
 #[\PHPUnit\Framework\Attributes\CoversClass(mmogame_selection::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(mmogame_selection_irt::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(mmogame_selection_heuristic::class)]
+/**
+ * Pure tests of shared adaptive ranking and additional question reports.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_practice
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_phase2
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_roster
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_scoring
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_csv
+ * @covers \mod_mmogame\local\backup\arguegraph_history
+ * @covers \mod_mmogame\local\backup\arguegraph_history_validator
+ * @covers \mod_mmogame\local\selection\mmogame_selection
+ * @covers \mod_mmogame\local\selection\mmogame_selection_irt
+ * @covers \mod_mmogame\local\selection\mmogame_selection_heuristic
+ */
 final class arguegraph_practice_test extends \basic_testcase {
     /**
      * Verify the ranking priorities and Rasch gradient are shared with normal selection.

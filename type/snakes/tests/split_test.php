@@ -32,6 +32,7 @@ use mod_mmogame\local\lifecycle\activity_deletion;
 use mod_mmogame\local\mmogame;
 use mod_mmogame\local\type_registry;
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Snakes Split tests using Moodle question versions, admission, scoring and cleanup.
  *
@@ -39,8 +40,9 @@ use mod_mmogame\local\type_registry;
  * @category test
  * @copyright 2026 Vasilis Daloukas
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ *
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class split_test extends \advanced_testcase {
     /**
      * Build a course with editable, real Moodle questions.

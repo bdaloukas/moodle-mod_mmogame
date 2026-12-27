@@ -27,10 +27,12 @@ namespace mod_mmogame\local\mode;
 
 use mod_mmogame\local\mode\mmogame_collaborative_bank as Bank;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_bank::class)]
 /**
  * Regression coverage for mmogame collaborative bank.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_bank
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_bank::class)]
 final class mmogame_collaborative_bank_test extends \basic_testcase {
     /**
      * Check acceptance of HTML and plain text only.

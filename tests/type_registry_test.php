@@ -29,10 +29,12 @@ use mod_mmogame\local\type_registry;
 use mod_mmogame\local\mode_definition;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Verify discovery, preserved modes and admission constraints.
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class type_registry_test extends \advanced_testcase {
     /**
      * Verify that installed Quiz retains its stored mode names and legacy launch classes.

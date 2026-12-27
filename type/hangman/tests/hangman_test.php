@@ -28,14 +28,16 @@ use mod_mmogame\local\type_registry;
 use mod_mmogame\privacy\account_export;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Hangman contract and gameplay tests against real Moodle question, user and module records.
  *
  * @package mmogametype_hangman
  * @copyright 2026 Vasilis Daloukas
  * @license https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class hangman_test extends \advanced_testcase {
     /**
      * Prepare a site with transaction boundaries controlled by MMOGame.

@@ -62,8 +62,8 @@ function mmogametype_quiz_reset_userdata(object $data, string $ids): void {
 
     if (!empty($data->reset_mmogame_deleted_course)) {
         foreach ($a as $table) {
-            $sql = "DELETE FROM {" . $table . "} t WHERE NOT EXISTS (SELECT * FROM {mmogame} g WHERE t.mmogameid=g.id)";
-            $DB->execute($sql);
+            // The activity ID is a non-null primary key. Include null orphan IDs explicitly.
+            $DB->delete_records_select($table, 'mmogameid IS NULL OR mmogameid NOT IN (SELECT id FROM {mmogame})');
         }
     }
 }

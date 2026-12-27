@@ -29,10 +29,12 @@ use mod_mmogame\local\mode\mmogame_arguegraph_matching as Matchmaker;
 use InvalidArgumentException;
 use LogicException;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_arguegraph_matching::class)]
 /**
  * Regression coverage for mmogame arguegraph matching.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_matching
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_arguegraph_matching::class)]
 final class mmogame_arguegraph_matching_test extends \basic_testcase {
     /**
      * Check Hamming distance, the lexicographic objective and invalid inputs.

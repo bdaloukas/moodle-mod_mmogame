@@ -1,6 +1,6 @@
 # Game type architecture and historical contracts
 
-Current compatibility candidate: **2026122702**. The design and implementation notes below retain historical milestones for maintainers. For the current tested scope and remaining acceptance checks see [release validation](release_validation.md). The optional development fixture described in the historical notes is not distributed.
+Current compatibility candidate: **2026122703**. The design and implementation notes below retain historical milestones for maintainers. For the current tested scope and remaining acceptance checks see [release validation](release_validation.md). The optional development fixture described in the historical notes is not distributed.
 
 ## Contract
 

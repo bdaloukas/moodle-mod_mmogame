@@ -38,10 +38,12 @@ use mod_mmogame\local\database\mmogame_database_moodle;
 use mod_mmogame\local\mmogame;
 use mod_mmogame\local\type_registry;
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Test native question creation and the same locked services used by Moodle AJAX.
+ *
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class gameplay_test extends \advanced_testcase {
     /** @var array Greek fixtures indexed by clue. */
     private const WORDS = ['Αχαΐα' => 'Πάτρα', 'Αττική' => 'Αθήνα', 'Κρήτη' => 'Χανιά', 'Θεσσαλία' => 'Λάρισα',

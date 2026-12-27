@@ -29,11 +29,14 @@ use mod_mmogame\local\mode\mmogame_collaborative_round as Round;
 use mod_mmogame\local\mode\mmogame_collaborative_access as Access;
 use InvalidArgumentException;
 
-/**
- * Regression coverage for mmogame collaborative access.
- */
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_access::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_round::class)]
+/**
+ * Regression coverage for mmogame collaborative access.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_access
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_round
+ */
 final class mmogame_collaborative_access_test extends \basic_testcase {
     /**
      * Check station identity, ordering, response privacy and final projection.

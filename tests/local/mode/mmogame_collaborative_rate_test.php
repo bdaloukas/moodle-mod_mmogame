@@ -31,11 +31,14 @@ use LogicException;
 use RuntimeException;
 use JsonException;
 
-/**
- * Regression coverage for mmogame collaborative rate.
- */
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_rate::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_throttled::class)]
+/**
+ * Regression coverage for mmogame collaborative rate.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_rate
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_throttled
+ */
 final class mmogame_collaborative_rate_test extends \advanced_testcase {
     /**
      * Check expiry, failure accounting, independent scopes and corrupted files.

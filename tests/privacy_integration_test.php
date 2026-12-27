@@ -41,9 +41,6 @@ use mod_mmogame\privacy\erasure_preflight;
 use mmogametype_quiz\privacy\provider as quiz_provider;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * Tests using isolated real Moodle records and native privacy APIs.
- */
 #[CoversClass(provider::class)]
 #[CoversClass(quiz_provider::class)]
 #[CoversClass(account_export::class)]
@@ -52,6 +49,18 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(erasure_preflight::class)]
 #[CoversClass(\mod_mmogame\privacy\shared_erasure_review::class)]
 #[CoversClass(\mod_mmogame\local\lifecycle\activity_deletion::class)]
+/**
+ * Tests using isolated real Moodle records and native privacy APIs.
+ *
+ * @covers \mod_mmogame\privacy\provider
+ * @covers \mmogametype_quiz\privacy\provider
+ * @covers \mod_mmogame\privacy\account_export
+ * @covers \mod_mmogame\privacy\account_erasure
+ * @covers \mod_mmogame\privacy\solo_derived_erasure
+ * @covers \mod_mmogame\privacy\erasure_preflight
+ * @covers \mod_mmogame\privacy\shared_erasure_review
+ * @covers \mod_mmogame\local\lifecycle\activity_deletion
+ */
 final class privacy_integration_test extends \advanced_testcase {
     /**
      * Verify the complete bilingual metadata inventory through the real Moodle API.

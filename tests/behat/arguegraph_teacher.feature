@@ -35,7 +35,6 @@ Feature: ArgueGraph teacher controls and empty session history
     And I follow "Back to teacher control"
     And "Configure phase one" "button" should exist
 
-
   @javascript
   Scenario: Configure a fixed-count session and inspect saved history
     When I follow "ArgueGraph quiz"

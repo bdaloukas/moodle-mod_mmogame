@@ -35,10 +35,12 @@ use mod_mmogame\local\mode\mmogame_collaborative_catalog as Catalog;
 use mod_mmogame\privacy\provider as Privacy;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Verify private participant history transport and rejection of unsupported data.
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class participant_backup_test extends \advanced_testcase {
     /**
      * Use real transactions rather than the PHPUnit outer rollback transaction.

@@ -1,6 +1,39 @@
-# Release validation — 2026122702
+# Release validation — 2026122703
 
-## Compatibility candidate (2026122702) — native regression pending
+## Compatibility candidate (2026122703) — native revalidation pending
+
+The GitHub Actions run 140794222610 for 2026122702 installed all eleven
+Moodle/PHP/database combinations successfully and passed PHP lint in all
+eleven. Full PHPUnit completed in four jobs:
+
+| Moodle | PHP | Database | Tests |
+| --- | --- | --- | --- |
+| 4.5 | 8.3 | MariaDB | 436/439; three errors |
+| 5.1 | 8.2 | PostgreSQL | 437/439; two errors |
+| 5.1 | 8.4 | MariaDB | 436/439; three errors |
+| 5.3 | 8.3 | PostgreSQL | 439/439; 33,166 assertions |
+
+The other seven PHPUnit jobs and Behat stages were cancelled before
+completion. The separate JavaScript job passed 48 Node checks and 54
+browser layout checks. The functional errors concerned a MariaDB DELETE
+alias and an unavailable course-module deletion API in older Moodle.
+The 2026122703 changes address both and add assertions to an existing
+ADuel test (expected full test count remains 439).
+
+Local checks for 2026122703: PHP syntax (351 files), Moodle-CS in 405 and
+503 branch modes (zero findings), and four Node scripts (48 checks).
+Native Moodle tests on the corrected candidate have not yet been run.
+The GitHub-only workflow is supplied separately and disables cancellation
+of an active run by a newer run. All required checks remain strict.
+
+Remaining static analysis: the prior GitHub run reported PHPDoc parameter
+parsing at erase_offline (the return annotation is now present; the
+SensitiveParameter attribute is retained), existing AMD ESLint and CSS
+lint findings, and advisory PHPMD complexity findings. The Gherkin
+extra blank line was removed. PHPDoc and Grunt must be rerun before a
+fully green CI result can be claimed.
+
+## Compatibility candidate (2026122702) — original scope and local checks
 
 All nine component versions are 2026122702. Minimum core version 2024100700
 (Moodle 4.5). Target branches: 4.5, 5.1, 5.2 and 5.3; 5.0 receives a

@@ -28,9 +28,6 @@ namespace mod_mmogame\local\mode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
 
-/**
- * Reuse the standalone regression scenarios with real Moodle transactions.
- */
 #[CoversClass(mmogame_collaborative_store::class)]
 #[CoversClass(mmogame_arguegraph_roster::class)]
 #[CoversClass(mmogame_arguegraph_browser::class)]
@@ -47,6 +44,26 @@ use stdClass;
 #[CoversClass(\mod_mmogame\local\backup\settings::class)]
 #[CoversClass(\mod_mmogame\local\backup\empty_userinfo::class)]
 #[CoversClass(\mod_mmogame\local\lifecycle\activity_deletion::class)]
+/**
+ * Reuse the standalone regression scenarios with real Moodle transactions.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_store
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_roster
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_browser
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_guid
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_phase2
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_practice
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_scoring
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_csv
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_results
+ * @covers \mod_mmogame\local\mode\mmogame_arguegraph_audit
+ * @covers \mod_mmogame\local\backup\history_transport
+ * @covers \mod_mmogame\local\backup\restored_history
+ * @covers \mod_mmogame\local\backup\arguegraph_history_validator
+ * @covers \mod_mmogame\local\backup\settings
+ * @covers \mod_mmogame\local\backup\empty_userinfo
+ * @covers \mod_mmogame\local\lifecycle\activity_deletion
+ */
 final class arguegraph_integration_test extends \advanced_testcase {
     /**
      * Prepare a disposable database without an enclosing transaction.
@@ -1326,6 +1343,24 @@ final class arguegraph_integration_test extends \advanced_testcase {
     }
 
     /**
+     * Delete an activity via the native lifecycle API available on this Moodle branch.
+     *
+     * @param int $courseid Course ID.
+     * @param int $cmid Course module ID.
+     * @param bool $async Whether to request asynchronous deletion.
+     */
+    private function delete_course_module(int $courseid, int $cmid, bool $async): void {
+        global $CFG;
+        $actions = \core_courseformat\formatactions::cm($courseid);
+        if (method_exists($actions, 'delete')) {
+            $actions->delete($cmid, $async);
+        } else {
+            require_once($CFG->dirroot . '/course/lib.php');
+            course_delete_module($cmid, $async);
+        }
+    }
+
+    /**
      * Exercise the real core lifecycle and verify the restored activity has no learner data.
      *
      * @param bool $async Whether to exercise asynchronous deletion.
@@ -1360,7 +1395,7 @@ final class arguegraph_integration_test extends \advanced_testcase {
             $oldqueue = $DB->get_records('task_adhoc', null, 'id ASC');
             $before = serialize($this->snapshot($gid));
             $uid = (int)$USER->id;
-            \core_courseformat\formatactions::cm($game->course)->delete($cm->id, true);
+            $this->delete_course_module((int)$game->course, (int)$cm->id, true);
             $this->assertEquals(1, $DB->get_field('course_modules', 'deletioninprogress', ['id' => $cm->id]));
             $this->assertSame($before, serialize($this->snapshot($gid)));
             $this->assertEmpty($bin->get_items());
@@ -1387,7 +1422,7 @@ final class arguegraph_integration_test extends \advanced_testcase {
             $this->assertFalse($DB->record_exists('task_adhoc', ['id' => $row->id]));
             $this->setAdminUser();
         } else {
-            \core_courseformat\formatactions::cm($game->course)->delete($cm->id, false);
+            $this->delete_course_module((int)$game->course, (int)$cm->id, false);
         }
         $this->assertFalse($DB->record_exists('course_modules', ['id' => $cm->id]));
         $this->assertFalse($DB->record_exists('mmogame', ['id' => $gid]));

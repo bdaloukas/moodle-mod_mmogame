@@ -38,10 +38,12 @@ use mod_mmogame\local\irt\report_filter;
 use mod_mmogame\local\mmogame;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Exercises real game and external API implementations in the test database.
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class gameplay_test extends \advanced_testcase {
     /**
      * An empty question bank produces no attempt for either selection algorithm.
@@ -207,10 +209,36 @@ final class gameplay_test extends \advanced_testcase {
         $this->assertSame(1, $ranking['count']);
         $this->assertCount(1, json_decode($ranking['results'], true, 512, JSON_THROW_ON_ERROR));
         require_once($CFG->dirroot . '/mod/mmogame/type/quiz/lib.php');
+        // Orphan cleanup must delete both missing and null activity IDs, but preserve other games.
+        [$other, $otherids] = $this->create_game('aduel', 'heuristic');
+        $otherkey = $this->start_one($other);
+        $other->update_state(1);
+        $otherattempt = $this->request_attempt($otherkey, $otherids);
+        $this->decode(set_answer::execute($otherkey, $otherattempt, (string)$otherids[0], ''));
+        $missingid = 1 + (int)$DB->get_field_sql('SELECT MAX(id) FROM {mmogame}');
+        $orphans = [];
+        $preserved = [];
+        foreach (['mmogame_quiz_attempts', 'mmogame_aa_grades'] as $table) {
+            $rows = $DB->get_records($table, ['mmogameid' => $other->get_id()]);
+            $this->assertNotEmpty($rows);
+            $preserved[$table] = $rows;
+            $fixture = clone reset($rows);
+            unset($fixture->id);
+            foreach ([null, $missingid] as $orphanid) {
+                $fixture->mmogameid = $orphanid;
+                $orphans[$table][] = $DB->insert_record($table, $fixture);
+            }
+        }
         $reset = (object)['reset_mmogame_all' => 1, 'reset_mmogame_deleted_course' => 1];
         mmogametype_quiz_reset_userdata($reset, (string)$game->get_id());
         $this->assertFalse($DB->record_exists('mmogame_quiz_attempts', ['mmogameid' => $game->get_id()]));
         $this->assertFalse($DB->record_exists('mmogame_aa_grades', ['mmogameid' => $game->get_id()]));
+        foreach ($orphans as $table => $rowids) {
+            foreach ($rowids as $rowid) {
+                $this->assertFalse($DB->record_exists($table, ['id' => $rowid]));
+            }
+            $this->assertEquals($preserved[$table], $DB->get_records($table, ['mmogameid' => $other->get_id()]));
+        }
     }
 
     /**

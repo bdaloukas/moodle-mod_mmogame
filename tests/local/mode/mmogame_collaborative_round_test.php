@@ -29,10 +29,12 @@ use mod_mmogame\local\mode\mmogame_collaborative_round as Round;
 use InvalidArgumentException;
 use LogicException;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_round::class)]
 /**
  * Regression coverage for mmogame collaborative round.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_round
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_round::class)]
 final class mmogame_collaborative_round_test extends \basic_testcase {
     /**
      * Exhaust all 672 initial voting combinations for both rules.

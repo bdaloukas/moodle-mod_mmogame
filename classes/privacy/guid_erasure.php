@@ -163,6 +163,7 @@ final class guid_erasure {
      * @param int $guidid GUID identity identifier.
      * @param string $credential Participant or station credential.
      * @param int $testfailafter Test-only failure injection threshold.
+     * @return array Counts of erased or updated records by table.
      */
     public static function erase_offline(
         \context $context,

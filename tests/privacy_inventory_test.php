@@ -25,10 +25,12 @@
 
 namespace mod_mmogame;
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Check the reviewed privacy schema inventory against the code and installed database.
+ *
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class privacy_inventory_test extends \advanced_testcase {
     /**
      * Read the reviewed per-component inventory and verify the actual XMLDB table and field declarations.

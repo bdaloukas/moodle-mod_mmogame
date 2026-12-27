@@ -24,6 +24,7 @@ use mod_mmogame\local\mmogame;
 use mod_mmogame\local\type_registry;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Exercise the installed eight-type release as one system with real Moodle accounts.
  *
@@ -31,8 +32,9 @@ use PHPUnit\Framework\Attributes\CoversNothing;
  * @category test
  * @copyright 2026 Vasilis Daloukas
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class release_boundary_test extends \advanced_testcase {
     /** @var string[] Shipped game types, excluding the optional test fixture. */
     private const TYPES = ['anagram', 'crossword', 'hangman', 'pwn', 'quiz', 'snakes', 'syllable', 'wordsearch'];

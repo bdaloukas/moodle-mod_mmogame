@@ -30,10 +30,12 @@ use mod_mmogame\local\qbank\question_pool_access;
 use mod_mmogame\local\mode\mmogame_collaborative_bank;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
+#[CoversNothing]
 /**
  * Verify the generator against the Moodle question bank and module APIs.
+ *
+ * @coversNothing
  */
-#[CoversNothing]
 final class generator_test extends \advanced_testcase {
     /**
      * Each category belongs to a question bank in the requested course.

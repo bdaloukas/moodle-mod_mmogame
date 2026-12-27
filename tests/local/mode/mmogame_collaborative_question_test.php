@@ -29,11 +29,14 @@ use mod_mmogame\local\mode\mmogame_collaborative_round as Round;
 use mod_mmogame\local\mode\mmogame_collaborative_question as Question;
 use InvalidArgumentException;
 
-/**
- * Regression coverage for mmogame collaborative question.
- */
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_question::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\mod_mmogame\local\mode\mmogame_collaborative_round::class)]
+/**
+ * Regression coverage for mmogame collaborative question.
+ *
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_question
+ * @covers \mod_mmogame\local\mode\mmogame_collaborative_round
+ */
 final class mmogame_collaborative_question_test extends \basic_testcase {
     /**
      * Check snapshots, hidden grades, scoring and invalid questions.
