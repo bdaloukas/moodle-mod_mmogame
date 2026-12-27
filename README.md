@@ -1,6 +1,6 @@
 # Octopus Learning Games for Moodle
 
-**Component:** `mod_mmogame` · **Release:** `2026122705` · **Maturity:** Alpha
+**Component:** `mod_mmogame` · **Release:** `2026122706` · **Maturity:** Alpha
 
 Octopus Learning Games is a Moodle activity for game-based practice. Teachers
 create educational games from their Moodle question banks, manage play and
@@ -122,8 +122,17 @@ permission checks remain pending.
 The subsequent 2026122704 GitHub Actions run confirmed native functional
 compatibility with the tested Moodle 4.5–5.3 combinations (4,829 PHPUnit and
 858 Behat executions passed), plus 48 Node and 58 browser-layout checks.
-Current 2026122705 local tests passed 52 Node checks; native Moodle, browser
-and official lint revalidation remain pending.
+The 2026122705 GitHub Actions run again passed all eleven native functional
+jobs (4,829 PHPUnit tests, 365,068 assertions, 858 Behat scenarios and
+10,043 steps), 52 Node and 58 browser-layout checks. ESLint, Stylelint,
+Gherkin and Moodle-CS reported no findings. The only required CI failures
+were stale AMD builds and a Moodlecheck 1.3.2 attribute-parser false positive.
+For 2026122706, the official Moodle Grunt toolchains for 4.5, 5.2 and 5.3
+produced identical AMD builds and maps; 5.0 and 5.1 use the same locked AMD
+toolchain as 4.5. Local Node and Chromium tests passed 52/52 and 58/58.
+The separate GitHub workflow includes a narrowly scoped checker parser
+correction; the actual SensitiveParameter attribute remains intact.
+Native Moodle revalidation of this candidate is pending.
 These checks are evidence of regression coverage,
 not a blanket guarantee of security, accessibility, compatibility or GDPR
 compliance. See the [validation record](docs/release_validation.md) and

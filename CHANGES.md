@@ -1,5 +1,13 @@
 # Changes
 
+## 2026122706 — 27 December 2026 (compatibility candidate)
+
+- Record the 2026122705 GitHub Actions functional results: 439 PHPUnit tests and 78 Behat scenarios passed in each of eleven environments, with 52 Node and 58 Chromium checks and no Moodle-CS, ESLint, Stylelint or Gherkin findings.
+- Rebuild all five shared AMD modules and source maps using the official Moodle Grunt toolchain. Identical artifacts were produced by the Moodle 4.5, 5.2 and 5.3 toolchains; Moodle 5.0 and 5.1 share the 4.5 AMD configuration and dependency lock.
+- Confirm the Moodlecheck 1.3.2 false positive by reproducing its token parsing. In the separate GitHub workflow only, correct the exact SensitiveParameter token sequence in that checker version; keep the strict PHPDoc check and all plugin PHPDoc and sensitive-parameter protection intact.
+- Local validation: 52 Node checks, 58 Chromium checks, official Grunt including ESLint, Gherkin and Stylelint, and all five patched Moodlecheck rules on 351 PHP files passed. Native Moodle matrix revalidation is pending.
+- Synchronise all nine component versions; no gameplay source, database schema, scoring, privacy code or test source changes.
+
 ## 2026122705 — 27 December 2026 (compatibility candidate)
 
 - Record the full 2026122704 functional compatibility matrix: 439 PHPUnit tests and 78 Behat scenarios passed in all eleven jobs.

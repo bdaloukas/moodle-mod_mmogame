@@ -1,4 +1,44 @@
-# Release validation — 2026122705
+# Release validation — 2026122706
+
+## Compatibility candidate (2026122706) — native revalidation pending
+
+The GitHub Actions archive logs_140895830015.zip for 2026122705 confirms
+439 PHPUnit tests (33,188 assertions) and 78 Behat scenarios (913 steps)
+in each of the eleven Moodle 4.5–5.3 / PHP / database configurations
+listed below. Totals: 4,829 tests, 365,068 assertions, 858 scenarios and
+10,043 steps. Separate jobs passed 52 JavaScript and 58 Chromium checks.
+PHP syntax, Moodle-CS, ESLint, Stylelint, Gherkin and the other required
+checks passed apart from PHPDoc and Grunt's generated-file freshness check.
+PHPMD remained advisory (845 findings).
+
+2026122706 local validation:
+
+- Official Moodle 5.3 Grunt, Node 22.24.0, lockfile matching the current
+  stable branch: all five shared AMD modules and all five source maps
+  rebuilt; identical hashes after a second run. ESLint, Gherkin and
+  Stylelint passed with no findings.
+- Official Moodle 4.5 and 5.2 AMD tasks with their matching dependency
+  locks generated identical bytes for all ten artifacts. The AMD task,
+  Babel module-naming plugin, package.json and npm-shrinkwrap.json match
+  across the 4.5, 5.0 and 5.1 branches. Native GitHub CI remains the
+  final verification for each complete installation.
+- All source-map sourcesContent entries exactly match their source files.
+  52/52 Node regression checks and 58/58 Chromium layout checks passed
+  using the new shared AMD builds.
+- The unmodified Moodlecheck 1.3.2 parses the credential's declared type
+  as attribute tokens plus string, which causes the false positive.
+  The separate CI workflow corrects only the simple SensitiveParameter
+  token sequence in the parser of that specific checker version, leaving
+  the plugin untouched. All five Moodlecheck rule callbacks passed on
+  351 PHP files after the correction; an intentionally incorrect
+  documented credential type still failed the relevant rule. The
+  unpatched external checker may still report this false positive.
+  All actual PHPDoc tags and the original SensitiveParameter attribute
+  are unchanged. Strict max-warnings=0 and the complete CI matrix remain.
+- All nine component versions are synchronised to 2026122706. No
+  changes to gameplay source, PHP business logic, database schema, or
+  regression test source. Manual acceptance and media permission checks
+  are still pending.
 
 ## Compatibility candidate (2026122705) — native revalidation pending
 
