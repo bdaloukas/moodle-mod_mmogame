@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="mod/mmogame/type/anagram/db" VERSION="20261214" COMMENT="XMLDB file for Moodle MMOGame Anagram"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+  <TABLES>
+
+    <TABLE NAME="mmogame_anagram_attempts" COMMENT="mmogame_anagram_attempts">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="mmogameid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="auserid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="numgame" TYPE="int" LENGTH="10" DEFAULT="0" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="numteam" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="numattempt" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="numqueryround" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Question number within the round"/>
+        <FIELD NAME="queryid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="useranswerid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="useranswer" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="iscorrect" TYPE="int" LENGTH="1" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="layout" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timestart" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timeclose" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timeanswer" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="!=0 means it is finished"/>
+        <FIELD NAME="grade" TYPE="float" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="theta" TYPE="float" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="difficulty" TYPE="float" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="tools" TYPE="int" LENGTH="2" NOTNULL="false" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="attemptkey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="mmogameidnumgameauseridtimeanswer" UNIQUE="false" FIELDS="mmogameid,numgame,auserid,timeanswer"/>
+        <INDEX NAME="auseridmmogameidattemptkey" UNIQUE="false" FIELDS="auserid,mmogameid,attemptkey"/>
+        <INDEX NAME="mmogameidnumgamenumteamauseridtimeanswernumattempt" UNIQUE="false" FIELDS="mmogameid, numgame, numteam, auserid, timeanswer, numattempt"/>
+        <INDEX NAME="mmogameidnumgamenumteamnumattemptauserid" UNIQUE="false" FIELDS="mmogameid, numgame, numteam, numattempt, auserid"/>
+        <INDEX NAME="stationword" UNIQUE="false" FIELDS="mmogameid,numgame,numqueryround"/>
+      </INDEXES>
+    </TABLE>
+
+  </TABLES>
+</XMLDB>

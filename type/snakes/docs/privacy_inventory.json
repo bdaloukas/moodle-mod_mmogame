@@ -1,0 +1,32 @@
+{
+  "baseline": "2026121700 / MMOGame 15.0 RC1 - Privacy validation 6",
+  "schema_sha256": {
+    "db/install.xml": "34ad2fc05b23c54f5ae75fc13758e5f270594b1f093c98a6ef9c1f4c6607facf"
+  },
+  "tables": {
+    "mmogame_snakes_boards": {
+      "source": "db/install.xml",
+      "classification": "personal_learning_and_secret",
+      "relationship": "mmogameid + numgame + auserid + numattempt",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "auserid",
+        "numattempt",
+        "attemptkey",
+        "layout",
+        "revision",
+        "mistakes",
+        "grade",
+        "timestart",
+        "timeanswer",
+        "roundid",
+        "square",
+        "steps"
+      ],
+      "proposed_deletion": "Parent-approved account erasure only for disabled, unambiguously individual Moodle accounts (Alone, Moodle question bank, heuristic or online IRT); reject shared, GUID or ambiguous ownership. Preserve other actors and learned IRT calibration.",
+      "proposed_export": "Account-linked individual result summaries for the supported private modes. No credentials, raw layouts, question snapshots or shared learner details. Counts only for ambiguous or shared seats."
+    }
+  }
+}

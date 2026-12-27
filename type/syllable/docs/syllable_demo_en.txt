@@ -1,0 +1,23 @@
+::Syllable 01::A long yellow fruit with a peel. {=BA-NA-NA}
+
+::Syllable 02::You can see its colours in the sky after rain. {=RAIN-BOW}
+
+::Syllable 03::A small animal with long ears that hops. {=RAB-BIT}
+
+::Syllable 04::You use it to write and can erase its marks. {=PEN-CIL}
+
+::Syllable 05::A fruit that grows on a tree and can be red or green. {=AP-PLE}
+
+::Syllable 06::This large grey animal has a trunk. {=EL-E-PHANT}
+
+::Syllable 07::You open it to let fresh air into a room. {=WIN-DOW}
+
+::Syllable 08::A colourful insect that starts life as a caterpillar. {=BUT-TER-FLY}
+
+::Syllable 09::You hold it over your head when it rains. {=UM-BREL-LA}
+
+::Syllable 10::A person who helps pupils learn at school. {=TEACH-ER}
+
+::Syllable 11::A vehicle with two wheels and pedals. {=BI-CY-CLE}
+
+::Syllable 12::A machine with a screen and a keyboard for work or play. {=COM-PU-TER}

@@ -1,0 +1,23 @@
+::Snakes 01::How many sides does a hexagon have? {=Six ~Five ~Seven ~Eight}
+
+::Snakes 02::Which animal is a mammal? {=Dolphin ~Shark ~Sea bream ~Octopus}
+
+::Snakes 03::Which city is the capital of Greece? {=Athens ~Patras ~Sparta ~Thessaloniki}
+
+::Snakes 04::How many minutes are in half an hour? {=30 ~15 ~45 ~60}
+
+::Snakes 05::Which part of a plant takes in water from the soil? {=The roots ~The flower ~The fruit ~The seed}
+
+::Snakes 06::Which sea lies between Greece and Italy? {=The Ionian Sea ~The Aegean Sea ~The Baltic Sea ~The Black Sea}
+
+::Snakes 07::Who was the king of Ithaca in the Odyssey? {=Odysseus ~Achilles ~Priam ~Menelaus}
+
+::Snakes 08::Which instrument measures temperature? {=Thermometer ~Compass ~Clock ~Scales}
+
+::Snakes 09::Earth moves around the Sun. {TRUE}
+
+::Snakes 10::A square has five sides. {FALSE}
+
+::Snakes 11::Write the sum of 18 and 7 in digits. {=25}
+
+::Snakes 12::Which city is the capital of Achaia? {=Patras =Patra}

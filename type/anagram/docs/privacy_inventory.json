@@ -1,0 +1,37 @@
+{
+  "baseline": "Anagram 2026121523 / MMOGame 15.0 RC1",
+  "schema_sha256": {
+    "db/install.xml": "50cf2b31fa4af8a06e4c5f90b631113792ddc5a7e8c7dcc362caa04de0332e91"
+  },
+  "tables": {
+    "mmogame_anagram_attempts": {
+      "source": "db/install.xml",
+      "classification": "personal_learning_and_secret",
+      "relationship": "mmogameid + numgame + auserid + queryid; attemptkey",
+      "fields": [
+        "id",
+        "mmogameid",
+        "auserid",
+        "numgame",
+        "numteam",
+        "numattempt",
+        "numqueryround",
+        "queryid",
+        "useranswerid",
+        "useranswer",
+        "iscorrect",
+        "layout",
+        "timestart",
+        "timeclose",
+        "timeanswer",
+        "grade",
+        "theta",
+        "difficulty",
+        "tools",
+        "attemptkey"
+      ],
+      "proposed_deletion": "Delete scoped attempts only after the parent lifecycle or approved privacy preflight; shared modes require separate review.",
+      "proposed_export": "Individual Alone answers, times and scores after ownership checks. Omit layout, tokens and keys. Shared modes expose counts only."
+    }
+  }
+}

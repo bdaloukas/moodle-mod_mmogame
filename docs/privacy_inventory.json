@@ -1,0 +1,386 @@
+{
+  "baseline": "2026122701 / Octopus Learning Games (answer-specific feedback setting)",
+  "schema_sha256": {
+    "db/install.xml": "c50bb6217dc92067f61ca73ad33dec500f03192e19821aff36c8eeac82021e4e"
+  },
+  "tables": {
+    "mmogame": {
+      "source": "db/install.xml",
+      "classification": "configuration_and_secret",
+      "relationship": "course; id is activity key",
+      "fields": [
+        "id",
+        "name",
+        "course",
+        "intro",
+        "introformat",
+        "language",
+        "qbank",
+        "qbankparams",
+        "subcategories",
+        "modeparams",
+        "selection",
+        "selectionsort",
+        "numgame",
+        "type",
+        "mode",
+        "kinduser",
+        "pin",
+        "enabled",
+        "striptags",
+        "specificfeedback"
+      ],
+      "proposed_deletion": "Keep configuration; revoke/rotate PIN when appropriate",
+      "proposed_export": "Context description only; never PIN or unrestricted free text"
+    },
+    "mmogame_aa_users": {
+      "source": "db/install.xml",
+      "classification": "identity_and_secret",
+      "relationship": "mmogameid; kind + instanceid + splitnum; id = auserid",
+      "fields": [
+        "id",
+        "mmogameid",
+        "kind",
+        "instanceid",
+        "splitnum",
+        "lastlogin",
+        "lastip",
+        "sessionkey",
+        "sessionexpires",
+        "hashcompute"
+      ],
+      "proposed_deletion": "Scoped actor deletion after dependent data; do not delete other activity actors",
+      "proposed_export": "Own logical slots and permitted login metadata; no bearer keys"
+    },
+    "mmogame_aa_avatars": {
+      "source": "db/install.xml",
+      "classification": "shared_catalog",
+      "relationship": "id referenced by grade/avatar and collaborative profile",
+      "fields": [
+        "id",
+        "directory",
+        "filename",
+        "numused",
+        "randomkey"
+      ],
+      "proposed_deletion": "Keep catalog; review aggregate numused",
+      "proposed_export": "Own selected avatar label via profile"
+    },
+    "mmogame_aa_users_guid": {
+      "source": "db/install.xml",
+      "classification": "pseudonymous_identity_and_secret",
+      "relationship": "id = instanceid for GUID kinds, not Moodle user id; no mmogameid",
+      "fields": [
+        "id",
+        "guid",
+        "lastlogin"
+      ],
+      "proposed_deletion": "Delete only when references and revocation policy allow; never reuse old credential",
+      "proposed_export": "No raw GUID/hash; controlled identity verification outside Moodle user lookup"
+    },
+    "mmogame_aa_users_code": {
+      "source": "db/install.xml",
+      "classification": "identity_and_secret",
+      "relationship": "mmogameid; code credential, id referenced by code actors",
+      "fields": [
+        "id",
+        "mmogameid",
+        "code",
+        "grade",
+        "enabled"
+      ],
+      "proposed_deletion": "Scoped removal/revocation after dependencies",
+      "proposed_export": "No access code; own eligible result only"
+    },
+    "mmogame_aa_grades": {
+      "source": "db/install.xml",
+      "classification": "personal_learning",
+      "relationship": "mmogameid + numgame + auserid; avatarid/colorpaletteid",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "auserid",
+        "timemodified",
+        "avatarid",
+        "usercode",
+        "nickname",
+        "colorpaletteid",
+        "grade",
+        "numteam",
+        "countmastered",
+        "theta",
+        "countalone",
+        "thetafull"
+      ],
+      "proposed_deletion": "Delete scoped rows; account for gradebook separately",
+      "proposed_export": "Own grade, nickname, appearance and progress"
+    },
+    "mmogame_aa_stats": {
+      "source": "db/install.xml",
+      "classification": "personal_or_aggregate_learning",
+      "relationship": "mmogameid + numgame + auserid + queryid + numteam",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "queryid",
+        "auserid",
+        "numteam",
+        "counterror",
+        "timeerror",
+        "countcorrect",
+        "countused",
+        "percent",
+        "serialcorrects",
+        "nextattempt",
+        "isvalid",
+        "randkey"
+      ],
+      "proposed_deletion": "Delete personal rows; assess aggregate rebuild",
+      "proposed_export": "Own counters and timestamps; not other participants"
+    },
+    "mmogame_as_heuristic": {
+      "source": "db/install.xml",
+      "classification": "derived_aggregate",
+      "relationship": "mmogameid + numgame + queryid",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "queryid",
+        "isvalid",
+        "countcorrect",
+        "countused",
+        "percent"
+      ],
+      "proposed_deletion": "Invalidate/recompute if personal source changes; remove on instance deletion",
+      "proposed_export": "Not raw individual export; assess small cohorts"
+    },
+    "mmogame_aa_colorpalettes": {
+      "source": "db/install.xml",
+      "classification": "shared_catalog",
+      "relationship": "id referenced by grade/colorpaletteid and collaborative profile palette",
+      "fields": [
+        "id",
+        "category",
+        "name",
+        "color1",
+        "color2",
+        "color3",
+        "color4",
+        "color5",
+        "colorsort1",
+        "colorsort2",
+        "colorsort3",
+        "colorsort4",
+        "colorsort5",
+        "hue"
+      ],
+      "proposed_deletion": "Keep catalog",
+      "proposed_export": "Own selected palette label via profile"
+    },
+    "mmogame_aa_states": {
+      "source": "db/install.xml",
+      "classification": "mixed_state_review_required",
+      "relationship": "mmogameid + numgame; info, param1, hashcompute need semantic review",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "state",
+        "statetime",
+        "param1",
+        "info",
+        "hashcompute",
+        "countqueries"
+      ],
+      "proposed_deletion": "Reset/delete scoped state with dependency checks",
+      "proposed_export": "No raw state dump"
+    },
+    "mmogame_am_aduel_pairs": {
+      "source": "db/install.xml",
+      "classification": "joint_learning",
+      "relationship": "mmogameid + numgame + auserid1 + auserid2",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "auserid1",
+        "auserid2",
+        "timestart1",
+        "timestart2",
+        "timeclose",
+        "timelimit",
+        "isclosed1",
+        "isclosed2",
+        "tools1",
+        "tools2",
+        "rankvalue1"
+      ],
+      "proposed_deletion": "Remove or redact jointly linked records; preserve unaffected pairs",
+      "proposed_export": "Own participation; avoid opponent identifiers"
+    },
+    "mmogame_as_irt": {
+      "source": "db/install.xml",
+      "classification": "derived_aggregate",
+      "relationship": "mmogameid + numgame + queryid",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "queryid",
+        "isvalid",
+        "difficulty",
+        "timemodified",
+        "irtrank",
+        "difficultyfull"
+      ],
+      "proposed_deletion": "Invalidate/recompute; delete on instance deletion",
+      "proposed_export": "Review aggregate risk"
+    },
+    "mmogame_as_irt_key": {
+      "source": "db/install.xml",
+      "classification": "identity_and_analysis",
+      "relationship": "mmogameid + numgame + userid; id referenced by keyid",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "userid",
+        "timecomputed",
+        "filter",
+        "removedpersons"
+      ],
+      "proposed_deletion": "Delete scoped analyses with child rows; review filter contents",
+      "proposed_export": "Own analysis metadata when authorized"
+    },
+    "mmogame_as_irt_queries": {
+      "source": "db/install.xml",
+      "classification": "derived_analysis",
+      "relationship": "keyid -> mmogame_as_irt_key.id; queryid",
+      "fields": [
+        "id",
+        "keyid",
+        "position",
+        "queryid",
+        "name",
+        "querytext",
+        "b",
+        "b_online",
+        "seb",
+        "infit",
+        "std_infit",
+        "outfit",
+        "std_outfit",
+        "corrects",
+        "wrongs",
+        "nulls",
+        "percent"
+      ],
+      "proposed_deletion": "Delete with parent; review content and small cohorts",
+      "proposed_export": "No unrestricted analysis dump"
+    },
+    "mmogame_as_irt_ausers": {
+      "source": "db/install.xml",
+      "classification": "personal_learning",
+      "relationship": "keyid -> mmogame_as_irt_key.id; mmogameid + numgame + auserid",
+      "fields": [
+        "id",
+        "keyid",
+        "position",
+        "mmogameid",
+        "numgame",
+        "auserid",
+        "theta",
+        "theta_online",
+        "corrects",
+        "wrongs",
+        "nulls",
+        "queries",
+        "percent"
+      ],
+      "proposed_deletion": "Delete scoped rows; invalidate dependent analyses",
+      "proposed_export": "Own theta and response counters"
+    },
+    "mmogame_am_coll_rounds": {
+      "source": "db/install.xml",
+      "classification": "joint_learning_json",
+      "relationship": "mmogameid + numgame + groupkey + roundno; id referenced by roundid",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "groupkey",
+        "roundno",
+        "queryid",
+        "roundstate",
+        "timecreated",
+        "timemodified"
+      ],
+      "proposed_deletion": "Joint-round atomic removal or validated redaction; never raw row removal alone",
+      "proposed_export": "Actor-specific projection, not full roundstate"
+    },
+    "mmogame_am_coll_members": {
+      "source": "db/install.xml",
+      "classification": "personal_link",
+      "relationship": "roundid -> rounds.id; auserid; slotnum",
+      "fields": [
+        "id",
+        "roundid",
+        "auserid",
+        "slotnum"
+      ],
+      "proposed_deletion": "Remove with round or validated redaction",
+      "proposed_export": "Own role; exclude other member IDs"
+    },
+    "mmogame_am_coll_events": {
+      "source": "db/install.xml",
+      "classification": "personal_learning_and_request_token",
+      "relationship": "roundid -> rounds.id; auserid + requestkey",
+      "fields": [
+        "id",
+        "roundid",
+        "requestkey",
+        "auserid",
+        "action",
+        "answerid",
+        "baserevision",
+        "revision",
+        "timecreated"
+      ],
+      "proposed_deletion": "Remove with round or validated redaction",
+      "proposed_export": "Own actions and responses; omit requestkey"
+    },
+    "mmogame_am_coll_profiles": {
+      "source": "db/install.xml",
+      "classification": "personal_profile",
+      "relationship": "mmogameid + numgame + auserid; avatar/palette catalogue IDs",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "auserid",
+        "nickname",
+        "avatar",
+        "palette"
+      ],
+      "proposed_deletion": "Delete selected actor and epoch or entire activity as authorized",
+      "proposed_export": "Own nickname/avatar/palette"
+    },
+    "mmogame_am_arg_roster": {
+      "source": "db/install.xml",
+      "classification": "joint_learning_json_and_secret",
+      "relationship": "mmogameid + numgame; JSON actor/station/answer references",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "rosterstate",
+        "timemodified"
+      ],
+      "proposed_deletion": "Do not remove arbitrary JSON keys; validated redaction or approved whole-session removal",
+      "proposed_export": "Actor-specific projection with joint-data minimization; no recovery digest"
+    }
+  }
+}

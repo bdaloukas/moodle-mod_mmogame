@@ -1,0 +1,58 @@
+{
+  "baseline": "2026121700 / MMOGame 15.0 RC1 - Privacy validation 6",
+  "schema_sha256": {
+    "db/install.xml": "aed42938cbd624dbd36fab5387fabd849ac9d081bab782b7e3e0415d419419ea"
+  },
+  "tables": {
+    "mmogame_hangman_attempts": {
+      "source": "db/install.xml",
+      "classification": "personal_learning_and_secret",
+      "relationship": "mmogameid, numgame, auserid and queryid. numteam links a Step round or an ADuel pair.",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "auserid",
+        "numattempt",
+        "numteam",
+        "positionnum",
+        "batchsize",
+        "attemptkey",
+        "devicehash",
+        "queryid",
+        "definition",
+        "concept",
+        "lang",
+        "letters",
+        "errors",
+        "timestart",
+        "timeanswer",
+        "timeclose",
+        "iscorrect",
+        "score",
+        "bonus"
+      ],
+      "proposed_deletion": "Parent-approved account erasure only for disabled, unambiguously individual Moodle accounts (Alone, Moodle question bank, heuristic or online IRT); reject shared, GUID or ambiguous ownership. Preserve other actors and learned IRT calibration. Include unstarted reservations; approved whole-context erasure only when the entire disabled activity is private.",
+      "proposed_export": "Started attempts only: query ID, guessed letters, errors, outcome, score and timestamps. Counts only for shared or ambiguous seats. Never export credentials, device information, answers or clues."
+    },
+    "mmogame_hangman_rounds": {
+      "source": "db/install.xml",
+      "classification": "shared_activity_content",
+      "relationship": "mmogameid and numgame. Shared question snapshot without player identifiers.",
+      "fields": [
+        "id",
+        "mmogameid",
+        "numgame",
+        "roundnum",
+        "queryid",
+        "definition",
+        "concept",
+        "lang",
+        "timestart",
+        "timeclose"
+      ],
+      "proposed_deletion": "Parent activity deletion only; presence of shared rounds blocks approved individual or whole-context personal erasure.",
+      "proposed_export": "No per-player projection of the common word, clue or round content."
+    }
+  }
+}
