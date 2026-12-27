@@ -1,6 +1,6 @@
 # Octopus Learning Games for Moodle
 
-**Component:** `mod_mmogame` · **Release:** `2026122704` · **Maturity:** Alpha
+**Component:** `mod_mmogame` · **Release:** `2026122705` · **Maturity:** Alpha
 
 Octopus Learning Games is a Moodle activity for game-based practice. Teachers
 create educational games from their Moodle question banks, manage play and
@@ -44,8 +44,10 @@ setting is included in backups and old backups default to No.
 ## Requirements and installation
 
 - Compatibility candidate for Moodle 4.5 LTS through 5.3 LTS. The minimum
-  declared version is 4.5; earlier branches have not yet passed native
-  regression on this candidate. See [validation](docs/release_validation.md).
+  declared version is 4.5. Release 2026122704 passed all 439 PHPUnit tests
+  and all 78 Behat scenarios in every one of the eleven tested Moodle/PHP/database
+  combinations. The current candidate updates JavaScript and code style; native
+  revalidation remains pending. See [validation](docs/release_validation.md).
   The previous 2026122701 release was tested on Moodle 5.3.2+, PHP 8.4.15
   and MySQL via mysqli on Windows. Moodle 5.0 is end of life and should not
   be used for new deployments even if compatibility tests pass.
@@ -117,7 +119,11 @@ targeted ArgueGraph and PWN retries. All 78 distinct Behat scenarios
 therefore passed at least once on the same build. This is not a claim
 of a single uninterrupted 78/78 run. The manual acceptance and media
 permission checks remain pending.
-These checks refer to the prior build, not the current compatibility candidate.
+The subsequent 2026122704 GitHub Actions run confirmed native functional
+compatibility with the tested Moodle 4.5–5.3 combinations (4,829 PHPUnit and
+858 Behat executions passed), plus 48 Node and 58 browser-layout checks.
+Current 2026122705 local tests passed 52 Node checks; native Moodle, browser
+and official lint revalidation remain pending.
 These checks are evidence of regression coverage,
 not a blanket guarantee of security, accessibility, compatibility or GDPR
 compliance. See the [validation record](docs/release_validation.md) and

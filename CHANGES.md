@@ -1,5 +1,14 @@
 # Changes
 
+## 2026122705 — 27 December 2026 (compatibility candidate)
+
+- Record the full 2026122704 functional compatibility matrix: 439 PHPUnit tests and 78 Behat scenarios passed in all eleven jobs.
+- Add JSDoc, simplify complex collaborative rendering and polling functions, and handle a rejected asynchronous profile-load task without logging credentials.
+- Fix shared Split avatar navigation: avoid a shadowed count variable which triggered a ReferenceError; add source/build regression for skipping occupied avatars and wraparound.
+- Keep modern responsive CSS and required Bootstrap utility overrides unchanged; document precise per-line validator exceptions for older CSS grammar and intentional priority.
+- Refresh the four affected AMD builds and source maps. Reuse the existing CI workflow; add collaborative rendering and local-input regression coverage to its existing Node scripts.
+- Preserve the sensitive-parameter attribute and its existing correct PHPDoc; PHPDoc checker compatibility with attributes remains unresolved. No database or scoring change. Native PHP/Moodle, browser and official linter revalidation is pending.
+
 ## 2026122704 — 27 December 2026 (compatibility candidate)
 
 - Support Moodle 4.5 in the asynchronous deletion test by removing only the already executed fixture task when the newer task-manager deletion method is unavailable.

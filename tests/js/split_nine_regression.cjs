@@ -233,8 +233,42 @@ async function testExpandedGate(type, format) {
     }
     console.log('PASS ' + format + ' ' + type + ' expanded avatar/palette requests, render and selection at 1/2/4/9 seats');
 }
+function testGamepadAvatar(format) {
+    const file = path.join(root, 'amd', format, 'mmogamesplit' + (format === 'build' ? '.min.js' : '.js'));
+    let Common;
+    vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
+        define(...args) { Common = args.at(-1)(class {}); }
+    });
+    const game = new Common();
+    const buttons = Array.from({length: 4}, () => ({}));
+    const selected = [];
+    Object.assign(game, {
+        countXavatars: 2, countYavatars: 2,
+        info: {numavatars: [4, 4], avatarids: [1, 2, 3, 4, 1, 2, 3, 4]},
+        splits: [
+            {avatarpos: 0, avatarid: 1, avatarbuttons: buttons, lastUpdateTime: 0},
+            {avatarpos: 1, avatarid: 2, avatarbuttons: buttons, lastUpdateTime: 0}
+        ],
+        gateUpdateAvatar(seat, button, id) { selected.push([seat, button, id]); }
+    });
+    game.moveX(1000, 0, 1, 1, 1); // Skip seat 2's occupied avatar.
+    assert.equal(game.splits[0].avatarpos, 2);
+    assert.equal(game.splits[0].avatarid, 3);
+    assert.deepEqual(selected[0], [0, buttons[2], 3]);
+    game.moveX(1300, 0, 1, -1, 1); // Skip occupied avatar in reverse.
+    assert.equal(game.splits[0].avatarpos, 0);
+    game.moveX(1600, 0, 1, -1, 1); // Wrap from first to last position.
+    assert.equal(game.splits[0].avatarpos, 3);
+    assert.equal(game.splits[0].avatarid, 4);
+    game.moveY(1900, 0, 1, 1, 1); // Move a row; skip the occupied position.
+    assert.equal(game.splits[0].avatarpos, 3);
+    assert.equal(game.splits[1].avatarid, 2);
+    console.log('PASS ' + format + ' shared Split avatar gamepad navigation, occupied-avatar skipping and wrap');
+}
+
 (async () => {
     for (const format of ['src', 'build']) {
+        testGamepadAvatar(format);
         await testAnagram(format);
         testCrossword(format);
         for (const type of ['pwn', 'snakes', 'syllable', 'wordsearch']) {

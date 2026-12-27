@@ -615,7 +615,7 @@ define([''], function() {
                     request.onerror = function() {
                         reject(new Error('Failed to open database'));
                     };
-                }.bind(this)
+                }
             );
         }
 
@@ -666,7 +666,7 @@ define([''], function() {
                     request.onerror = function() {
                         reject(new Error('Failed to open database'));
                     };
-                }.bind(this)
+                }
             );
         }
 

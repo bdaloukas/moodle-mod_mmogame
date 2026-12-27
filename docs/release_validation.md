@@ -1,6 +1,53 @@
-# Release validation — 2026122704
+# Release validation — 2026122705
 
-## Compatibility candidate (2026122704) — native revalidation pending
+## Compatibility candidate (2026122705) — native revalidation pending
+
+The GitHub Actions archive logs_140811781274(1).zip for 2026122704 contains
+complete results for every tested Moodle/PHP/database configuration.
+
+| Moodle | PHP | Database | PHPUnit | Behat |
+| --- | --- | --- | --- | --- |
+| 4.5 | 8.1 | PostgreSQL | 439/439 | 78/78 |
+| 4.5 | 8.3 | MariaDB | 439/439 | 78/78 |
+| 5.0 | 8.3 | PostgreSQL | 439/439 | 78/78 |
+| 5.1 | 8.2 | PostgreSQL | 439/439 | 78/78 |
+| 5.1 | 8.4 | MariaDB | 439/439 | 78/78 |
+| 5.2 | 8.3 | PostgreSQL | 439/439 | 78/78 |
+| 5.2 | 8.4 | MariaDB | 439/439 | 78/78 |
+| 5.3 | 8.3 | PostgreSQL | 439/439 | 78/78 |
+| 5.3 | 8.3 | MariaDB | 439/439 | 78/78 |
+| 5.3 | 8.4 | PostgreSQL | 439/439 | 78/78 |
+| 5.3 | 8.4 | MariaDB | 439/439 | 78/78 |
+
+All eleven jobs passed 33,188 assertions and 913 Behat steps each.
+Totals: 4,829 tests, 365,068 assertions, 858 scenarios and 10,043 steps.
+PHP syntax and Moodle-CS passed in all eleven jobs. Separate JavaScript and
+browser jobs passed 48 and 58 checks respectively. All Hangman scenarios passed.
+
+The 2026122704 matrix was still red because PHPDoc reported one incomplete
+parameter list at the offline GUID erasure method and Grunt reported 113
+JavaScript (39 errors, 74 warnings) and 20 CSS lint findings. PHPMD reported
+845 advisory violations. The erasure method's documented parameters are
+complete; its SensitiveParameter annotation must be preserved. The PHPDoc
+checker has a known parameter-attribute support issue (upstream
+moodlehq/moodle-local_moodlecheck PR #148); the exact cause must be verified
+with the actual checker.
+
+For 2026122705 the source and build variants pass 52 Node regression checks,
+including the two additional shared Split avatar navigation cases and the two
+additional collaborative UI rendering/input cases. The new tests run through
+the existing CI scripts. AST-based JavaScript parsing/complexity checks,
+source-map content and ZIP comparisons are local checks only, not Moodle
+ESLint/Stylelint validation. CSS is unchanged except for precise per-line
+stylelint directives documenting supported modern syntax and intentional
+Bootstrap overrides. No blanket linter disable, no PHPDoc suppression and no
+change to the CI requirements. The collaboration AMD builds are compact named
+modules with token source maps; the two existing compiled modules are changed
+in place and their source maps updated. The native Moodle matrix, Chromium,
+official PHPDoc and Grunt must be rerun before claiming a green CI. PHP was not
+available in the local environment used to prepare this candidate.
+
+## Compatibility candidate (2026122704) — previous preparation and native results above
 
 GitHub Actions run 140801679201 completed all eleven Moodle configurations
 for 2026122703. The previous MariaDB DELETE failure and all Moodle-CS

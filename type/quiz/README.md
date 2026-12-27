@@ -1,6 +1,6 @@
 # Quiz
 
-Included in Octopus Learning Games **2026122704**; Quiz subplugin version **2026122704**.
+Included in Octopus Learning Games **2026122705**; Quiz subplugin version **2026122705**.
 
 Create a Moodle question bank category of suitable multiple-choice questions,
 add the Octopus Learning Games activity and select Quiz – Alone, ADuel or

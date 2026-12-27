@@ -31,7 +31,10 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
         gateChoiceCapacity(perSeatPalettes = false) {
             const count = Math.max(1, Math.min(9, this.countAll || 1));
             const avatars = [48, 32, 24, 20, 16, 14, 12, 12, 12][count - 1];
-            const palettes = perSeatPalettes && count > 2 ? (count > 4 ? 12 : 16) : 24;
+            let palettes = 24;
+            if (perSeatPalettes && count > 2) {
+                palettes = count > 4 ? 12 : 16;
+            }
             return {avatars, palettes};
         }
 
@@ -431,16 +434,16 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
             this.usersecondjoystick = false;
             split = (this.usersecondjoystick ? 2 : 1) * split + (num - 1);
 
-            const n = this.countXavatars * this.countYavatars;
+            const avatarCount = this.countXavatars * this.countYavatars;
 
             let pos = this.splits[split].avatarpos;
             let id;
             for (; ;) {
-                pos = (pos + direction * steps + n) % n;
+                pos = (pos + direction * steps + avatarCount) % avatarCount;
                 id = this.info.avatarids[this.gategetavatar(split, pos)];
                 let found = false;
-                const n = this.splits.length;
-                for (let i = 0; i < n; i++) {
+                const playerCount = this.splits.length;
+                for (let i = 0; i < playerCount; i++) {
                     if (i === split) {
                         continue;
                     }

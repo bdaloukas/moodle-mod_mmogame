@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mmogametype_syllable';
-$plugin->version = 2026122704;
+$plugin->version = 2026122705;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '2026122704';
-$plugin->dependencies = ['mod_mmogame' => 2026122704];
+$plugin->release = '2026122705';
+$plugin->dependencies = ['mod_mmogame' => 2026122705];

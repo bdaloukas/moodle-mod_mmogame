@@ -63,6 +63,8 @@
 /* Shared collaborative player presentation; deliberately isolated from legacy QuizSplit. */
 .mmogame-collab-ui .mmogame-collab-grid {
     display: grid;
+    /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+    /* stylelint-disable-next-line csstree/validator */
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 12px;
     align-items: start;
@@ -104,6 +106,8 @@
 }
 :is(.mmogame-collab-voting, .mmogame-collab-arguegraph) .mmogame-voting-question {
     text-align: center;
+    /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1.5rem, 3vw, 2.5rem);
     line-height: 1.3;
     padding: 0.8rem;
@@ -122,8 +126,12 @@
     flex-direction: column;
     background: var(--mmogame-game-background);
     color: var(--mmogame-game-foreground);
+    /* Match Bootstrap utility specificity in this isolated game surface. */
+    /* stylelint-disable-next-line declaration-no-important */
     border-radius: 1rem !important;
     box-shadow: none;
+    /* CSS clamp() is valid; override Bootstrap padding utilities on game panels. */
+    /* stylelint-disable-next-line csstree/validator, declaration-no-important */
     padding: clamp(0.7rem, 1.5vw, 1.2rem) !important;
 }
 :is(.mmogame-collab-voting, .mmogame-collab-arguegraph) .mmogame-voting-player-head {
@@ -134,6 +142,8 @@
     min-height: 5.5rem;
 }
 :is(.mmogame-collab-voting, .mmogame-collab-arguegraph) .mmogame-voting-player-head h4 {
+    /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1.15rem, 1.7vw, 1.6rem);
     font-weight: 700;
     color: inherit;
@@ -185,11 +195,15 @@
     border: 2px solid currentColor;
     border-radius: 0.75rem;
     text-align: start;
+    /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1.15rem, 1.5vw, 1.5rem);
     font-weight: 600;
     min-height: 3.5rem;
     line-height: 1.4;
     padding: 0.65rem 0.9rem;
+    /* Match Bootstrap utility specificity in this isolated game surface. */
+    /* stylelint-disable-next-line declaration-no-important */
     margin: 0 !important;
     overflow-wrap: anywhere;
 }
@@ -230,6 +244,8 @@
     padding: 0.8rem;
     border-radius: 0.8rem;
     text-align: center;
+    /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1.1rem, 1.6vw, 1.5rem);
     font-weight: 600;
 }
@@ -244,6 +260,8 @@
 
 /* Shared station viewport. Size against the actual game area, not Moodle's window. */
 .mmogame-collab-ui {
+    /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+    /* stylelint-disable-next-line csstree/validator */
     container: mmogame-station / inline-size;
     min-width: 0;
     max-width: 100%;
@@ -271,15 +289,22 @@
     max-width: none;
     max-height: none;
     margin: 0;
+    /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+    /* stylelint-disable-next-line csstree/validator */
     padding: clamp(0.5rem, 1.5vw, 1.5rem);
     overflow: auto;
     background: #f5f7fa;
     color: #172338;
 }
 .mmogame-collab-ui:fullscreen .text-muted {
+    /* Match Bootstrap utility specificity in this isolated game surface. */
+    /* stylelint-disable-next-line declaration-no-important */
     color: #526179 !important;
 }
 /* Keep player order. At intermediate widths four seats are a 2-by-2 grid. */
+
+/* Container query uses actual station width, not the browser viewport. */
+/* stylelint-disable-next-line csstree/validator */
 @container mmogame-station (width < 520px) {
     .mmogame-collab-ui .mmogame-collab-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -292,16 +317,25 @@
         min-height: 0;
     }
 }
+
+/* Container query uses actual station width, not the browser viewport. */
+/* stylelint-disable-next-line csstree/validator */
 @container mmogame-station (width >= 520px) {
     .mmogame-collab-ui .mmogame-collab-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* Container query uses actual station width, not the browser viewport. */
+/* stylelint-disable-next-line csstree/validator */
 @container mmogame-station (width >= 800px) {
     .mmogame-collab-voting .mmogame-collab-grid[data-players="3"] {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* Container query uses actual station width, not the browser viewport. */
+/* stylelint-disable-next-line csstree/validator */
 @container mmogame-station (width >= 1080px) {
     .mmogame-collab-voting .mmogame-collab-grid[data-players="4"] {
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -319,6 +353,8 @@
     .mmogame-collab-ui:fullscreen .mmogame-voting-question {
         padding: 0.5rem;
         margin: 0.25rem 0 0.5rem;
+        /* Modern CSS syntax; older CSSTree grammar cannot validate this declaration. */
+        /* stylelint-disable-next-line csstree/validator */
         font-size: clamp(1.25rem, 2.5vw, 2rem);
     }
     .mmogame-collab-ui:fullscreen .mmogame-collab-grid,
