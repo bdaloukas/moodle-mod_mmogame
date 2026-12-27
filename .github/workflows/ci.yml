@@ -109,7 +109,36 @@ jobs:
 
       - name: PHP documentation
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: moodle-plugin-ci phpdoc --max-warnings 0
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+
+          # Moodlecheck 1.3.2 treats the attribute tokens as a union type.
+          # Patch only the CI tool, not the plugin; keep checking all PHPDoc.
+          vendor = Path('ci/vendor')
+          installed = json.loads((vendor / 'composer/installed.json').read_text())
+          package = next(p for p in installed['packages'] if p['name'] == 'moodlehq/moodle-local_moodlecheck')
+          if package['version'].lstrip('v') == '1.3.2':
+              path = vendor / 'moodlehq/moodle-local_moodlecheck/file.php'
+              source = path.read_text()
+              anchor = '                            switch ($argtokens[$j][0]) {'
+              fix = r'''                            // Ignore the simple SensitiveParameter attribute in parameter type parsing.
+                                      if ($argtokens[$j][0] === T_ATTRIBUTE &&
+                                              ($argtokens[$j + 1][1] ?? null) === '\SensitiveParameter' &&
+                                              ($argtokens[$j + 2][1] ?? null) === ']') {
+                                          $j += 2;
+                                          continue;
+                                      }
+          '''
+              if source.count(anchor) != 1:
+                  raise RuntimeError('Unexpected Moodlecheck 1.3.2 parser; review the CI compatibility fix.')
+              path.write_text(source.replace(anchor, fix + anchor, 1))
+              print('Moodlecheck 1.3.2: corrected SensitiveParameter token parsing; strict PHPDoc checking remains enabled.')
+          else:
+              print('Moodlecheck version:', package['version'], '(unmodified)')
+          PY
+          moodle-plugin-ci phpdoc --max-warnings 0
 
       - name: Plugin validation
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
