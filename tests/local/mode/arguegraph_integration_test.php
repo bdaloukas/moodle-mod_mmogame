@@ -1418,7 +1418,12 @@ final class arguegraph_integration_test extends \advanced_testcase {
             $task = \core\task\manager::adhoc_task_from_record($row);
             $this->assertInstanceOf(\core_course\task\course_delete_modules::class, $task);
             $task->execute();
-            \core\task\manager::delete_adhoc_task((int)$row->id);
+            if (method_exists(\core\task\manager::class, 'delete_adhoc_task')) {
+                \core\task\manager::delete_adhoc_task((int)$row->id);
+            } else {
+                // Moodle 4.5: remove only the fixture task after executing its body.
+                $DB->delete_records('task_adhoc', ['id' => (int)$row->id]);
+            }
             $this->assertFalse($DB->record_exists('task_adhoc', ['id' => $row->id]));
             $this->setAdminUser();
         } else {

@@ -1,6 +1,52 @@
-# Release validation — 2026122703
+# Release validation — 2026122704
 
-## Compatibility candidate (2026122703) — native revalidation pending
+## Compatibility candidate (2026122704) — native revalidation pending
+
+GitHub Actions run 140801679201 completed all eleven Moodle configurations
+for 2026122703. The previous MariaDB DELETE failure and all Moodle-CS
+coverage warnings were resolved. PHPUnit and Behat results:
+
+| Moodle | PHP | Database | PHPUnit | Behat |
+| --- | --- | --- | --- | --- |
+| 4.5 | 8.1 | PostgreSQL | 437/439 | 78/78 |
+| 4.5 | 8.3 | MariaDB | 438/439 | 78/78 |
+| 5.0 | 8.3 | PostgreSQL | 439/439 | 78/78 |
+| 5.1 | 8.2 | PostgreSQL | 439/439 | 78/78 |
+| 5.1 | 8.4 | MariaDB | 439/439 | 78/78 |
+| 5.2 | 8.3 | PostgreSQL | 439/439 | 78/78 |
+| 5.2 | 8.4 | MariaDB | 439/439 | 78/78 |
+| 5.3 | 8.3 | PostgreSQL | 439/439 | 77/78 |
+| 5.3 | 8.3 | MariaDB | 439/439 | 77/78 |
+| 5.3 | 8.4 | PostgreSQL | 439/439 | 77/78 |
+| 5.3 | 8.4 | MariaDB | 439/439 | 77/78 |
+
+Nine full PHPUnit successes (33,188 assertions each), 4,826/4,829
+test executions passed overall, and 854/858 distinct scenario executions
+passed across the matrix (excluding retries). In Moodle 4.5 the remaining
+unit errors were a newer task-manager helper and, on PHP 8.1, Randomizer.
+All four Moodle 5.3 jobs reproduced the same Hangman player-entry failure:
+the page remained in confirmation after the Play click. The other seven
+jobs passed all 78 scenarios. The precise root cause inside the Moodle
+5.3 browser environment is not established by the logs alone.
+
+2026122704 introduces portable test cleanup and sampling, a sticky
+Hangman Play button and a scroll/hit-test/native click Behat step.
+Local PHP syntax checks: 351 files, PHP 8.4.28. The isolated pure
+matching suite passed 4 tests and 5,763 assertions both using modern
+Randomizer and a forced legacy fallback (not a native PHP 8.1 runtime).
+48 Node checks passed. Chromium 158 passed all 58 layout/start checks
+with mock AJAX, including real Play/guess actions on Hangman for both
+source/build at 390x500 with vertical scrolling. These checks do not
+replace native Behat on Moodle 5.3.
+
+PHPDoc still reports an incomplete parameter list at the sensitive
+offline erasure method; preserve the attribute rather than weaken
+credential protection. Grunt still reports 113 AMD lint findings
+(39 errors, 74 warnings) and 20 CSS findings. Gherkin passes and PHPMD
+remains advisory. No required check has been suppressed. The existing
+2026122703 GitHub workflow can be reused unchanged.
+
+## Compatibility candidate (2026122703) — prior local validation and original scope
 
 The GitHub Actions run 140794222610 for 2026122702 installed all eleven
 Moodle/PHP/database combinations successfully and passed PHP lint in all

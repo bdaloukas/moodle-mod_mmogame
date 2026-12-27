@@ -175,3 +175,10 @@
     width: clamp(42px, 4vw, 68px);
     height: 26px;
 }
+
+#olg-hangman .hm-setup > .hm-primary {
+    position: sticky;
+    bottom: 8px;
+    z-index: 1;
+    flex-shrink: 0;
+}

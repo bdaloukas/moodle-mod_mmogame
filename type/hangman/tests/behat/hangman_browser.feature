@@ -68,7 +68,7 @@ Feature: Hangman teacher controls and player entry
     And I wait until ".hm-setup .hm-avatar[aria-pressed='true']" "css_element" exists
     Then I should see "Choose an avatar"
     And "#olg-hangman .hm-setup > button.hm-primary" "css_element" should exist
-    When I click on "#olg-hangman .hm-setup > button.hm-primary" "css_element"
+    When I press the Hangman play button
     Then a playable Hangman word should appear
     Then I should see "Browser clue" in the ".hm-clue" "css_element"
     And ".hm-word" "css_element" should exist

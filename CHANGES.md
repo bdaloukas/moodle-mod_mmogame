@@ -1,5 +1,13 @@
 # Changes
 
+## 2026122704 — 27 December 2026 (compatibility candidate)
+
+- Support Moodle 4.5 in the asynchronous deletion test by removing only the already executed fixture task when the newer task-manager deletion method is unavailable.
+- Use the existing deterministic local PHP 8.1 fallback in both exhaustive ArgueGraph matching tests; retain all 439 test cases.
+- Keep the Hangman Play button visible within the vertically scrollable avatar/palette confirmation view. Make the native Behat click explicitly scroll and hit-test the control before clicking; do not use a synthetic click.
+- Extend the Chromium layout test to press Play, verify a playable board and guess a letter using mocked Moodle AJAX responses, on source and build variants, including short viewports.
+- No game-server logic, schema, JavaScript runtime or workflow changes. Native Moodle revalidation is pending; strict PHPDoc and Grunt findings remain.
+
 ## 2026122703 — 27 December 2026 (compatibility candidate)
 
 - Make Quiz reset orphan cleanup portable across MariaDB and PostgreSQL, including null activity IDs. Extend ADuel regression coverage to verify removal of both kinds of orphan records and preservation of another activity's records.

@@ -25,10 +25,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mmogametype_anagram';
-$plugin->version = 2026122703;
+$plugin->version = 2026122704;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '2026122703';
+$plugin->release = '2026122704';
 $plugin->dependencies = [
-    'mod_mmogame' => 2026122703,
+    'mod_mmogame' => 2026122704,
 ];

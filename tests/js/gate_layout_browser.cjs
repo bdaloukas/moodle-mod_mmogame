@@ -73,9 +73,18 @@ async function run(browser, type, format, count, width, height) {
                 if (methodname === 'mod_mmogame_start_sessions') {
                     result = info(args.countsplit, args.countavatars, args.countpalettes, false);
                 } else if (methodname === 'mmogametype_hangman_play') {
-                    result = {payload: JSON.stringify(args.action === 'intro' ?
-                        {mode: 'alone', title: 'Hangman', strings: new Proxy(labels, {})} :
-                        info(args.countsplit, args.countsplit === 1 ? 48 : 32, 24, true))};
+                    let payload;
+                    if (args.action === 'intro') {
+                        payload = {mode: 'alone', title: 'Hangman', strings: labels};
+                    } else if (args.action === 'open') {
+                        payload = info(args.countsplit, args.countsplit === 1 ? 48 : 32, 24, true);
+                    } else {
+                        const guessed = args.action === 'guess';
+                        payload = {state: 'play', lang: 'en', clue: 'Browser clue', word: guessed ? 'A___' : '____',
+                            errors: 0, used: guessed ? ['A'] : [], attemptkey: 'a'.repeat(64), done: false,
+                            position: 1, length: 4, grade: 0, rank: 1};
+                    }
+                    result = {payload: JSON.stringify(payload)};
                 }
                 const promise = Promise.resolve(result);
                 promise.done = fn => {promise.then(fn); return promise;};
@@ -139,7 +148,20 @@ async function run(browser, type, format, count, width, height) {
         await page.locator(palettes).last().click();
         assert.equal(await page.locator(palettes).last().getAttribute('aria-pressed'), 'true');
         await page.locator(start).scrollIntoViewIfNeeded();
-        await assert.doesNotReject(() => page.locator(start).click({trial: true}));
+        if (type === 'hangman') {
+            await page.locator(start).click();
+            await page.locator('.hm-clue').last().waitFor({state: 'visible', timeout: 5000});
+            assert.equal(await page.locator('.hm-board').count(), count);
+            const firstBoard = page.locator('.hm-board').first();
+            const letter = firstBoard.locator('.hm-key').filter({hasText: /^a$/i});
+            await letter.click();
+            await firstBoard.locator('.hm-key.hm-correct:disabled').waitFor({state: 'visible', timeout: 5000});
+            assert.match(await firstBoard.locator('.hm-word').innerText(), /^A/);
+            const starts = await page.evaluate(() => calls.filter(c => c.args.action === 'start').length);
+            assert.equal(starts, count);
+        } else {
+            await assert.doesNotReject(() => page.locator(start).click({trial: true}));
+        }
         assert.deepEqual(errors, []);
         console.log('PASS', format, type, count, width+'x'+height, expected+' avatars/seat', pc+' palettes',
             'width '+metrics.panelWidths.map(Math.round).join('/'), 'scroll '+metrics.scrollHeight+'/'+metrics.viewportHeight);
@@ -155,6 +177,10 @@ async function run(browser, type, format, count, width, height) {
                     await run(browser, type, format, count, 1366, 768);
                 }
                 await run(browser, type, format, 1, 390, 844);
+                if (type === 'hangman') {
+                    await run(browser, type, format, 1, 800, 600);
+                    await run(browser, type, format, 1, 390, 500);
+                }
             }
         }
     } finally {await browser.close();}

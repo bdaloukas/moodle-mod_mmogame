@@ -58,17 +58,7 @@ final class mmogame_arguegraph_matching_test extends \basic_testcase {
      */
     public function test_exhaustive_reference_and_classroom_scale(): void {
         // Use a local generator so the test cannot change the suite's global RNG state.
-        if (class_exists(\Random\Randomizer::class)) {
-            $random = new \Random\Randomizer(new \Random\Engine\Mt19937(20261209));
-            $next = static fn(int $min, int $max): int => $random->getInt($min, $max);
-        } else {
-            // PHP 8.1 fallback: deterministic, local counter-based samples.
-            $counter = 0;
-            $next = static function (int $min, int $max) use (&$counter): int {
-                $bytes = hash('sha256', '20261209:' . $counter++, true);
-                return $min + unpack('n', $bytes)[1] % ($max - $min + 1);
-            };
-        }
+        $next = $this->sample_generator(20261209);
         $matrices = 0;
         for ($n = 1; $n <= 7; ++$n) {
             for ($sample = 0; $sample < 50; ++$sample) {
@@ -145,7 +135,7 @@ final class mmogame_arguegraph_matching_test extends \basic_testcase {
      */
     public function test_partial_exhaustive_reference(): void {
         $correct = [1 => 11, 2 => 21, 3 => 31, 4 => 41];
-        $random = new \Random\Randomizer(new \Random\Engine\Mt19937(123));
+        $next = $this->sample_generator(123);
         for ($i = 0; $i < 250; ++$i) {
             $n = 2 + $i % 3;
             $left = $right = [];
@@ -153,8 +143,8 @@ final class mmogame_arguegraph_matching_test extends \basic_testcase {
                 foreach ([&$left, &$right] as &$side) {
                     $vector = [];
                     foreach ($correct as $q => $c) {
-                        if ($random->getInt(0, 2)) {
-                            $vector[$q] = $c + $random->getInt(0, 1);
+                        if ($next(0, 2)) {
+                            $vector[$q] = $c + $next(0, 1);
                         }
                     }
                     $side[] = $vector;
@@ -191,6 +181,24 @@ final class mmogame_arguegraph_matching_test extends \basic_testcase {
                 'exhaustive two objectives ' . $i
             );
         }
+    }
+
+    /**
+     * Return a seeded sampler that does not alter the global RNG, including on PHP 8.1.
+     *
+     * @param int $seed Local deterministic fixture seed.
+     * @return callable The sampler, with inclusive minimum and maximum bounds.
+     */
+    private function sample_generator(int $seed): callable {
+        if (class_exists(\Random\Randomizer::class)) {
+            $random = new \Random\Randomizer(new \Random\Engine\Mt19937($seed));
+            return static fn(int $min, int $max): int => $random->getInt($min, $max);
+        }
+        $counter = 0;
+        return static function (int $min, int $max) use ($seed, &$counter): int {
+            $bytes = hash('sha256', $seed . ':' . $counter++, true);
+            return $min + unpack('n', $bytes)[1] % ($max - $min + 1);
+        };
     }
 
     /**

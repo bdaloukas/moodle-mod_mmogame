@@ -1,6 +1,6 @@
 # Octopus Learning Games for Moodle
 
-**Component:** `mod_mmogame` · **Release:** `2026122703` · **Maturity:** Alpha
+**Component:** `mod_mmogame` · **Release:** `2026122704` · **Maturity:** Alpha
 
 Octopus Learning Games is a Moodle activity for game-based practice. Teachers
 create educational games from their Moodle question banks, manage play and

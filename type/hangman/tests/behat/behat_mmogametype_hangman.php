@@ -45,6 +45,37 @@ class behat_mmogametype_hangman extends behat_base {
     }
 
     /**
+     * Scroll the game's fixed, internally scrollable root before a native WebDriver click.
+     *
+     * @When /^I press the Hangman play button$/
+     */
+    public function press_hangman_play_button(): void {
+        $selector = '#olg-hangman .hm-setup > button.hm-primary';
+        $query = 'document.querySelector(' . json_encode($selector) . ')';
+        $session = $this->getSession();
+        $session->wait(30000, $query . ' !== null');
+        if (!$session->evaluateScript($query . ' !== null')) {
+            throw new \Behat\Mink\Exception\ExpectationException(
+                'The Hangman play button was not rendered.',
+                $session->getDriver()
+            );
+        }
+        $session->executeScript($query . ".scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'})");
+        $condition = '(() => { const b = ' . $query . '; if (!b || b.disabled) { return false; } ' .
+            'const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(' .
+            'r.left + r.width / 2, r.top + r.height / 2); return b.contains(hit); })()';
+        $session->wait(10000, $condition);
+        $button = $session->getPage()->find('css', $selector);
+        if (!$button || !$session->evaluateScript($condition)) {
+            throw new \Behat\Mink\Exception\ExpectationException(
+                'The Hangman play button is not hit-testable after scrolling.',
+                $session->getDriver()
+            );
+        }
+        $button->click();
+    }
+
+    /**
      * Wait for a playable board, or report its visible error or waiting state.
      *
      * @Then /^a playable Hangman word should appear$/
