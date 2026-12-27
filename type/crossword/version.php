@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mmogametype_crossword';
-$plugin->version = 2026122601;
-$plugin->requires = 2026100500;
-$plugin->release = '2026122601';
+$plugin->version = 2026122702;
+$plugin->requires = 2024100700;
+$plugin->release = '2026122702';
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->dependencies = ['mod_mmogame' => 2026122601];
+$plugin->dependencies = ['mod_mmogame' => 2026122702];

@@ -26,6 +26,7 @@
 namespace mod_mmogame;
 
 use core\context\module;
+use mod_mmogame\local\qbank\question_pool_access;
 use mod_mmogame\local\mode\mmogame_collaborative_bank;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
@@ -52,9 +53,14 @@ final class generator_test extends \advanced_testcase {
         foreach ([[$first, $category1], [$second, $category2]] as [$course, $category]) {
             $stored = $DB->get_record('question_categories', ['id' => $category->id], '*', MUST_EXIST);
             $context = \core\context::instance_by_id($stored->contextid);
-            $this->assertInstanceOf(module::class, $context);
-            $cm = get_coursemodule_from_id('qbank', $context->instanceid, $course->id, false, MUST_EXIST);
-            $this->assertEquals($course->id, $cm->course);
+            if (question_pool_access::uses_activity_banks()) {
+                $this->assertInstanceOf(module::class, $context);
+                $cm = get_coursemodule_from_id('qbank', $context->instanceid, $course->id, false, MUST_EXIST);
+                $this->assertEquals($course->id, $cm->course);
+            } else {
+                $this->assertInstanceOf(\core\context\course::class, $context);
+                $this->assertEquals($course->id, $context->instanceid);
+            }
             $this->assertEquals($category->contextid, $stored->contextid);
         }
     }
@@ -224,7 +230,11 @@ final class generator_test extends \advanced_testcase {
         $user = $data->create_user();
         $roleid = $DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_EXIST);
         $data->enrol_user($user->id, $first->id, $roleid);
-        foreach (['mod/qbank:view', 'moodle/question:viewall', 'moodle/question:useall'] as $capability) {
+        $capabilities = ['moodle/question:viewall', 'moodle/question:useall'];
+        if (question_pool_access::uses_activity_banks()) {
+            $capabilities[] = 'mod/qbank:view';
+        }
+        foreach ($capabilities as $capability) {
             assign_capability($capability, CAP_ALLOW, $roleid, $allowed->contextid, true);
         }
         $this->setUser($user);
@@ -238,10 +248,60 @@ final class generator_test extends \advanced_testcase {
         } catch (\moodle_exception $e) {
             $this->assertSame('mmogamequestionbankaccessdenied', $e->errorcode);
         }
-        $this->assertObjectNotHasProperty('qbankparams', $record);
+        $this->assertFalse(property_exists($record, 'qbankparams'));
         $this->setAdminUser();
         mmogame_before_add_or_update_question($record);
         $this->assertSame((string)$foreign->id, $record->qbankparams);
+    }
+
+    /**
+     * Discover only usable local banks while rejecting a private activity context.
+     */
+    public function test_course_bank_discovery(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $data = $this->getDataGenerator();
+        $generator = $data->get_plugin_generator('mod_mmogame');
+        $course = $data->create_course();
+        $other = $data->create_course();
+        $category = $generator->create_bank_category((int)$course->id);
+        $foreign = $generator->create_bank_category((int)$other->id);
+        $page = $data->create_module('page', ['course' => $course->id]);
+        $private = module::instance($page->cmid);
+        $this->assertFalse(question_pool_access::can_use_bank($private));
+        $ids = question_pool_access::course_bank_context_ids((int)$course->id);
+        $this->assertContains((int)$category->contextid, $ids);
+        $this->assertNotContains((int)$foreign->contextid, $ids);
+        $this->assertNotContains((int)$private->id, $ids);
+
+        $student = $data->create_user();
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+        $data->enrol_user($student->id, $course->id, $roleid);
+        $this->setUser($student);
+        $this->assertFalse(question_pool_access::can_use_category((int)$category->id));
+        $this->assertNotContains((int)$category->contextid, question_pool_access::course_bank_context_ids((int)$course->id));
+    }
+
+    /**
+     * Legacy backup must not export questions belonging only to an unselected ancestor.
+     */
+    public function test_legacy_backup_scope(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $data = $this->getDataGenerator();
+        $generator = $data->get_plugin_generator('mod_mmogame');
+        $course = $data->create_course();
+        $parent = $generator->create_bank_category((int)$course->id);
+        $qgenerator = $data->get_plugin_generator('core_question');
+        $child = $qgenerator->create_question_category(['contextid' => $parent->contextid, 'parent' => $parent->id]);
+        $pool = [(int)$child->id];
+        $ancestry = [(int)$parent->id];
+        $this->assertTrue(question_pool_access::legacy_backup_safe($pool, $ancestry));
+        $ids = $texts = [];
+        $generator->create_multichoice_question((int)$parent->id, 'Unselected', 'Unselected?', ['Yes', 'No'], $ids, $texts);
+        $this->assertFalse(question_pool_access::legacy_backup_safe($pool, $ancestry));
+        $this->assertTrue(question_pool_access::legacy_backup_safe(array_merge($pool, $ancestry), $ancestry));
     }
 
     /**
@@ -272,7 +332,8 @@ final class generator_test extends \advanced_testcase {
         $generator = $data->get_plugin_generator('mod_mmogame');
         $course = $data->create_course();
         $root = $generator->create_bank_category((int)$course->id);
-        $foreign = $generator->create_bank_category((int)$course->id);
+        $othercourse = $data->create_course();
+        $foreign = $generator->create_bank_category((int)$othercourse->id);
         $qgenerator = $data->get_plugin_generator('core_question');
         $child = $qgenerator->create_question_category(['contextid' => $root->contextid, 'parent' => $root->id]);
         $DB->set_field('question_categories', 'parent', $root->id, ['id' => $foreign->id]);

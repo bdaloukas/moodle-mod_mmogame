@@ -95,6 +95,13 @@ class mmogame_backup_calculate_question_categories extends backup_calculate_ques
                 $ancestry[$parentid] = true;
             }
         }
+        if (!\mod_mmogame\local\qbank\question_pool_access::uses_activity_banks()) {
+            // Moodle 4.5 exports every question in each annotated category. Do not call
+            // calculate_question_categories() here: it can expand to the whole bank context.
+            // Parent categories are necessary for restore, but their unrelated questions must not be exported.
+            self::annotate_legacy_categories($backupid, array_keys($pool), array_keys($ancestry));
+            return;
+        }
         // Moodle 5.x resolves external question pools through question_bank_entry annotations.
         // Include all entries of the selected pool: the core serialises versions, answers and files.
         foreach ($pool as $id => $category) {
@@ -106,6 +113,23 @@ class mmogame_backup_calculate_question_categories extends backup_calculate_ques
         // Ensure empty configured categories and full ancestor chains can also be mapped.
         // Do not mark external categories complete: entries were explicitly scoped above.
         foreach (array_keys($pool + $ancestry) as $id) {
+            backup_structure_dbops::insert_backup_ids_record($backupid, 'question_category', (int)$id);
+        }
+    }
+
+    /**
+     * Annotate exactly the selected categories and empty nonselected ancestors on Moodle 4.5.
+     *
+     * @param string $backupid Backup operation identifier.
+     * @param int[] $pool Selected categories, including requested descendants.
+     * @param int[] $ancestry Parent categories needed to reconstruct the tree.
+     */
+    protected static function annotate_legacy_categories($backupid, array $pool, array $ancestry): void {
+        if (!\mod_mmogame\local\qbank\question_pool_access::legacy_backup_safe($pool, $ancestry)) {
+            // Refuse rather than silently include questions outside the selected pool.
+            throw new moodle_exception('mmogamelegacybackupancestor', 'mod_mmogame');
+        }
+        foreach (array_unique(array_merge($pool, $ancestry)) as $id) {
             backup_structure_dbops::insert_backup_ids_record($backupid, 'question_category', (int)$id);
         }
     }

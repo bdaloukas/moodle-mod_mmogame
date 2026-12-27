@@ -1,6 +1,28 @@
-# Release validation — 2026122701
+# Release validation — 2026122702
 
-## Current release candidate (2026122701) — automated validation complete
+## Compatibility candidate (2026122702) — native regression pending
+
+All nine component versions are 2026122702. Minimum core version 2024100700
+(Moodle 4.5). Target branches: 4.5, 5.1, 5.2 and 5.3; 5.0 receives a
+legacy compatibility check but is end of life. The new candidate must
+not be described as validated for any branch until its native tests pass.
+
+Local checks on this candidate: PHP syntax (351/351 files; PHP 8.4.28),
+four Node regression scripts (48 PASS lines), Moodle-CS (PHP_CodeSniffer
+4.0.4, standard moodle: zero reported findings, exit 0 on all 351 PHP files),
+15 isolated bank-policy checks using stubbed Moodle APIs, and static
+version/fixture checks. PHP 8.1/8.2/8.3, Moodle-native PHPUnit, Behat and real
+Chromium layout checks are pending. Expected full native PHPUnit count is 439 (437 prior
+cases + two additional tests) and 78 functional Behat scenarios. The Anagram
+parameterised cases remain separate tests on PHPUnit 9 and 11.
+
+Moodle 4.5 legacy backup limitation: if an ancestor category outside the chosen
+pool has entries, the plugin rejects the backup instead of including unrelated
+questions. Legacy restoration relies on the native category and question mappings.
+This guard and real activity backup/restore need native verification on each branch.
+Installation path: `mod/mmogame` on 4.5/5.0; `public/mod/mmogame` on 5.1+.
+
+## Previous release (2026122701) — automated validation complete
 
 Parent 2026122701, Quiz and Snakes 2026122604; six other types 2026122601.
 The consolidated privacy inventory and its independent field-count assertion

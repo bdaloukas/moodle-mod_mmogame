@@ -29,12 +29,29 @@ use core\context\module;
  */
 final class question_pool_access {
     /**
+     * Determine which core question-bank model is installed.
+     *
+     * @return bool Whether core uses activity-based shared question banks (Moodle 5.0+).
+     */
+    public static function uses_activity_banks(): bool {
+        global $CFG;
+        return (int)$CFG->version >= 2025041400;
+    }
+
+    /**
      * Only real, accessible Moodle question banks can provide a pool.
      *
      * @param context $context Question bank context.
      * @return bool Whether the operator can use the entire bank.
      */
     public static function can_use_bank(context $context): bool {
+        if (!self::uses_activity_banks()) {
+            // Moodle 4.5 shared banks are course, course-category or system contexts.
+            // Private activity banks are intentionally excluded, as in Moodle 5.x.
+            return in_array((int)$context->contextlevel, [CONTEXT_COURSE, CONTEXT_COURSECAT, CONTEXT_SYSTEM], true) &&
+                has_capability('moodle/question:viewall', $context) &&
+                has_capability('moodle/question:useall', $context);
+        }
         if (!$context instanceof module) {
             return false;
         }
@@ -43,6 +60,53 @@ final class question_pool_access {
             has_capability('mod/qbank:view', $context) &&
             has_capability('moodle/question:viewall', $context) &&
             has_capability('moodle/question:useall', $context);
+    }
+
+    /**
+     * Discover accessible bank contexts associated with the current course.
+     *
+     * @param int $courseid Course ID.
+     * @return int[] Context identifiers.
+     */
+    public static function course_bank_context_ids(int $courseid): array {
+        global $DB;
+        if (self::uses_activity_banks()) {
+            $sql = "SELECT ctx.id AS contextid
+                      FROM {context} ctx
+                      JOIN {course_modules} cm ON cm.id = ctx.instanceid
+                      JOIN {modules} m ON m.id = cm.module
+                     WHERE ctx.contextlevel = ? AND cm.course = ? AND m.name = ?";
+            $ids = array_keys($DB->get_records_sql($sql, [CONTEXT_MODULE, $courseid, 'qbank']));
+        } else {
+            // A course may use its own bank and shared banks in ancestor contexts.
+            $coursecontext = \core\context\course::instance($courseid);
+            $ids = $coursecontext->get_parent_context_ids(true);
+        }
+        $allowed = [];
+        foreach ($ids as $id) {
+            $context = context::instance_by_id($id, IGNORE_MISSING);
+            if ($context && self::can_use_bank($context)) {
+                $allowed[] = (int)$id;
+            }
+        }
+        return $allowed;
+    }
+
+    /**
+     * Determine whether a legacy backup can include category ancestry without exporting unrelated questions.
+     *
+     * @param int[] $pool Selected category IDs.
+     * @param int[] $ancestry Parent category IDs required by core restore.
+     * @return bool Whether nonselected ancestors are empty.
+     */
+    public static function legacy_backup_safe(array $pool, array $ancestry): bool {
+        global $DB;
+        $parents = array_values(array_diff($ancestry, $pool));
+        if (!$parents) {
+            return true;
+        }
+        [$insql, $params] = $DB->get_in_or_equal($parents);
+        return !$DB->record_exists_select('question_bank_entries', 'questioncategoryid ' . $insql, $params);
     }
 
     /**

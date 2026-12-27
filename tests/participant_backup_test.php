@@ -336,7 +336,7 @@ final class participant_backup_test extends \advanced_testcase {
         $this->assertSame(participant_backup::FORMAT, $settings->backupformat);
         $this->assertSame([(int)$user->id], $users);
         $this->assertSame([$entry], $questions);
-        $this->assertObjectHasProperty('participantpayload', $settings);
+        $this->assertTrue(property_exists($settings, 'participantpayload'));
         try {
             $snapshot::capture($gameid, (int)$othercm->id, true);
             $this->fail('Foreign backup module accepted');

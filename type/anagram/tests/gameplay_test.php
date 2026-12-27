@@ -32,7 +32,6 @@ use mod_mmogame\local\type_registry;
 use mod_mmogame\local\database\mmogame_database_moodle;
 use mod_mmogame\local\mmogame;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * Anagram regression tests against Moodle's database and external return schemas.
@@ -1881,9 +1880,7 @@ final class gameplay_test extends \advanced_testcase {
      *
      * @param string $mode Voting rule under test.
      */
-    #[TestWith(['unanimity'])]
-    #[TestWith(['majority'])]
-    public function test_voting_atomicity_and_replay(string $mode): void {
+    private function check_voting_atomicity_and_replay(string $mode): void {
         [$game, $keys] = $this->fixture(['μήλο'], 2, 'heuristic', $mode);
         $game->update_state(1);
         $start = $this->boards($keys);
@@ -1932,9 +1929,7 @@ final class gameplay_test extends \advanced_testcase {
      *
      * @param string $mode Voting rule under test.
      */
-    #[TestWith(['unanimity'])]
-    #[TestWith(['majority'])]
-    public function test_voting_case_policy(string $mode): void {
+    private function check_voting_case_policy(string $mode): void {
         global $DB;
         [$game, $keys] = $this->fixture(['σος'], 2, 'heuristic', $mode);
         $game->update_state(1);
@@ -1956,9 +1951,7 @@ final class gameplay_test extends \advanced_testcase {
      *
      * @param string $mode Voting rule under test.
      */
-    #[TestWith(['unanimity'])]
-    #[TestWith(['majority'])]
-    public function test_voting_alternatives(string $mode): void {
+    private function check_voting_alternatives(string $mode): void {
         global $DB;
         [$game, $keys] = $this->fixture(['άλλα'], 2, 'heuristic', $mode);
         $game->update_state(1);
@@ -1982,9 +1975,7 @@ final class gameplay_test extends \advanced_testcase {
      *
      * @param string $mode Voting rule under test.
      */
-    #[TestWith(['unanimity'])]
-    #[TestWith(['majority'])]
-    public function test_voting_periods_and_roster(string $mode): void {
+    private function check_voting_periods_and_roster(string $mode): void {
         [$game, $keys, $activity] = $this->fixture(['μήλο'], 3, 'heuristic', $mode);
         legacy_teacher::apply($activity->cmid, ['nextstate']);
         $start = $this->boards($keys);
@@ -2017,9 +2008,7 @@ final class gameplay_test extends \advanced_testcase {
      *
      * @param string $mode Voting rule under test.
      */
-    #[TestWith(['unanimity'])]
-    #[TestWith(['majority'])]
-    public function test_voting_station_boundaries(string $mode): void {
+    private function check_voting_station_boundaries(string $mode): void {
         global $DB, $USER;
         [$game, $keys, $activity] = $this->fixture(['μήλο'], 2, 'heuristic', $mode);
         $game->update_state(1);
@@ -2075,9 +2064,7 @@ final class gameplay_test extends \advanced_testcase {
      *
      * @param string $mode Voting rule under test.
      */
-    #[TestWith(['unanimity'])]
-    #[TestWith(['majority'])]
-    public function test_voting_withdrawal(string $mode): void {
+    private function check_voting_withdrawal(string $mode): void {
         global $DB;
         [$game, $keys] = $this->fixture(['μήλο'], 2, 'heuristic', $mode);
         $game->update_state(1);
@@ -2106,14 +2093,7 @@ final class gameplay_test extends \advanced_testcase {
      * @param int $size Number of players.
      * @param int $threshold Matching proposals needed.
      */
-    #[TestWith([2, 2])]
-    #[TestWith([3, 2])]
-    #[TestWith([4, 3])]
-    #[TestWith([5, 3])]
-    #[TestWith([6, 4])]
-    #[TestWith([7, 4])]
-    #[TestWith([8, 5])]
-    public function test_majority_threshold(int $size, int $threshold): void {
+    private function check_majority_threshold(int $size, int $threshold): void {
         global $DB;
         [$game, $keys] = $this->fixture(['άλλα'], $size, 'irt', 'majority');
         $game->update_state(1);
@@ -2233,12 +2213,7 @@ final class gameplay_test extends \advanced_testcase {
      *
      * @param int $count Number of seats.
      */
-    #[TestWith([4])]
-    #[TestWith([5])]
-    #[TestWith([6])]
-    #[TestWith([7])]
-    #[TestWith([8])]
-    public function test_team_race_deal_and_points(int $count): void {
+    private function check_team_race_deal_and_points(int $count): void {
         global $DB;
         [$game, $keys] = $this->fixture(['ΘΑ ΛΑΣΣΑ'], $count, 'irt', 'splitteamrace');
         $game->update_state(1);
@@ -2532,5 +2507,173 @@ final class gameplay_test extends \advanced_testcase {
         $this->assertSame($opened['players'][0]['attempts'], $result['players'][0]['attempts']);
         $bad = start_sessions::execute($game->get_id(), 'moodle', (string)$USER->id, 10, 2, 4);
         $this->assertSame('invalid_split_count', $bad['errorcode']);
+    }
+
+    /**
+     * Exercise voting atomicity and replay: unanimity.
+     */
+    public function test_voting_atomicity_and_replay_unanimity(): void {
+        $this->check_voting_atomicity_and_replay('unanimity');
+    }
+
+    /**
+     * Exercise voting atomicity and replay: majority.
+     */
+    public function test_voting_atomicity_and_replay_majority(): void {
+        $this->check_voting_atomicity_and_replay('majority');
+    }
+
+    /**
+     * Exercise voting case policy: unanimity.
+     */
+    public function test_voting_case_policy_unanimity(): void {
+        $this->check_voting_case_policy('unanimity');
+    }
+
+    /**
+     * Exercise voting case policy: majority.
+     */
+    public function test_voting_case_policy_majority(): void {
+        $this->check_voting_case_policy('majority');
+    }
+
+    /**
+     * Exercise voting alternatives: unanimity.
+     */
+    public function test_voting_alternatives_unanimity(): void {
+        $this->check_voting_alternatives('unanimity');
+    }
+
+    /**
+     * Exercise voting alternatives: majority.
+     */
+    public function test_voting_alternatives_majority(): void {
+        $this->check_voting_alternatives('majority');
+    }
+
+    /**
+     * Exercise voting periods and roster: unanimity.
+     */
+    public function test_voting_periods_and_roster_unanimity(): void {
+        $this->check_voting_periods_and_roster('unanimity');
+    }
+
+    /**
+     * Exercise voting periods and roster: majority.
+     */
+    public function test_voting_periods_and_roster_majority(): void {
+        $this->check_voting_periods_and_roster('majority');
+    }
+
+    /**
+     * Exercise voting station boundaries: unanimity.
+     */
+    public function test_voting_station_boundaries_unanimity(): void {
+        $this->check_voting_station_boundaries('unanimity');
+    }
+
+    /**
+     * Exercise voting station boundaries: majority.
+     */
+    public function test_voting_station_boundaries_majority(): void {
+        $this->check_voting_station_boundaries('majority');
+    }
+
+    /**
+     * Exercise voting withdrawal: unanimity.
+     */
+    public function test_voting_withdrawal_unanimity(): void {
+        $this->check_voting_withdrawal('unanimity');
+    }
+
+    /**
+     * Exercise voting withdrawal: majority.
+     */
+    public function test_voting_withdrawal_majority(): void {
+        $this->check_voting_withdrawal('majority');
+    }
+
+    /**
+     * Exercise majority threshold: 2, 2.
+     */
+    public function test_majority_threshold_2_2(): void {
+        $this->check_majority_threshold(2, 2);
+    }
+
+    /**
+     * Exercise majority threshold: 3, 2.
+     */
+    public function test_majority_threshold_3_2(): void {
+        $this->check_majority_threshold(3, 2);
+    }
+
+    /**
+     * Exercise majority threshold: 4, 3.
+     */
+    public function test_majority_threshold_4_3(): void {
+        $this->check_majority_threshold(4, 3);
+    }
+
+    /**
+     * Exercise majority threshold: 5, 3.
+     */
+    public function test_majority_threshold_5_3(): void {
+        $this->check_majority_threshold(5, 3);
+    }
+
+    /**
+     * Exercise majority threshold: 6, 4.
+     */
+    public function test_majority_threshold_6_4(): void {
+        $this->check_majority_threshold(6, 4);
+    }
+
+    /**
+     * Exercise majority threshold: 7, 4.
+     */
+    public function test_majority_threshold_7_4(): void {
+        $this->check_majority_threshold(7, 4);
+    }
+
+    /**
+     * Exercise majority threshold: 8, 5.
+     */
+    public function test_majority_threshold_8_5(): void {
+        $this->check_majority_threshold(8, 5);
+    }
+
+    /**
+     * Exercise team race deal and points: 4.
+     */
+    public function test_team_race_deal_and_points_4(): void {
+        $this->check_team_race_deal_and_points(4);
+    }
+
+    /**
+     * Exercise team race deal and points: 5.
+     */
+    public function test_team_race_deal_and_points_5(): void {
+        $this->check_team_race_deal_and_points(5);
+    }
+
+    /**
+     * Exercise team race deal and points: 6.
+     */
+    public function test_team_race_deal_and_points_6(): void {
+        $this->check_team_race_deal_and_points(6);
+    }
+
+    /**
+     * Exercise team race deal and points: 7.
+     */
+    public function test_team_race_deal_and_points_7(): void {
+        $this->check_team_race_deal_and_points(7);
+    }
+
+    /**
+     * Exercise team race deal and points: 8.
+     */
+    public function test_team_race_deal_and_points_8(): void {
+        $this->check_team_race_deal_and_points(8);
     }
 }

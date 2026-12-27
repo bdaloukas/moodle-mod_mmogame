@@ -1014,9 +1014,9 @@ final class arguegraph_integration_test extends \advanced_testcase {
         $before = serialize($this->snapshot((int)$game->id));
         $projection = $settings::project($game, false);
         $this->assertSame(array_merge(['id', 'backupformat'], $settings::FIELDS), array_keys(get_object_vars($projection)));
-        $this->assertObjectNotHasProperty('pin', $projection);
-        $this->assertObjectNotHasProperty('numgame', $projection);
-        $this->assertObjectNotHasProperty('enabled', $projection);
+        $this->assertFalse(property_exists($projection, 'pin'));
+        $this->assertFalse(property_exists($projection, 'numgame'));
+        $this->assertFalse(property_exists($projection, 'enabled'));
         $categories = $settings::categories($game->qbankparams);
         $this->assertCount(1, $categories);
         $target = $this->getDataGenerator()->create_course();

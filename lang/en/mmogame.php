@@ -467,6 +467,7 @@ $string['mmogamebackupconfigurationunsupported'] = 'This game configuration is n
 $string['mmogamedetachedhistorylocked'] = 'This activity contains detached historical duels. Their periods cannot be reopened, and their game mode, identity or selection protocol cannot be changed.';
 $string['mmogamehistorybackupunsupported'] = 'Experimental report backup is unavailable, incomplete or exceeds the supported limit. No complete user-data backup is supported.';
 $string['mmogamehistoryrestorefailed'] = 'Experimental report restore failed. Review and remove the incomplete restored activity before retrying.';
+$string['mmogamelegacybackupancestor'] = 'Moodle 4.5 cannot safely back up this question pool because a parent category contains questions outside the selected pool. Select the parent category if appropriate, or move those questions to a different category before backing up.';
 $string['mmogameparticipantrestorefailed'] = 'Participant history could not be safely mapped. Restore was stopped; no participant rows were committed.';
 $string['mmogamequestionbankaccessdenied'] = 'You do not have permission to use this question bank.';
 $string['mmogamerestoreconfigurationunsupported'] = 'This backup format or question category mapping is not supported. Restore was stopped.';

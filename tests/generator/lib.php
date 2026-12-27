@@ -146,8 +146,12 @@ class mod_mmogame_generator extends testing_module_generator {
     public function create_bank_category(int $courseid): stdClass {
         $questiongenerator = $this->datagenerator->get_plugin_generator('core_question');
         // Moodle 5.x stores shared question banks in mod_qbank contexts.
-        $bank = $this->datagenerator->create_module('qbank', ['course' => $courseid]);
-        $context = \core\context\module::instance($bank->cmid);
+        if (\mod_mmogame\local\qbank\question_pool_access::uses_activity_banks()) {
+            $bank = $this->datagenerator->create_module('qbank', ['course' => $courseid]);
+            $context = \core\context\module::instance($bank->cmid);
+        } else {
+            $context = \core\context\course::instance($courseid);
+        }
         return $questiongenerator->create_question_category(['contextid' => $context->id]);
     }
 

@@ -1,5 +1,13 @@
 # Changes
 
+## 2026122702 — 27 December 2026 (compatibility candidate)
+
+- Declare Moodle 4.5 as the minimum on the activity and all eight game types. Native compatibility validation is pending.
+- Select authorised legacy course/ancestor question banks on Moodle 4.5; preserve activity-bank access on Moodle 5.x.
+- Adapt legacy backup category annotation and native restore mapping; fail closed if an unselected ancestor contains questions.
+- Use version-aware test bank fixtures, portable PHPUnit assertions and explicit individual tests in place of PHPUnit 10+ TestWith attributes. Add two regression tests for bank discovery and legacy backup scope.
+- No database schema, scoring, identity, game or JavaScript changes.
+
 ## 2026122701 — 27 December 2026
 
 - Synchronise the consolidated privacy metadata inventory and expected count (218 fields) with the current provider and XMLDB.

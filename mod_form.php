@@ -269,19 +269,7 @@ class mod_mmogame_mod_form extends moodleform_mod {
 
         $courseid = $COURSE->id;
 
-        $sql = "SELECT ctx.id AS contextid
-                  FROM {context} ctx
-                  JOIN {course_modules} cm ON cm.id = ctx.instanceid
-                  JOIN {modules} m ON m.id = cm.module
-                 WHERE ctx.contextlevel = ? AND cm.course = ? AND m.name = ?";
-        $recs = $DB->get_records_sql($sql, [CONTEXT_MODULE, $courseid, 'qbank']);
-        $contextids = [];
-        foreach ($recs as $rec) {
-            $context = \core\context::instance_by_id($rec->contextid, IGNORE_MISSING);
-            if ($context && \mod_mmogame\local\qbank\question_pool_access::can_use_bank($context)) {
-                $contextids[] = $rec->contextid;
-            }
-        }
+        $contextids = \mod_mmogame\local\qbank\question_pool_access::course_bank_context_ids($courseid);
         // Preserve accessible external banks from a same-site restore when editing the activity.
         $current = $this->get_current();
         $configured = ($current->qbank ?? '') === MMOGAME_QBANK_MOODLEQUESTION ? (string)$current->qbankparams : '';

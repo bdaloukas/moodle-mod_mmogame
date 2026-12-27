@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_mmogame';  // Full name of the plugin (used for diagnostics).
-$plugin->version   = 2026122701;  // The current module version (Date: YYYYMMDDXX).
-$plugin->requires  = 2026100500;  // Regression target: Moodle 5.3.
+$plugin->version   = 2026122702;  // The current module version (Date: YYYYMMDDXX).
+$plugin->requires  = 2024100700;
 $plugin->cron      = 0;           // Period for cron to check this module (secs).
-$plugin->release   = '2026122701';
+$plugin->release   = '2026122702';
 $plugin->maturity = MATURITY_ALPHA;

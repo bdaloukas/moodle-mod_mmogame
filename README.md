@@ -1,6 +1,6 @@
 # Octopus Learning Games for Moodle
 
-**Component:** `mod_mmogame` · **Release:** `2026122701` · **Maturity:** Alpha
+**Component:** `mod_mmogame` · **Release:** `2026122702` · **Maturity:** Alpha
 
 Octopus Learning Games is a Moodle activity for game-based practice. Teachers
 create educational games from their Moodle question banks, manage play and
@@ -43,15 +43,25 @@ setting is included in backups and old backups default to No.
 
 ## Requirements and installation
 
-- Moodle 5.3 or later as declared in `version.php`. The previous 2026122601 baseline was
-  regression-tested on Moodle 5.3.2+ (build 20261215), PHP 8.4.15 and MySQL
-  via mysqli on Windows. Do not infer testing on other Moodle/PHP/database
-  combinations from the minimum requirement.
+- Compatibility candidate for Moodle 4.5 LTS through 5.3 LTS. The minimum
+  declared version is 4.5; earlier branches have not yet passed native
+  regression on this candidate. See [validation](docs/release_validation.md).
+  The previous 2026122701 release was tested on Moodle 5.3.2+, PHP 8.4.15
+  and MySQL via mysqli on Windows. Moodle 5.0 is end of life and should not
+  be used for new deployments even if compatibility tests pass.
+- Moodle 4.5 uses shared course and ancestor question-bank contexts; Moodle
+  5.x uses shared question-bank activities. Both require the operator to have
+  permission to view and use all questions in the configured pool.
+- On Moodle 4.5, activity backup is refused if a nonselected ancestor category
+  contains questions, because core backup serialises all entries of included
+  categories. Select that category only if intended, or reorganise the bank.
+  This prevents silent export of unrelated questions.
 - The eight game-type subplugins are included in this single archive. No
   separate download, Node.js or client-side build is required to install it.
 - Back up the website and its data before an upgrade. Install the ZIP using
   **Site administration → Plugins → Install plugins**, or extract the single
-  `mmogame/` directory into `public/mod/` on Moodle 5.3 and complete the
+  `mmogame/` directory into `mod/` on Moodle 4.5/5.0 or `public/mod/`
+  on Moodle 5.1 and later, and complete the
   upgrade using **Site administration → Notifications**. Do not uninstall a
   previous live instance of the activity merely to upgrade its files.
 - For an upgrade from 2026122602 or earlier, replace the module directory with the complete new package; do not merge files or leave the old PHP, AMD, asset or test helper paths in place. Keep the previous code backup outside the web root and never uninstall the activity to update its files. Existing direct ArgueGraph bookmarks need to be updated; the normal activity and gate links are unchanged.
@@ -98,7 +108,7 @@ their development flags must not be enabled merely to obtain production
 access. [ArgueGraph technical notes](type/quiz/docs/arguegraph.md) describe
 the experimental workflow.
 
-The 2026122701 native regression on Moodle 5.3.2+ passed all 437
+The previous 2026122701 native regression on Moodle 5.3.2+ passed all 437
 PHPUnit tests (33,157 assertions), all 48 Node checks and Moodle-CS
 with no reported errors or warnings. The main Behat run passed 75 of
 78 scenarios; the three interrupted by a Windows file-cache rename
@@ -107,6 +117,7 @@ targeted ArgueGraph and PWN retries. All 78 distinct Behat scenarios
 therefore passed at least once on the same build. This is not a claim
 of a single uninterrupted 78/78 run. The manual acceptance and media
 permission checks remain pending.
+These checks refer to the prior build, not the current compatibility candidate.
 These checks are evidence of regression coverage,
 not a blanket guarantee of security, accessibility, compatibility or GDPR
 compliance. See the [validation record](docs/release_validation.md) and

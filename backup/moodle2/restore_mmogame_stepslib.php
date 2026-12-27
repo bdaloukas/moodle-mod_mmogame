@@ -159,6 +159,10 @@ class restore_mmogame_activity_structure_step extends restore_questions_activity
      * @return bool
      */
     private function reuses_original_category(int $oldid, object $mapping): bool {
+        if (!\mod_mmogame\local\qbank\question_pool_access::uses_activity_banks()) {
+            // Moodle 4.5 has no shared-bank relocation step; use its native final mapping.
+            return false;
+        }
         $oldcontext = (int)($mapping->info->contextid ?? 0);
         if (
             !$this->task->is_samesite() || $oldcontext <= 0 || $this->get_mapping('questionbank', $oldcontext) ||
