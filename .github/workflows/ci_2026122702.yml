@@ -1,0 +1,184 @@
+# Octopus Learning Games (mod_mmogame).
+# GitHub Actions only; keep this file out of Moodle installation ZIPs.
+# Based on the Moodle Plugin CI workflow:
+# https://github.com/moodlehq/moodle-plugin-ci/blob/main/gha.dist.yml
+name: Octopus Learning Games CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  moodle:
+    name: ${{ matrix.moodle-branch }} / PHP ${{ matrix.php }} / ${{ matrix.database }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Moodle 4.5 LTS uses PHPUnit 9 and PHP 8.1–8.3.
+          - {moodle-branch: MOODLE_405_STABLE, php: '8.1', database: pgsql}
+          - {moodle-branch: MOODLE_405_STABLE, php: '8.3', database: mariadb}
+          # Moodle 5.0 is EOL: compatibility check only, not a deployment recommendation.
+          - {moodle-branch: MOODLE_500_STABLE, php: '8.3', database: pgsql}
+          - {moodle-branch: MOODLE_501_STABLE, php: '8.2', database: pgsql}
+          - {moodle-branch: MOODLE_501_STABLE, php: '8.4', database: mariadb}
+          - {moodle-branch: MOODLE_502_STABLE, php: '8.3', database: pgsql}
+          - {moodle-branch: MOODLE_502_STABLE, php: '8.4', database: mariadb}
+          - {moodle-branch: MOODLE_503_STABLE, php: '8.3', database: pgsql}
+          - {moodle-branch: MOODLE_503_STABLE, php: '8.3', database: mariadb}
+          - {moodle-branch: MOODLE_503_STABLE, php: '8.4', database: pgsql}
+          - {moodle-branch: MOODLE_503_STABLE, php: '8.4', database: mariadb}
+
+    services:
+      postgres:
+        image: ${{ matrix.database == 'pgsql' && 'postgres:17' || '' }}
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      mariadb:
+        image: ${{ matrix.database == 'mariadb' && 'mariadb:11.4' || '' }}
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MYSQL_CHARACTER_SET_SERVER: utf8mb4
+          MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 5
+
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v6
+        with:
+          path: plugin
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, intl, mbstring, sodium, mysqli, pgsql, zip
+          ini-values: max_input_vars=5000, opcache.enable_cli=1, opcache.jit=disable
+          coverage: none
+
+      - name: Install Moodle Plugin CI tooling
+        run: |
+          composer create-project --no-interaction --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci '^4'
+          echo "$GITHUB_WORKSPACE/ci/bin" >> "$GITHUB_PATH"
+          echo "$GITHUB_WORKSPACE/ci/vendor/bin" >> "$GITHUB_PATH"
+          echo "NVM_DIR=$HOME/.nvm" >> "$GITHUB_ENV"
+          sudo locale-gen en_AU.UTF-8
+
+      - name: Install Moodle and prepare test databases
+        id: install
+        run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+        env:
+          DB: ${{ matrix.database }}
+          MOODLE_BRANCH: ${{ matrix.moodle-branch }}
+
+      - name: Enable collaboration in disposable CI installation only
+        id: testconfig
+        run: |
+          moodle-plugin-ci add-config --moodle ./moodle "define('MMOGAME_COLLABORATION_DEV', true);"
+          moodle-plugin-ci add-config --moodle ./moodle "define('MMOGAME_COLLABORATION_GUID_DEV', true);"
+
+      - name: PHP syntax
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: moodle-plugin-ci phplint
+
+      - name: Moodle Code Checker
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: moodle-plugin-ci phpcs --max-warnings 0
+
+      - name: PHP Mess Detector (advisory)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        continue-on-error: true
+        run: moodle-plugin-ci phpmd
+
+      - name: PHP documentation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: moodle-plugin-ci phpdoc --max-warnings 0
+
+      - name: Plugin validation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: moodle-plugin-ci validate
+
+      - name: Upgrade savepoints
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: moodle-plugin-ci savepoints
+
+      - name: Mustache templates
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: moodle-plugin-ci mustache
+
+      - name: Grunt
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: moodle-plugin-ci grunt --max-lint-warnings 0
+
+      - name: PHPUnit - activity and all eight game subplugins
+        if: ${{ !cancelled() && steps.testconfig.outcome == 'success' }}
+        working-directory: moodle
+        run: |
+          suites=mod_mmogame_testsuite
+          for game in anagram crossword hangman pwn quiz snakes syllable wordsearch; do
+            suites="$suites,mmogametype_${game}_testsuite"
+          done
+          php vendor/bin/phpunit --testsuite "$suites" --fail-on-warning --fail-on-risky --fail-on-incomplete --fail-on-skipped
+
+      - name: Behat - all game and collaboration scenarios
+        id: behat
+        if: ${{ !cancelled() && steps.testconfig.outcome == 'success' }}
+        run: moodle-plugin-ci behat --profile chrome --tags="@mod_mmogame" --auto-rerun=2 --scss-deprecations
+
+      - name: Upload Behat failure diagnostics
+        if: ${{ failure() && steps.behat.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: behat-${{ matrix.moodle-branch }}-php-${{ matrix.php }}-${{ matrix.database }}
+          path: moodledata/behat_dump
+          retention-days: 7
+          if-no-files-found: ignore
+
+  javascript:
+    name: JavaScript regression tests and browser layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: JavaScript regression tests
+        run: |
+          node tests/js/quiz_gate_regression.cjs
+          node tests/js/quiz_relocation_regression.cjs
+          node tests/js/split_nine_regression.cjs
+          node tests/js/specific_feedback_regression.cjs
+
+      - name: Install Playwright and Chromium
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/olg-js" --no-save playwright
+          "$RUNNER_TEMP/olg-js/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/olg-js/node_modules" >> "$GITHUB_ENV"
+
+      - name: Browser layout - avatars, palettes and split screens
+        run: node tests/js/gate_layout_browser.cjs
