@@ -43,14 +43,13 @@ setting is included in backups and old backups default to No.
 
 ## Requirements and installation
 
-- Compatibility candidate for Moodle 4.5 LTS through 5.3 LTS. The minimum
-  declared version is 4.5. Release 2026122704 passed all 439 PHPUnit tests
-  and all 78 Behat scenarios in every one of the eleven tested Moodle/PHP/database
-  combinations. The current candidate updates JavaScript and code style; native
-  revalidation remains pending. See [validation](docs/release_validation.md).
-  The previous 2026122701 release was tested on Moodle 5.3.2+, PHP 8.4.15
-  and MySQL via mysqli on Windows. Moodle 5.0 is end of life and should not
-  be used for new deployments even if compatibility tests pass.
+- Release 2026122706 (Alpha) has passed the required GitHub CI checks in
+  eleven tested Moodle 4.5–5.3 / PHP 8.1–8.4 / database combinations
+  using MariaDB 11.4 and PostgreSQL 17. The minimum declared Moodle version
+  is 4.5. See the [exact compatibility matrix](docs/release_validation.md).
+  Not every PHP version is supported by every Moodle branch.
+  Moodle 5.0 is included only as a historical compatibility check; use
+  a maintained Moodle release for new deployments.
 - Moodle 4.5 uses shared course and ancestor question-bank contexts; Moodle
   5.x uses shared question-bank activities. Both require the operator to have
   permission to view and use all questions in the configured pool.
@@ -132,7 +131,13 @@ produced identical AMD builds and maps; 5.0 and 5.1 use the same locked AMD
 toolchain as 4.5. Local Node and Chromium tests passed 52/52 and 58/58.
 The separate GitHub workflow includes a narrowly scoped checker parser
 correction; the actual SensitiveParameter attribute remains intact.
-Native Moodle revalidation of this candidate is pending.
+Native Moodle revalidation of 2026122706 completed in
+[GitHub Actions run 140906414346](https://github.com/bdaloukas/moodle-mod_mmogame/actions/runs/140906414346):
+all eleven Moodle jobs and the separate JavaScript/browser job passed
+their required checks. PHPMD is advisory (845 findings per Moodle job).
+Manual acceptance and asset redistribution permissions remain outstanding.
+The submission archive updates documentation only; the validated code,
+compiled assets, versions and tests are unchanged.
 These checks are evidence of regression coverage,
 not a blanket guarantee of security, accessibility, compatibility or GDPR
 compliance. See the [validation record](docs/release_validation.md) and

@@ -1,11 +1,11 @@
 # Changes
 
-## 2026122706 — 27 December 2026 (compatibility candidate)
+## 2026122706 — 27 December 2026 (CI-validated Alpha)
 
 - Record the 2026122705 GitHub Actions functional results: 439 PHPUnit tests and 78 Behat scenarios passed in each of eleven environments, with 52 Node and 58 Chromium checks and no Moodle-CS, ESLint, Stylelint or Gherkin findings.
 - Rebuild all five shared AMD modules and source maps using the official Moodle Grunt toolchain. Identical artifacts were produced by the Moodle 4.5, 5.2 and 5.3 toolchains; Moodle 5.0 and 5.1 share the 4.5 AMD configuration and dependency lock.
 - Confirm the Moodlecheck 1.3.2 false positive by reproducing its token parsing. In the separate GitHub workflow only, correct the exact SensitiveParameter token sequence in that checker version; keep the strict PHPDoc check and all plugin PHPDoc and sensitive-parameter protection intact.
-- Local validation: 52 Node checks, 58 Chromium checks, official Grunt including ESLint, Gherkin and Stylelint, and all five patched Moodlecheck rules on 351 PHP files passed. Native Moodle matrix revalidation is pending.
+- Local validation: 52 Node checks, 58 Chromium checks, official Grunt including ESLint, Gherkin and Stylelint, and all five patched Moodlecheck rules on 351 PHP files passed. GitHub Actions revalidation completed: all 11 Moodle jobs (4,829 PHPUnit tests, 365,068 assertions, 858 Behat scenarios, 10,043 steps) and the separate job (52 Node checks, 58 Chromium checks) passed all required checks; PHPMD remained advisory (845 findings per job). [Run 140906414346](https://github.com/bdaloukas/moodle-mod_mmogame/actions/runs/140906414346). Manual acceptance and media permission checks remain pending.
 - Synchronise all nine component versions; no gameplay source, database schema, scoring, privacy code or test source changes.
 
 ## 2026122705 — 27 December 2026 (compatibility candidate)

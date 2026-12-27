@@ -1,6 +1,53 @@
 # Release validation — 2026122706
 
-## Compatibility candidate (2026122706) — native revalidation pending
+## Current release (2026122706) — required CI checks passed
+
+Validation date: 27 December 2026. Evidence: GitHub Actions archive
+`logs_140906414346.zip`, [run 140906414346](https://github.com/bdaloukas/moodle-mod_mmogame/actions/runs/140906414346),
+commit `26073bfa8d4f123d2592c83d21cca15ab3c90cea`. All twelve jobs have complete
+logs without GitHub error markers. Every one of the eleven Moodle jobs
+completed 439 PHPUnit tests (33,188 assertions) and 78 Behat scenarios
+(913 passed steps); the separate JavaScript/browser job passed all checks.
+
+| Moodle | PHP | Database | PHPUnit | Behat | Required checks |
+| --- | --- | --- | --- | --- | --- |
+| 4.5 | 8.1 | PostgreSQL 17 | 439/439 | 78/78 | Passed |
+| 4.5 | 8.3 | MariaDB 11.4 | 439/439 | 78/78 | Passed |
+| 5.0 | 8.3 | PostgreSQL 17 | 439/439 | 78/78 | Passed |
+| 5.1 | 8.2 | PostgreSQL 17 | 439/439 | 78/78 | Passed |
+| 5.1 | 8.4 | MariaDB 11.4 | 439/439 | 78/78 | Passed |
+| 5.2 | 8.3 | PostgreSQL 17 | 439/439 | 78/78 | Passed |
+| 5.2 | 8.4 | MariaDB 11.4 | 439/439 | 78/78 | Passed |
+| 5.3 | 8.3 | MariaDB 11.4 | 439/439 | 78/78 | Passed |
+| 5.3 | 8.3 | PostgreSQL 17 | 439/439 | 78/78 | Passed |
+| 5.3 | 8.4 | MariaDB 11.4 | 439/439 | 78/78 | Passed |
+| 5.3 | 8.4 | PostgreSQL 17 | 439/439 | 78/78 | Passed |
+
+Totals: 4,829 PHPUnit test executions, 365,068 assertions, 858 Behat
+scenario executions and 10,043 steps. Separate job: 52/52 JavaScript
+regression checks and 58/58 Chromium layout checks. PHP syntax, Moodle-CS
+(351 PHP files), PHPDoc, plugin validation, upgrade savepoints, Mustache,
+Grunt, ESLint, Gherkin and Stylelint passed their required checks.
+PHPMD reports 845 advisory findings per Moodle job; it is configured as a
+non-blocking diagnostic, not a clean complexity report.
+
+The PHPDoc result uses the narrowly scoped Moodlecheck 1.3.2
+SensitiveParameter parser correction in the CI workflow, not an exemption
+from PHPDoc checking. The credential attribute remains intact in plugin
+code; a separate service using the original checker may still report
+the false positive. Experimental collaboration flags are enabled only
+in the isolated automated test configuration, not recommended for
+production. Moodle 5.0 is tested for legacy compatibility only.
+
+The submission packaging pass updates five Markdown documents and
+retains all 713 archive members, the original code, builds, source maps,
+database schema, tests, media and version metadata. No runtime change or
+database upgrade is introduced by this packaging pass. Manual acceptance,
+asset rights confirmation, independent accessibility/security evaluation
+and classroom pilot evaluation have not been completed. Maturity remains
+Alpha. This is not a declaration of Marketplace approval.
+
+### Earlier preparation of 2026122706
 
 The GitHub Actions archive logs_140895830015.zip for 2026122705 confirms
 439 PHPUnit tests (33,188 assertions) and 78 Behat scenarios (913 steps)
@@ -20,8 +67,8 @@ PHPMD remained advisory (845 findings).
 - Official Moodle 4.5 and 5.2 AMD tasks with their matching dependency
   locks generated identical bytes for all ten artifacts. The AMD task,
   Babel module-naming plugin, package.json and npm-shrinkwrap.json match
-  across the 4.5, 5.0 and 5.1 branches. Native GitHub CI remains the
-  final verification for each complete installation.
+  across the 4.5, 5.0 and 5.1 branches. Subsequent native GitHub CI results
+  are recorded above.
 - All source-map sourcesContent entries exactly match their source files.
   52/52 Node regression checks and 58/58 Chromium layout checks passed
   using the new shared AMD builds.

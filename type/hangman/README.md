@@ -1,6 +1,6 @@
 # Hangman
 
-Included in Octopus Learning Games **2026122706** (Alpha) targeting Moodle 4.5–5.3; the previous candidate passed native compatibility testing; revalidation of this build is pending.
+Included in Octopus Learning Games **2026122706** (Alpha) targeting Moodle 4.5–5.3; this build passed the required CI checks in all eleven tested Moodle environments; manual acceptance remains pending.
 Install the full activity module using the [parent installation guide](../../README.md).
 Hangman supports one or two seats in Alone and ADuel and one in Step.
 The expanded full-width chooser supports the existing seat limits.
