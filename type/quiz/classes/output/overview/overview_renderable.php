@@ -34,25 +34,45 @@ use stdClass;
  * Renderable class to store data of the quiz attempts report.
  */
 class overview_renderable implements renderable {
-    /** @var int $id: The course module id. */
+    /**
+     * @var int $id: The course module id.
+     */
     public int $id;
-    /** @var ?int $auserid: The auserid. */
+    /**
+     * @var ?int $auserid: The auserid.
+     */
     public ?int $auserid;
-    /** @var stdClass $rgame: The records with result. */
+    /**
+     * @var stdClass $rgame: The records with result.
+     */
     public stdClass $rgame;
-    /** @var ?string $export: True if user asked for exporting to cvs format */
+    /**
+     * @var ?string $export: True if user asked for exporting to cvs format
+     */
     public ?string $export;
-    /** @var string $where: The WHERE part of an SQL */
+    /**
+     * @var string $where: The WHERE part of an SQL
+     */
     private string $where;
-    /** @var array $params: The params of an SQL */
+    /**
+     * @var array $params: The params of an SQL
+     */
     private array $params;
-    /** @var string $where0: The params of an SQL */
+    /**
+     * @var string $where0: The params of an SQL
+     */
     private string $where0;
-    /** @var array $params0: The params of an SQL */
+    /**
+     * @var array $params0: The params of an SQL
+     */
     private array $params0;
-    /** @var ?int $numgame: The params of an SQL */
+    /**
+     * @var ?int $numgame: The params of an SQL
+     */
     public ?int $numgame;
-    /** @var ?int $queryid: The queryid */
+    /**
+     * @var ?int $queryid: The queryid
+     */
     public ?int $queryid;
     /**
      * The constructor
@@ -138,7 +158,7 @@ class overview_renderable implements renderable {
             $sql = "SELECT DISTINCT au.id as auserid, u.lastname, u.firstname
                 FROM {mmogame_quiz_attempts} mqa, {mmogame_aa_users} au, {user} u
                 WHERE $this->where0
-                AND mqa.auserid = au.id AND au.instanceid = u.id
+                AND mqa.auserid = au.id AND au.mmogameid = mqa.mmogameid AND au.kind = 'moodle' AND au.instanceid = u.id
                 ORDER BY u.lastname, u.firstname, au.id";
             $recs = $DB->get_records_sql($sql, $this->params0);
             foreach ($recs as $rec) {

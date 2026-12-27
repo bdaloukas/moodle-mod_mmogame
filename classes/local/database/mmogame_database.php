@@ -21,6 +21,7 @@
  * @copyright  2024 Vasilis Daloukas
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mod_mmogame\local\database;
 
 use stdClass;
@@ -32,8 +33,8 @@ abstract class mmogame_database {
     /**
      * Inserts a row into a plugin database table.
      *
-     * @param string               $table : Unprefixed or prefixed table name.
-     * @param array<string, mixed> $a     : Column values to insert.
+     * @param string $table Unprefixed or prefixed table name.
+     * @param array $a Column values to insert.
      * @return int|null Inserted record ID, or null when the insert fails.
      */
     abstract public function insert_record(string $table, array $a): ?int;
@@ -41,10 +42,10 @@ abstract class mmogame_database {
     /**
      * Retrieves a single row using a WHERE fragment.
      *
-     * @param string                                             $table  Unprefixed or prefixed table name.
-     * @param string                                             $select WHERE fragment without the WHERE keyword.
-     * @param array<string, mixed>|array<int, mixed>|null         $params Bound SQL parameters.
-     * @param string                                             $fields Comma-separated field list to return.
+     * @param string $table Unprefixed or prefixed table name.
+     * @param string $select WHERE fragment without the WHERE keyword.
+     * @param ?array $params Bound SQL parameters (named or positional), or null.
+     * @param string $fields Comma-separated field list to return.
      * @return stdClass|null Matching row, or null when no row is found.
      */
     abstract public function get_record_select(
@@ -57,13 +58,13 @@ abstract class mmogame_database {
     /**
      * Retrieves multiple rows using a WHERE fragment.
      *
-     * @param string                                             $table     Unprefixed or prefixed table name.
-     * @param string                                             $select    WHERE fragment without the WHERE keyword.
-     * @param array<string, mixed>|array<int, mixed>|null         $params    Bound SQL parameters.
-     * @param string                                             $sort      ORDER BY fragment without the ORDER BY keyword.
-     * @param string                                             $fields    Comma-separated field list to return.
-     * @param int                                                $limitfrom Offset for limited result sets.
-     * @param int                                                $limitnum  Maximum number of rows to return. Zero means no limit.
+     * @param string $table Unprefixed or prefixed table name.
+     * @param string $select WHERE fragment without the WHERE keyword.
+     * @param ?array $params Bound SQL parameters (named or positional), or null.
+     * @param string $sort ORDER BY fragment without the ORDER BY keyword.
+     * @param string $fields Comma-separated field list to return.
+     * @param int $limitfrom Offset for limited result sets.
+     * @param int $limitnum Maximum number of rows to return. Zero means no limit.
      * @return array<int|string, object> Matching rows.
      */
     abstract public function get_records_select(
@@ -79,10 +80,10 @@ abstract class mmogame_database {
     /**
      * Counts rows using a WHERE fragment.
      *
-     * @param string                                             $table     Unprefixed or prefixed table name.
-     * @param string                                             $select    WHERE fragment without the WHERE keyword.
-     * @param array<string, mixed>|array<int, mixed>|null         $params    Bound SQL parameters.
-     * @param string                                             $countitem SQL count expression.
+     * @param string $table Unprefixed or prefixed table name.
+     * @param string $select WHERE fragment without the WHERE keyword.
+     * @param ?array $params Bound SQL parameters (named or positional), or null.
+     * @param string $countitem SQL count expression.
      * @return int Number of matching rows.
      */
     abstract public function count_records_select(
@@ -95,8 +96,8 @@ abstract class mmogame_database {
     /**
      * Retrieves a single row using a raw SELECT query accepted by the implementation.
      *
-     * @param string                                             $sql    SELECT query.
-     * @param array<string, mixed>|array<int, mixed>|null         $params Bound SQL parameters.
+     * @param string $sql SELECT query.
+     * @param ?array $params Bound SQL parameters (named or positional), or null.
      * @return stdClass|null Matching row, or null when no row is found.
      */
     abstract public function get_record_sql(string $sql, ?array $params = null): ?stdClass;
@@ -117,8 +118,8 @@ abstract class mmogame_database {
      *
      * The values array must contain an id field used as the update condition.
      *
-     * @param string               $table Unprefixed or prefixed table name.
-     * @param array<string, mixed> $a     Column values to update, including id.
+     * @param string $table Unprefixed or prefixed table name.
+     * @param array $a Column values to update, including id.
      * @return void
      */
     abstract public function update_record(string $table, array $a): void;
@@ -126,9 +127,9 @@ abstract class mmogame_database {
     /**
      * Deletes rows using a WHERE fragment.
      *
-     * @param string                                             $table  Unprefixed or prefixed table name.
-     * @param string                                             $select WHERE fragment without the WHERE keyword.
-     * @param array<string, mixed>|array<int, mixed>|null         $params Bound SQL parameters.
+     * @param string $table Unprefixed or prefixed table name.
+     * @param string $select WHERE fragment without the WHERE keyword.
+     * @param ?array $params Bound SQL parameters (named or positional), or null.
      * @return bool True when the delete query succeeds.
      */
     abstract public function delete_records_select(string $table, string $select, ?array $params = null): bool;
@@ -138,11 +139,11 @@ abstract class mmogame_database {
      *
      * Implementations return an SQL fragment and the matching bound parameters.
      *
-     * @param array<int, mixed> $items        Values for the comparison.
-     * @param int              $type         Placeholder mode.
-     * @param string           $prefix       Prefix for named placeholders.
-     * @param bool             $equal        True for IN or = comparisons, false for NOT IN or <> comparisons.
-     * @param bool             $onemptyitems Whether empty item lists are allowed.
+     * @param array $items Values for the comparison.
+     * @param int $type Placeholder mode.
+     * @param string $prefix Prefix for named placeholders.
+     * @param bool $equal True for IN or = comparisons, false for NOT IN or <> comparisons.
+     * @param bool $onemptyitems Whether empty item lists are allowed.
      * @return array{0: string, 1: array<int, mixed>|array<string, mixed>} SQL fragment and bound parameters.
      */
     abstract public function get_in_or_equal(

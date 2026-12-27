@@ -21,10 +21,10 @@
  * @copyright 2024 Vasilis Daloukas
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mod_mmogame\external;
 
 use coding_exception;
-use core\context\module;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
@@ -33,9 +33,9 @@ use core_external\external_value;
 use core_external\restricted_context_exception;
 use invalid_parameter_exception;
 use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\legacy_access;
 use mod_mmogame\local\mmogame;
 use required_capability_exception;
-use function get_coursemodule_from_instance;
 
 /**
  * External API endpoint for creating and returning multiple split sessions.
@@ -53,6 +53,7 @@ class start_sessions extends external_api {
             'countsplit' => new external_value(PARAM_INT, 'The number of splits'),
             'countpalettes' => new external_value(PARAM_INT, 'The count of colorpalettes to return'),
             'countavatars' => new external_value(PARAM_INT, 'The count of avatars to return'),
+            'pin' => new external_value(PARAM_INT, 'Activity PIN for GUID admission', VALUE_DEFAULT, 0),
         ]);
     }
 
@@ -65,6 +66,7 @@ class start_sessions extends external_api {
      * @param int $countsplit
      * @param int $countpalettes
      * @param int $countavatars
+     * @param int $pin Activity PIN for GUID admission.
      * @return array
      * @throws coding_exception
      * @throws invalid_parameter_exception
@@ -72,12 +74,13 @@ class start_sessions extends external_api {
      * @throws restricted_context_exception
      */
     public static function execute(
-        int $mmogameid,         // The id of game.
-        string $kinduser,       // The kind of user e.g. guid.
-        string $user,           // The user (depends on kinduser).
-        int $countsplit,        // The count of split.
+        int $mmogameid, // The id of game.
+        string $kinduser, // The kind of user e.g. guid.
+        string $user, // The user (depends on kinduser).
+        int $countsplit, // The count of split.
         int $countpalettes = 0, // Count of paletted needed.
-        int $countavatars = 0   // Count of avatars used.
+        int $countavatars = 0, // Count of avatars used.
+        int $pin = 0
     ): array {
         // Validate the parameters.
         self::validate_parameters(self::execute_parameters(), [
@@ -87,6 +90,7 @@ class start_sessions extends external_api {
             'countsplit' => $countsplit,
             'countpalettes' => $countpalettes ?? 0,
             'countavatars' => $countavatars ?? 0,
+            'pin' => $pin,
         ]);
 
         $user = trim($user);
@@ -99,7 +103,7 @@ class start_sessions extends external_api {
             return self::error('invalid_user');
         }
 
-        $allowedkindusers = ['moodle', 'wordpress', 'guid'];
+        $allowedkindusers = ['moodle', 'guid'];
 
         if (!in_array($kinduser, $allowedkindusers, true)) {
             return self::error('invalid_kinduser');
@@ -125,49 +129,57 @@ class start_sessions extends external_api {
             $countavatars = 50;
         }
 
-        // Perform security checks.
-        $cm = get_coursemodule_from_instance('mmogame', $mmogameid);
-        if ($kinduser === 'moodle') {
-            $context = module::instance($cm->id);
-            self::validate_context($context);
-            require_capability('mod/mmogame:play', $context);
-        }
-
-        $mmogame = mmogame::create(new mmogame_database_moodle(), $mmogameid);
-        $retpalettes = $retavatars = [];
-        $maxavatars = 0;
-        $sessionkeys = [];
-        $mmogame->start_sessions(
+        return legacy_access::with_game_lock($mmogameid, static function () use (
+            $mmogameid,
+            $kinduser,
+            $user,
+            $pin,
             $countsplit,
             $countpalettes,
-            $countavatars,
-            $sessionkeys,
-            $retpalettes,
-            $retavatars,
-            $maxavatars,
-            $kinduser,
-            $user
-        );
-        $avatarids = $avatars = $paletteids = $palettes = [];
-        foreach ($retpalettes as $key => $value) {
-            $paletteids[] = $key;
-            $palettes[] = implode(',', $value);
-        }
-        $numavatars = [];
-        foreach ($retavatars as $map) {
-            foreach ($map as $key => $value) {
-                $avatarids[] = $key;
-                $avatars[] = $value;
+            $countavatars
+        ): array {
+            legacy_access::require_identity($mmogameid, $kinduser, $user, $pin);
+            $db = new mmogame_database_moodle();
+            $record = $db->get_record_select('mmogame', 'id=?', [$mmogameid]);
+            if (!$record || !\mod_mmogame\local\type_registry::mode($record)->accepts_seats($countsplit)) {
+                return self::error('invalid_split_count');
             }
-            $numavatars[] = count($map);
-        }
-        return ['avatars' => $avatars,
-            'avatarids' => $avatarids,
-            'colorpalettes' => $palettes,
-            'colorpaletteids' => $paletteids,
-            'numavatars' => $numavatars,
-            'sessionkeys' => $sessionkeys,
-        ];
+            $mmogame = mmogame::create($db, $mmogameid);
+            $retpalettes = $retavatars = [];
+            $maxavatars = 0;
+            $sessionkeys = [];
+            $mmogame->start_sessions(
+                $countsplit,
+                $countpalettes,
+                $countavatars,
+                $sessionkeys,
+                $retpalettes,
+                $retavatars,
+                $maxavatars,
+                $kinduser,
+                $user
+            );
+            $avatarids = $avatars = $paletteids = $palettes = [];
+            foreach ($retpalettes as $key => $value) {
+                $paletteids[] = $key;
+                $palettes[] = implode(',', $value);
+            }
+            $numavatars = [];
+            foreach ($retavatars as $map) {
+                foreach ($map as $key => $value) {
+                    $avatarids[] = $key;
+                    $avatars[] = $value;
+                }
+                $numavatars[] = count($map);
+            }
+            return ['avatars' => $avatars,
+                'avatarids' => $avatarids,
+                'colorpalettes' => $palettes,
+                'colorpaletteids' => $paletteids,
+                'numavatars' => $numavatars,
+                'sessionkeys' => $sessionkeys,
+            ];
+        });
     }
 
     /**

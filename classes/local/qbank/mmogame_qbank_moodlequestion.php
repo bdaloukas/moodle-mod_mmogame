@@ -134,7 +134,7 @@ class mmogame_qbank_moodlequestion extends mmogame_qbank {
             'question_answers',
             'question=?',
             [$query->questionid],
-            'fraction DESC',
+            'fraction DESC, id ASC',
             'id,answer,fraction'
         );
         unset($query->correctid);
@@ -432,51 +432,19 @@ class mmogame_qbank_moodlequestion extends mmogame_qbank {
      * @throws dml_exception
      */
     public function get_queries_ids(): ?array {
-        global $DB;
-
         $rgame = $this->mmogame->get_rgame();
-        $qtypes = $this->mmogame->get_qtypes();
+        $definition = \mod_mmogame\local\type_registry::mode($rgame);
+        $qtypes = $definition->qtypes;
 
         if (count($qtypes) === 0) {
             return null;
         }
-        $db = $this->mmogame->get_db();
-
-        $categoryids = !empty($rgame->qbankparams) ? explode(',', $rgame->qbankparams) : ['0'];
-        $categoryids = array_map('intval', $categoryids); // Extra security.
-        [$insql, $inparams] = $DB->get_in_or_equal($categoryids, SQL_PARAMS_NAMED, 'p');
-
-        // Append sub categories.
-        for (;;) {
-            $sql = "SELECT id, name, parent, contextid FROM {question_categories} WHERE parent $insql";
-
-            $childrenids = array_keys($DB->get_records_sql($sql, $inparams));
-            if (count($childrenids) === 0) {
-                break;
-            }
-            foreach ($childrenids as $id) {
-                if (!array_search($id, $categoryids)) {
-                    $categoryids[] = $id;
-                }
-            }
-            [$insql, $inparams] = $DB->get_in_or_equal($childrenids, SQL_PARAMS_NAMED, 'p');
-        }
-
-        [$insql1, $inparams1] = $db->get_in_or_equal($categoryids);
-        [$insql2, $inparams2] = $db->get_in_or_equal($qtypes);
-
-        $sql = "SELECT qbe.id, qbe.questioncategoryid
-            FROM {question_bank_entries} qbe
-            JOIN {question_versions} qv ON qbe.id = qv.questionbankentryid
-            JOIN {question} q ON qv.questionid = q.id
-            WHERE qv.version = (
-                SELECT MAX(subqv.version)
-                FROM {question_versions} subqv
-                WHERE subqv.questionbankentryid = qv.questionbankentryid
-            )
-            AND qbe.questioncategoryid $insql1
-            AND q.qtype $insql2";
-        $recs = $db->get_records_sql($sql, array_merge($inparams1, $inparams2));
+        $recs = question_pool::candidates(
+            explode(',', (string)$rgame->qbankparams),
+            $qtypes,
+            $definition->include_descendants($rgame),
+            $definition->singlechoiceonly
+        );
         $map = [];
 
         foreach ($recs as $rec) {

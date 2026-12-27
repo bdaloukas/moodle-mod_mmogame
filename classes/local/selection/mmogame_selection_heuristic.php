@@ -30,6 +30,10 @@ namespace mod_mmogame\local\selection;
  * Selects questions using rule-based ranking and usage statistics.
  */
 class mmogame_selection_heuristic extends mmogame_selection {
+    /** @var array Primary ranking order shared by database and snapshot selectors. */
+    public const RANK_ORDER = ['serialcorrects' => 1, 'countused' => 1, 'countcorrect' => 1, 'timeerror' => 1,
+        'randkey' => 1];
+
     /**
      * * Get queries.
      *
@@ -47,7 +51,7 @@ class mmogame_selection_heuristic extends mmogame_selection {
         $this->check_stats($auser, $ids);
 
         $sortnum = 1;
-        $sort1 = 'serialcorrects, countused, countcorrect, timeerror, randkey';
+        $sort1 = self::rank_sql(self::RANK_ORDER);
         $sort2 = 'serialcorrects, countused, countcorrect, timeerror, nextattempt, randkey';
         $sort = 2 === $sortnum ? $sort2 : $sort1;
         $found = [];
@@ -129,7 +133,17 @@ class mmogame_selection_heuristic extends mmogame_selection {
      * @return int
      */
     public function compute_addnextattempt(int $queryid, int $iscorrect): int {
-        return $iscorrect ? 10 : 5;
+        return self::repeat_delay((bool)$iscorrect);
+    }
+
+    /**
+     * Delay before the next presentation, also used by session-local pair practice.
+     *
+     * @param bool $correct Whether the answer was correct.
+     * @return int Number of attempts before eligibility.
+     */
+    public static function repeat_delay(bool $correct): int {
+        return $correct ? 10 : 5;
     }
 
     /**

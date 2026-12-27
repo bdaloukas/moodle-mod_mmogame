@@ -29,6 +29,7 @@ require_once($CFG->libdir . '/tablelib.php');
 
 use mod_mmogame\event\course_module_viewed;
 use mod_mmogame\local\mmogame;
+use mmogametype_quiz\local\legacy_teacher;
 
 global $course, $cm, $id, $mmogame, $CFG, $PAGE;
 
@@ -67,7 +68,8 @@ function mmogame_quiz_manage(int $id, mmogame $mmogame, string $url): void {
     global $CFG, $OUTPUT;
 
     if (count($_POST) > 0) {
-        mmogame_quiz_manage_submit($mmogame);
+        require_sesskey();
+        legacy_teacher::apply($id, array_keys($_POST));
         redirect($CFG->wwwroot . '/mod/mmogame/view.php?id=' . $id);
     }
 
@@ -82,49 +84,4 @@ function mmogame_quiz_manage(int $id, mmogame $mmogame, string $url): void {
     echo '<br>' . get_string('url_for_playing', 'mmogame', ": <a href=\"$url\" target=\"_blank\">$url</a><br>");
 
     echo $OUTPUT->footer();
-}
-
-/**
- * For admin form has the code for prev/next numgame and prev/next state.
- *
- * @param mmogame $mmogame
- **/
-function mmogame_quiz_manage_submit(mmogame $mmogame): void {
-    $state = $mmogame->get_state();
-    $numgame = $mmogame->get_numgame();
-
-    $changestate = $changenumgame = false;
-    if (array_key_exists('prevstate', $_POST) && $state > 0) {
-        $state--;
-        $changestate = true;
-    } else if (array_key_exists('nextstate', $_POST) && $state < 2) {
-        $state++;
-        $changestate = true;
-    }
-
-    if (array_key_exists('prevnumgame', $_POST) && $numgame > 0) {
-        $numgame--;
-        $changenumgame = true;
-    } else if (array_key_exists('nextnumgame', $_POST)) {
-        $numgame++;
-        $changenumgame = true;
-    }
-
-    $data = new stdClass();
-    if ($changestate) {
-        $data->state = $state;
-    }
-    if ($changenumgame) {
-        $data->numgame = $numgame;
-    }
-    $mode = $mmogame->get_mode();
-    if (substr($mode, '-5') == 'split' && $mode != 'split') {
-        $mode = substr($mode, 0, strlen($mode) - 5);
-    }
-    if ($mode == 'split') {
-        $mode = 'alone';
-    }
-    $class = "mod_mmogame\local\mode\mmogame_mode_" . $mode;
-
-    $class::setadmin($data, $mmogame);
 }

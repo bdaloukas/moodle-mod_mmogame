@@ -1,0 +1,177 @@
+/* Octopus Learning Games — Hangman */
+#olg-hangman {
+    --hm-accent: #105455;
+    --hm-ink: #fff;
+    --hm-border: #cfdfdf;
+    font: 500 clamp(15px, 1.15vw, 19px)/1.4 system-ui, sans-serif;
+    color: #172f42;
+    background: radial-gradient(ellipse at 75% 0, #e1efec 0, transparent 70%), #f4f6f7;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    overflow: auto;
+    padding: .8rem clamp(.55rem, 3vw, 3.5rem) 1rem;
+    -webkit-tap-highlight-color: transparent;
+}
+#olg-hangman * { box-sizing: border-box; }
+#olg-hangman h1, #olg-hangman h2, #olg-hangman h3, #olg-hangman p {
+    color: inherit;
+    margin: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+#olg-hangman h1 { font-size: 1.18em; font-weight: 750; }
+#olg-hangman h2 { font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 750; }
+#olg-hangman h3 { font-size: 1.05em; font-weight: 650; }
+#olg-hangman p { line-height: 1.5; }
+#olg-hangman small { display: block; font-size: .86em; color: #52677b; }
+#olg-hangman button {
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    line-height: 1.25;
+    color: inherit;
+    background: #fff;
+    border-radius: .82rem;
+    padding: .72em 1.25em;
+    border: 1px solid var(--hm-border);
+    touch-action: manipulation;
+    transition: box-shadow .15s, background .15s;
+}
+#olg-hangman button:focus-visible { outline: 3px solid #3777db; outline-offset: 3px; }
+#olg-hangman button:enabled:hover { box-shadow: 0 0 0 3px #18787642; }
+#olg-hangman button:enabled:active { transform: translateY(2px); }
+#olg-hangman .hm-primary { background: var(--hm-accent); color: var(--hm-ink); border-color: var(--hm-accent); }
+#olg-hangman .hm-second { background: #ffde93; border-color: #efbd57; color: #3a2b17; }
+#olg-hangman .hm-quiet { font-size: .85em; white-space: nowrap; padding: .56em .8em; }
+#olg-hangman .hm-top, #olg-hangman .hm-brand, #olg-hangman .hm-boardhead,
+#olg-hangman .hm-actions, #olg-hangman .hm-palettes, #olg-hangman .hm-challenge {
+    display: flex;
+    align-items: center;
+    gap: .75em;
+}
+#olg-hangman .hm-top, #olg-hangman .hm-layout { max-width: 1540px; margin: auto; }
+#olg-hangman .hm-top { justify-content: space-between; padding-bottom: .6em; }
+#olg-hangman .hm-symbol {
+    background: var(--hm-accent);
+    color: var(--hm-ink);
+    font-weight: 800;
+    letter-spacing: -.05em;
+    padding: .34em .5em;
+    border-radius: .8em .8em .8em .18em;
+}
+#olg-hangman .hm-intro, #olg-hangman .hm-setup, #olg-hangman .hm-board {
+    border: 1px solid #d5e0e4;
+    border-radius: 1.35em;
+    background: #fff;
+    box-shadow: 0 10px 24px #2042530c;
+    padding: clamp(1rem, 2.2vw, 2.4rem);
+    text-align: center;
+    min-width: 0;
+}
+#olg-hangman .hm-intro, #olg-hangman .hm-setup, #olg-hangman .hm-result, #olg-hangman .hm-message {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1em;
+    margin: auto;
+}
+#olg-hangman .hm-intro { max-width: 41rem; margin-top: clamp(1rem, 15vh, 10rem); padding: clamp(1.6rem, 4vw, 4rem); }
+#olg-hangman .hm-intro p { color: #4a6374; }
+#olg-hangman .hm-actions { margin-top: .55rem; flex-wrap: wrap; justify-content: center; }
+#olg-hangman .hm-tag { font-size: .85em; font-weight: 700; color: #146d66; }
+#olg-hangman .hm-setup { max-width: 72rem; margin-top: 2vh; }
+#olg-hangman .hm-seats { width: 100%; display: grid; gap: clamp(.55rem, 1.5vw, 1.5rem); margin: auto; }
+#olg-hangman .hm-count-1 { max-width: 48rem; grid-template-columns: minmax(0, 1fr); }
+#olg-hangman .hm-count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#olg-hangman .hm-picker { padding: .8rem; border-radius: 1em; background: #f0f5f6; }
+#olg-hangman .hm-avatars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5em; margin: 1em auto 0; max-width: 29rem; }
+#olg-hangman .hm-avatar { padding: 5%; aspect-ratio: 1; border: 3px solid transparent; }
+#olg-hangman .hm-icon { display: block; width: 100%; height: 100%; object-fit: contain; }
+#olg-hangman .hm-palettes { justify-content: center; flex-wrap: wrap; gap: .35em; }
+#olg-hangman .hm-swatch { padding: 3px; border-radius: .6em; border: 3px solid transparent; }
+#olg-hangman .hm-swatch canvas { width: clamp(2.6rem, 6vw, 4.5rem); height: 2rem; border-radius: .32rem; display: block; }
+#olg-hangman button[aria-pressed=true] { border-color: #135c65; outline: 2px solid #135c65; }
+#olg-hangman .hm-legend { font-size: .87em; color: #405c6a; text-align: center; margin: 0 auto .6em; }
+#olg-hangman .hm-board { padding: clamp(.8em, 1.5vw, 1.4em); border-top: 5px solid var(--hm-accent); }
+#olg-hangman .hm-count-2 .hm-board + .hm-board { border-top-color: #e8a43c; }
+#olg-hangman .hm-boardhead { border-bottom: 1px solid #e6eced; padding-bottom: .65em; }
+#olg-hangman .hm-boardhead img { width: 2.9em; height: 2.9em; }
+#olg-hangman .hm-person { text-align: left; }
+#olg-hangman .hm-totals { margin-left: auto; text-align: right; }
+#olg-hangman .hm-challenge { text-align: left; gap: 1.1em; justify-content: center; margin: .6em auto; }
+#olg-hangman .hm-drawing { text-align: center; flex: 0 0 clamp(5rem, 15vh, 10rem); }
+#olg-hangman .hm-drawing svg { width: 100%; display: block; fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#olg-hangman .hm-clue { flex: 1; font-size: clamp(1.1em, 1.65vw, 1.4em); font-weight: 600; }
+#olg-hangman .hm-word {
+    font-size: clamp(1.6rem, 3.6vw, 3rem);
+    letter-spacing: .14em;
+    word-spacing: .4em;
+    background: #f1f6f6;
+    border-radius: .42em;
+    overflow-wrap: anywhere;
+    font-weight: 750;
+    margin: .36em 0;
+    padding: .25em;
+}
+#olg-hangman .hm-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(.26rem, .5vw, .5rem); }
+#olg-hangman .hm-keys[lang=en] { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+#olg-hangman .hm-key { padding: 0; min-height: clamp(2.78rem, 7.3vh, 4.2rem); border-radius: .5em; font-size: 1.35em; box-shadow: 0 2px 0 #d9e2e4; }
+#olg-hangman .hm-key:disabled { cursor: default; box-shadow: none; }
+#olg-hangman .hm-correct { background: #cef2e5; color: #0e604e; border-color: #a4d5c6; }
+#olg-hangman .hm-wrong { background: #f9e4df; color: #8d3932; text-decoration: line-through; border-color: #edc6bc; }
+#olg-hangman .hm-result { padding: .6em; gap: .65em; }
+#olg-hangman .hm-result strong { font-size: 1.35em; }
+#olg-hangman .hm-win strong { color: #07714e; }
+#olg-hangman .hm-loss strong { color: #983d35; }
+#olg-hangman .hm-message { min-height: 10em; }
+@media (max-width: 735px) {
+    #olg-hangman .hm-count-2 { grid-template-columns: minmax(0, 1fr); }
+    #olg-hangman .hm-drawing { flex-basis: 5rem; }
+    #olg-hangman .hm-keys, #olg-hangman .hm-keys[lang=en] { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; }
+    #olg-hangman .hm-keys[lang=en] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    #olg-hangman .hm-brand { gap: .38em; }
+    #olg-hangman .hm-setup { padding: .75em; }
+    #olg-hangman .hm-key { min-height: 2.9rem; }
+}
+@media (max-height: 660px) and (min-width: 736px) {
+    #olg-hangman .hm-drawing { flex-basis: 4.8em; }
+    #olg-hangman .hm-key { min-height: 2.55rem; }
+    #olg-hangman .hm-word { margin: .3em 0; font-size: 1.8rem; }
+    #olg-hangman .hm-board { padding: .65em; }
+}
+
+/* Only the avatar/palette confirmation view uses the full viewport. */
+#olg-hangman:has(.hm-setup) {
+    padding: clamp(6px, 1vw, 16px);
+}
+#olg-hangman:has(.hm-setup) :is(.hm-top, .hm-layout, .hm-setup, .hm-count-1) {
+    max-width: none;
+    width: 100%;
+}
+#olg-hangman .hm-setup {
+    margin-top: 0;
+    min-height: calc(100dvh - 84px);
+    padding: clamp(6px, 1vw, 16px);
+    gap: 8px;
+}
+#olg-hangman .hm-setup .hm-picker {
+    container-type: inline-size;
+    min-width: 0;
+    padding: clamp(6px, 1vw, 14px);
+}
+#olg-hangman .hm-setup .hm-avatars {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(40px, 6.4cqw, 88px)), 1fr));
+    gap: clamp(4px, .7cqw, 10px);
+    margin-top: 6px;
+}
+#olg-hangman .hm-setup .hm-palettes {
+    width: 100%;
+}
+#olg-hangman .hm-setup .hm-swatch canvas {
+    width: clamp(42px, 4vw, 68px);
+    height: 26px;
+}

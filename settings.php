@@ -21,6 +21,7 @@
  * @copyright  2024 Vasilis Daloukas
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die;
 
 if ($ADMIN->fulltree) {
@@ -29,7 +30,7 @@ if ($ADMIN->fulltree) {
     // General settings.
     $names = core_component::get_plugin_list('mmogametype');
     foreach ($names as $name => $path) {
-        if (file_exists($path . '/lib.php')) {
+        if (is_file($path . '/settings.php')) {
             require_once($path . '/settings.php');
         }
     }

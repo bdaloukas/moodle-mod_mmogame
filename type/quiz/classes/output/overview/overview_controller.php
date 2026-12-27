@@ -26,7 +26,7 @@
 
 namespace mmogametype_quiz\output\overview;
 
-use context_system;
+use core\context\module;
 use core\exception\coding_exception;
 use core\exception\moodle_exception;
 use dml_exception;
@@ -63,7 +63,7 @@ class overview_controller {
 
         // Set up the page.
         $PAGE->set_url(new moodle_url('/mod/mmogame/report.php', ['id' => $id, 'mode' => 'overview']));
-        $PAGE->set_context(context_system::instance());
+        $PAGE->set_context(module::instance($cm->id));
         $PAGE->set_title(get_string('report_overview', 'mmogametype_quiz'));
         $PAGE->set_heading('Heading');
 

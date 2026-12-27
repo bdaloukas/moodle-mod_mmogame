@@ -1566,5 +1566,148 @@ function xmldb_mmogame_upgrade(int $oldversion): bool {
         upgrade_mod_savepoint(true, $ver, 'mmogame');
     }
 
+    // Stage 2A: collaborative round persistence (no public modes enabled).
+    if ($oldversion < ($ver = 2026120900)) {
+        $table = new xmldb_table('mmogame_am_coll_rounds');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('mmogameid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('numgame', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('groupkey', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL, null);
+        $table->add_field('roundno', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('queryid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('roundstate', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null);
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('scope', XMLDB_INDEX_UNIQUE, ['mmogameid', 'numgame', 'groupkey', 'roundno']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        $table = new xmldb_table('mmogame_am_coll_members');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('roundid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('auserid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('slotnum', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('roundmember', XMLDB_INDEX_UNIQUE, ['roundid', 'auserid']);
+        $table->add_index('roundslot', XMLDB_INDEX_UNIQUE, ['roundid', 'slotnum']);
+        $table->add_index('auserid', XMLDB_INDEX_NOTUNIQUE, ['auserid']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        $table = new xmldb_table('mmogame_am_coll_events');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('roundid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('requestkey', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL, null);
+        $table->add_field('auserid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('action', XMLDB_TYPE_CHAR, '12', null, XMLDB_NOTNULL, null);
+        $table->add_field('answerid', XMLDB_TYPE_INTEGER, '10', null, null, null);
+        $table->add_field('baserevision', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('revision', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('request', XMLDB_INDEX_UNIQUE, ['roundid', 'requestkey']);
+        $table->add_index('roundrevision', XMLDB_INDEX_NOTUNIQUE, ['roundid', 'revision']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        upgrade_mod_savepoint(true, $ver, 'mmogame');
+    }
+
+    if ($oldversion < 2026120901) {
+        // Service registration only; no database schema change.
+        upgrade_mod_savepoint(true, 2026120901, 'mmogame');
+    }
+
+    if ($oldversion < 2026120902) {
+        // Register question/advance services; snapshot is stored in existing roundstate.
+        upgrade_mod_savepoint(true, 2026120902, 'mmogame');
+    }
+
+    if ($oldversion < 2026120903) {
+        // Register development station start service.
+        upgrade_mod_savepoint(true, 2026120903, 'mmogame');
+    }
+
+    if ($oldversion < 2026121000) {
+        // Configured experimental modes and additional return fields; no schema change.
+        upgrade_mod_savepoint(true, 2026121000, 'mmogame');
+    }
+    if ($oldversion < 2026121001) {
+        $table = new xmldb_table('mmogame_am_coll_profiles');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('mmogameid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('numgame', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('auserid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('nickname', XMLDB_TYPE_CHAR, '50', null, null, null);
+        $table->add_field('avatar', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('palette', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('scope', XMLDB_INDEX_UNIQUE, ['mmogameid', 'numgame', 'auserid']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_mod_savepoint(true, 2026121001, 'mmogame');
+    }
+    if ($oldversion < 2026121002) {
+        $table = new xmldb_table('mmogame_am_arg_roster');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('mmogameid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('numgame', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_field('rosterstate', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null);
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('scope', XMLDB_INDEX_UNIQUE, ['mmogameid', 'numgame']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_mod_savepoint(true, 2026121002, 'mmogame');
+    }
+    if ($oldversion < 2026121300) {
+        // Preserve the historic person-results table if upgrading from its former name.
+        $oldtable = new xmldb_table('mmogame_aa_irt_ausers');
+        $table = new xmldb_table('mmogame_as_irt_ausers');
+        if ($dbman->table_exists($oldtable) && !$dbman->table_exists($table)) {
+            $dbman->rename_table($oldtable, 'mmogame_as_irt_ausers');
+        }
+        // A single analysis can contain multiple persons, so keyid must not be unique.
+        $index = new xmldb_index('keyid', XMLDB_INDEX_UNIQUE, ['keyid']);
+        if ($dbman->index_exists($table, $index)) {
+            $dbman->drop_index($table, $index);
+        }
+        $index = new xmldb_index('keyid', XMLDB_INDEX_NOTUNIQUE, ['keyid']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+        // Retain old results but do not display them until recomputed with activity-scoped filters.
+        $DB->set_field('mmogame_as_irt_key', 'timecomputed', 0);
+        upgrade_mod_savepoint(true, 2026121300, 'mmogame');
+    }
+    if ($oldversion < 2026121516) {
+        $table = new xmldb_table('mmogame_as_irt_key');
+        $field = new xmldb_field('removedpersons', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'filter');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026121516, 'mmogame');
+    }
+    if ($oldversion < 2026122604) {
+        $table = new xmldb_table('mmogame');
+        $field = new xmldb_field('specificfeedback', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'striptags');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026122604, 'mmogame');
+    }
+    if ($oldversion < 2026122605) {
+        // Enable feedback by default for new activities, preserving stored preferences.
+        $table = new xmldb_table('mmogame');
+        $field = new xmldb_field('specificfeedback', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1', 'striptags');
+        $dbman->change_field_default($table, $field);
+        upgrade_mod_savepoint(true, 2026122605, 'mmogame');
+    }
     return true;
 }

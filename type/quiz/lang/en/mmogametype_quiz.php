@@ -17,6 +17,8 @@
 /**
  * Strings for component 'game', language 'en', branch 'MOODLE_20_STABLE'
  *
+ * Privacy storage inventory (stage 2G5D2).
+ *
  * @package    mmogametype_quiz
  * @copyright  2024 Vasilis Daloukas
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -40,6 +42,7 @@ $string['js_aduel_wait_opponent'] = 'Waiting to find an opponent.';
 $string['js_aduel_wizard'] = 'It shows the correct answer but the player will earn 1 point less.';
 $string['js_alone_help'] = 'For a question with n possible answers, a correct answer gives n−1 points, while a wrong answer deducts 1 point. For example, with 4 answers, a correct answer gives 3 points and a wrong answer deducts 1 point.';
 $string['js_correct_answer'] = 'Correct answer';
+$string['js_feedback_unavailable'] = 'Answer saved locally. Explanation unavailable; the game will retry saving the answer.';
 $string['js_help_5050'] = 'Shows only 2 possible answers';
 $string['js_help_skip'] = 'Skip the question';
 $string['js_next_question'] = 'Next question';
@@ -65,6 +68,27 @@ $string['privacy:metadata:mmogame_quiz_attempt:timestart'] = 'timestart';
 $string['privacy:metadata:mmogame_quiz_attempt:useranswer'] = 'useranswer';
 $string['privacy:metadata:mmogame_quiz_attempt:useranswerid'] = 'useranswerid';
 $string['privacy:metadata:mmogame_quiz_attempts'] = 'Quiz attempts';
+$string['privacy:metadata:storage:mmogame_quiz_attempts'] = 'Individual quiz responses, attempts, timing, grades and internal access keys.';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:attemptkey'] = 'Internal attempt access key (secret)';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:auserid'] = 'Logical player identifier';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:difficulty'] = 'Estimated question difficulty';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:grade'] = 'Recorded grade';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:id'] = 'Internal record identifier';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:iscorrect'] = 'Answer correctness indicator';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:layout'] = 'Question or answer layout';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:mmogameid'] = 'Activity instance identifier';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:numattempt'] = 'Attempt number';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:numgame'] = 'Game session number';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:numqueryround'] = 'Question position within round';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:numteam'] = 'Team or round number';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:queryid'] = 'Question reference';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:theta'] = 'Estimated ability';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:timeanswer'] = 'Answer time';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:timeclose'] = 'Closing time';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:timestart'] = 'Attempt start time';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:tools'] = 'Tools used during the attempt';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:useranswer'] = 'Stored player answer text';
+$string['privacy:metadata:storage:mmogame_quiz_attempts:useranswerid'] = 'Player selected answer identifier';
 $string['report_overview'] = 'Quiz overview';
 $string['showcorrect'] = 'Show correct answer';
 $string['split_state1'] = 'Playing the game';

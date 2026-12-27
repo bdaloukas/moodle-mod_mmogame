@@ -95,7 +95,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                 let getAttemptsSplit = Ajax.call([{
                     methodname: 'mmogametype_quiz_get_attempts_split',
                     args: params
-                }]);
+                }], true, this.kinduser !== 'guid');
 
                 // Handling the response.
                 getAttemptsSplit[0].done(function(response) {
@@ -118,6 +118,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                     const state = response.state;
                     const statetime = response.statetime;
                     this.info = {
+                        feedbackenabled: response.feedbackenabled,
                         avatars: avatars,
                         attemptkeys: attemptkeys,
                         attemptqueryids: attemptqueryids,
@@ -276,6 +277,9 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
             sp.skip.addEventListener(
                 "click",
                 function() {
+                    if (sp.isWaitingContinue || sp.feedbackPending) {
+                        return;
+                    }
                     this.sendAnswer(split, true, false, true);
                     this.updateRanks();
                     // Remove the question that is used.
@@ -286,6 +290,9 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
             if (this.info.hasidea) {
                 sp.idea = this.createDivIdea(sp, 5 * this.iconSize + this.iconSize / 2 + 6 * this.padding);
                 sp.ideaCallback = function() {
+                    if (sp.isWaitingContinue || sp.feedbackPending) {
+                        return;
+                    }
                     this.sendAnswer(split, true, false, false, true);
                     this.askNextQuestions();
                 }.bind(this);
@@ -745,6 +752,9 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
 
                     this.showCorrect(sp, false, addgrade);
                     this.sendAnswer(split, false, isWizard);
+                    if (this.info.feedbackenabled) {
+                        this.requestSpecificFeedback(sp);
+                    }
                 }
 
                 return true;
@@ -754,7 +764,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
 
         continueAnswer(split) {
             const sp = this.splits[split];
-            if (!sp.isWaitingContinue) {
+            if (!sp.isWaitingContinue || sp.feedbackPending) {
                 return;
             }
             sp.isWaitingContinue = false;
@@ -846,6 +856,96 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                 timeanswer: Math.round(Math.floor(Date.now() / 1000)),
             };
             sp.server.push(info);
+        }
+
+        /**
+         * Show a scrollable plain-text explanation in the review area.
+         *
+         * @param {HTMLElement} parent Review container
+         * @param {string} message Specific feedback
+         * @param {Object} rect Position and dimensions in pixels
+         * @param {Array<string>} lines Optional question and answer labels
+         * @returns {HTMLElement} Review panel
+         */
+        createSpecificFeedbackPanel(parent, message, rect, lines = []) {
+            const panel = document.createElement('section');
+            panel.className = 'mmogame-quiz-specificfeedback';
+            panel.setAttribute('role', 'status');
+            panel.tabIndex = 0;
+            Object.assign(panel.style, {
+                position: 'absolute', left: rect.left + 'px', top: rect.top + 'px',
+                width: Math.max(1, rect.width) + 'px', height: Math.max(1, rect.height) + 'px',
+                boxSizing: 'border-box', overflow: 'auto', zIndex: '3', padding: this.padding + 'px',
+                border: '2px solid currentColor', borderRadius: '8px',
+                color: this.getContrastingColor(this.colorDefinition),
+                background: this.colorDefinition,
+                fontSize: Math.max(14, Math.min(24, Math.round(rect.height / 6))) + 'px',
+                whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'
+            });
+            for (const line of lines) {
+                if (line) {
+                    const p = document.createElement('p');
+                    p.textContent = line;
+                    panel.appendChild(p);
+                }
+            }
+            const explanation = document.createElement('p');
+            explanation.textContent = message;
+            panel.appendChild(explanation);
+            parent.appendChild(panel);
+            return panel;
+        }
+
+        /**
+         * Flush this seat's queued answers in order. Only the server-graded selection
+         * returns its explanation; no future answers or feedback are downloaded.
+         *
+         * @param {Object} sp Seat being reviewed
+         */
+        requestSpecificFeedback(sp) {
+            if (sp.feedbackPending || !sp.server.length) {
+                return;
+            }
+            const batch = sp.server.slice();
+            const attempt = batch[batch.length - 1].attemptkey;
+            const key = this.sessionkeys[sp.position];
+            sp.feedbackPending = true;
+            const show = message => {
+                if (sp.attempts[0]?.attemptkey !== attempt || !sp.isWaitingContinue) {
+                    return;
+                }
+                sp.feedbackPending = false;
+                if (message) {
+                    sp.specificFeedbackPanel?.remove();
+                    sp.specificFeedbackPanel = this.createSpecificFeedbackPanel(sp.parent, message, {
+                        left: this.padding, top: sp.definitionTop, width: sp.definitionWidth,
+                        height: sp.definitionHeight
+                    });
+                }
+            };
+            // Leave queued records intact on network failure; the normal batch can retry them.
+            const failed = () => show(this.getStringT('js_feedback_unavailable'));
+            require(['core/ajax'], Ajax => {
+                const args = {
+                    sessionkeys: batch.map(() => key).join(','),
+                    attemptkeys: batch.map(row => row.attemptkey).join(','),
+                    answers: batch.map(row => row.answer).join(','),
+                    timestarts: batch.map(row => row.timestart).join(','),
+                    timeanswers: batch.map(row => row.timeanswer).join(','),
+                    tools: batch.map(row => row.tools).join(','),
+                    returnsessionkey: key, feedbackonly: true
+                };
+                Ajax.call([{methodname: 'mmogametype_quiz_send_answers_split', args}],
+                    true, this.kinduser !== 'guid')[0].done(response => {
+                    if (!response.feedbacksaved) {
+                        failed();
+                        return;
+                    }
+                    const saved = new Set(batch.map(row => row.attemptkey));
+                    sp.server = sp.server.filter(row => !saved.has(row.attemptkey));
+                    show(response.specificfeedback);
+                }).fail(failed);
+            });
         }
 
         showCorrect(sp, iscorrect, addgrade) {
@@ -1135,7 +1235,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                 let sendAnswers = Ajax.call([{
                     methodname: 'mmogametype_quiz_send_answers_split',
                     args: params
-                }]);
+                }], true, this.kinduser !== 'guid');
                 // Handling the response
                 sendAnswers[0].done(function(response) {
                     const avatars = response.avatars;
@@ -1161,6 +1261,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                     }
 
                     this.info = {
+                        feedbackenabled: response.feedbackenabled,
                         avatars: avatars,
                         attemptkeys: attemptkeys,
                         attemptqueryids: attemptqueryids,
@@ -1179,7 +1280,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                         state: state,
                         statetime: statetime,
                     };
-                    this.removeFromServer(attemptkeys);
+                    this.removeFromServer(response.savedattemptkeys || []);
                     if (this.info.state === 0) {
                         this.createDivMessageStart(this.getStringM('js_wait_to_start'));
                         setTimeout(function() {
@@ -1230,6 +1331,9 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
         }
 
         removeCorrectIcons(sp) {
+            sp.specificFeedbackPanel?.remove();
+            sp.specificFeedbackPanel = undefined;
+            sp.feedbackPending = false;
             if (sp.timeoutStrip !== undefined) {
                 clearTimeout(sp.timeoutStrip);
             }
@@ -1453,7 +1557,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                                 split = 0;
                                 break;
                         }
-                        if (split >= 0 && split <= instance.splits.length) {
+                        if (split >= 0 && split < instance.splits.length) {
                             const sp = instance.splits[split];
                             if (!sp.isWaitingContinue) {
                                 const i = parseInt(event.key) - 1;
@@ -1542,7 +1646,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                         transform: 'translateX(-50%)',
                     },
                     attributes: {
-                        src: 'assets/wizard.svg',
+                        src: 'type/quiz/assets/wizard.svg',
                         alt: this.getStringM('js_help'),
                         role: 'button',
                     },
@@ -1565,7 +1669,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                         transform: 'translateX(-50%)',
                     },
                     attributes: {
-                        src: 'assets/skip.svg',
+                        src: 'type/quiz/assets/skip.svg',
                         alt: this.getStringM('js_help'),
                         role: 'button',
                     },
@@ -1588,7 +1692,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                         transform: 'translateX(-50%)',
                     },
                     attributes: {
-                        src: 'assets/idea.svg',
+                        src: 'type/quiz/assets/idea.svg',
                         alt: this.getStringM('js_help'),
                         role: 'button',
                     },

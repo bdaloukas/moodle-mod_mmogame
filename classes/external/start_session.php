@@ -21,10 +21,10 @@
  * @copyright 2024 Vasilis Daloukas
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mod_mmogame\external;
 
 use coding_exception;
-use core\context\module;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
@@ -33,6 +33,7 @@ use core_external\external_value;
 use core_external\restricted_context_exception;
 use invalid_parameter_exception;
 use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\legacy_access;
 use mod_mmogame\local\mmogame;
 use required_capability_exception;
 
@@ -51,6 +52,7 @@ class start_session extends external_api {
             'user' => new external_value(PARAM_ALPHANUMEXT, 'The user data'),
             'avatars' => new external_value(PARAM_INT, 'The count of avatars to return'),
             'colorpalettes' => new external_value(PARAM_INT, 'The count of colorpalettes to return'),
+            'pin' => new external_value(PARAM_INT, 'Activity PIN for GUID admission', VALUE_DEFAULT, 0),
         ]);
     }
 
@@ -62,6 +64,7 @@ class start_session extends external_api {
      * @param string $user
      * @param int $avatars
      * @param int $colorpalettes
+     * @param int $pin Activity PIN for GUID admission.
      * @return array
      * @throws coding_exception
      * @throws invalid_parameter_exception
@@ -73,7 +76,8 @@ class start_session extends external_api {
         string $kinduser,
         string $user,
         int $avatars = 0,
-        int $colorpalettes = 0
+        int $colorpalettes = 0,
+        int $pin = 0
     ): array {
         // Validate the parameters.
         self::validate_parameters(self::execute_parameters(), [
@@ -82,15 +86,8 @@ class start_session extends external_api {
             'user' => $user,
             'avatars' => $avatars ?? 0,
             'colorpalettes' => $colorpalettes ?? 0,
+            'pin' => $pin,
         ]);
-        // Perform security checks.
-        if ($kinduser === 'moodle') {
-            $cm = get_coursemodule_from_instance('mmogame', $mmogameid);
-            $context = module::instance($cm->id);
-            self::validate_context($context);
-            require_capability('mod/mmogame:play', $context);
-        }
-
         $user = trim($user);
 
         if ($mmogameid <= 0) {
@@ -101,7 +98,7 @@ class start_session extends external_api {
             return self::error('invalid_user');
         }
 
-        $allowedkindusers = ['moodle', 'wordpress', 'guid'];
+        $allowedkindusers = ['moodle', 'guid'];
 
         if (!in_array($kinduser, $allowedkindusers, true)) {
             return self::error('invalid_kinduser');
@@ -124,21 +121,32 @@ class start_session extends external_api {
 
         $result = [];
 
-        $mmogame = mmogame::create(new mmogame_database_moodle(), $mmogameid);
-        $auser = mmogame::get_auser_from_kinduser($mmogame->get_db(), $mmogameid, $kinduser, $user, true, 0);
-        $mmogame->login_user($auser);
-        $result['sessionkey'] = $auser->sessionkey;
+        return legacy_access::with_game_lock($mmogameid, static function () use (
+            $mmogameid,
+            $kinduser,
+            $user,
+            $pin,
+            $avatars,
+            $colorpalettes,
+            $result
+        ): array {
+            legacy_access::require_identity($mmogameid, $kinduser, $user, $pin);
+            $mmogame = mmogame::create(new mmogame_database_moodle(), $mmogameid);
+            $auser = mmogame::get_auser_from_kinduser($mmogame->get_db(), $mmogameid, $kinduser, $user, true, 0);
+            $mmogame->login_user($auser, true);
+            $result['sessionkey'] = $auser->sessionkey;
 
-        // Generate avatars array if avatars > 0.
-        if ($avatars > 0) {
-            self::compute_avatars($mmogame, $auser->id, $avatars, $result);
-        }
-        // Generate colorpalettes array if colorpalettes > 0.
-        if ($colorpalettes > 0) {
-            self::compute_colorpalettes($mmogame, $colorpalettes, $result);
-        }
+            // Generate avatars array if avatars > 0.
+            if ($avatars > 0) {
+                self::compute_avatars($mmogame, $auser->id, $avatars, $result);
+            }
+            // Generate colorpalettes array if colorpalettes > 0.
+            if ($colorpalettes > 0) {
+                self::compute_colorpalettes($mmogame, $colorpalettes, $result);
+            }
 
-        return $result;
+            return $result;
+        });
     }
 
     /**
@@ -196,11 +204,9 @@ class start_session extends external_api {
             unset($a[$info->avatarid]);
             $count--;
         }
-        if (1 === $count ) {
-            $ids[] = $id = array_rand($a, min($count, count($a)));
-            $avatars[] = $a[$id];
-        } else if ($count > 1) {
-            $keys = array_rand($a, min($count, count($a)));
+        $n = min($count, count($a));
+        if ($n > 0) {
+            $keys = (array)array_rand($a, $n);
             shuffle($keys);
             foreach ($keys as $key) {
                 $ids[] = $key;
@@ -223,7 +229,7 @@ class start_session extends external_api {
     private static function compute_colorpalettes(mmogame $mmogame, int $count, array &$result): void {
         $pals = $mmogame->get_palettes();
 
-        $n = count( $pals );
+        $n = count($pals);
         while ($n > $count) {
             $id = array_rand($pals);
             unset($pals[$id]);

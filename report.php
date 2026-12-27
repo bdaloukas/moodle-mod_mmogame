@@ -22,15 +22,15 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mmogametype_quiz\output\overview\overview_controller;
+use mod_mmogame\local\report_provider;
+use mod_mmogame\local\type_registry;
+use mod_mmogame\local\legacy_access;
 
 define('NO_OUTPUT_BUFFERING', true);
 
 require_once(__DIR__ . '/../../config.php');
 
-require_login();
-
-$id = optional_param('id', 0, PARAM_INT);
+$id = required_param('id', PARAM_INT);
 $mode = required_param('mode', PARAM_ALPHANUM);
 
 global $DB;
@@ -39,12 +39,12 @@ if (! $cm = get_coursemodule_from_id('mmogame', $id)) {
     throw new moodle_exception('invalidcoursemoduleid', 'error', '', null, $id);
 }
 
+require_login($cm->course, false, $cm);
+legacy_access::require_report_context($cm);
+
 $rgame = $DB->get_record('mmogame', ['id' => $cm->instance], '*', MUST_EXIST);
-
-global $USER;
-$usercontext = context_user::instance($USER->id);
-
-require_capability('mod/mmogame:viewreports', $usercontext);
-
-$controller = new overview_controller();
-$controller->display();
+$provider = type_registry::get($rgame->type);
+if (!$provider instanceof report_provider || !isset($provider->reports($rgame)[$mode])) {
+    throw new moodle_exception('collaborationlegacynotsupported', 'mod_mmogame');
+}
+$provider->display_report($mode);

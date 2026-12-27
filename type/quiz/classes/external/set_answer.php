@@ -21,6 +21,7 @@
  * @copyright 2024 Vasilis Daloukas
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mmogametype_quiz\external;
 
 use coding_exception;
@@ -30,6 +31,7 @@ use core_external\external_value;
 use core_external\restricted_context_exception;
 use invalid_parameter_exception;
 use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\legacy_access;
 use mod_mmogame\local\mmogame;
 use required_capability_exception;
 
@@ -83,25 +85,29 @@ class set_answer extends external_api {
             return self::error('invalid_sessionkey');
         }
 
-        $db = new mmogame_database_moodle();
-        $auser = mmogame::get_auser_from_sessionkey($db, $sessionkey);
-        if ($auser === null) {
-            return self::error('no_user');
-        }
-        $ret = [];
+        return legacy_access::with_session_lock(
+            $sessionkey,
+            static function ($auser) use ($attemptkey, $answer, $subcommand): string {
+                $db = new mmogame_database_moodle();
+                legacy_access::require_actor($auser);
+                $ret = [];
 
-        $mmogame = mmogame::create($db, (int)$auser->mmogameid);
+                legacy_access::require_type((int)$auser->mmogameid, 'quiz');
+                $mmogame = mmogame::create($db, (int)$auser->mmogameid);
 
-        if (strlen($answer) > 1000) {
-            return self::error('answer_too_long');
-        }
+                if (strlen($answer) > 1000) {
+                    return self::error('answer_too_long');
+                }
 
-        $mmogame->login_user($auser);
+                $mmogame->login_user($auser);
 
-        // Checks also than attemptkey is valid for this mmogameid, auserid.
-        $mmogame->set_answer_mode($ret, $attemptkey, $answer, $subcommand);
+                // Checks also than attemptkey is valid for this mmogameid, auserid.
+                $mmogame->set_answer_mode($ret, $attemptkey, $answer, $subcommand);
 
-        return json_encode($ret);
+                return json_encode($ret);
+            },
+            self::error('no_user')
+        );
     }
 
     /**

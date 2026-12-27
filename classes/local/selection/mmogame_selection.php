@@ -33,7 +33,9 @@ use stdClass;
  * Provides shared ranking, statistics and category balancing logic for question selection.
  */
 abstract class mmogame_selection {
-    /** @var mmogame $mmogame: mmogame to be used. */
+    /**
+     * @var mmogame $mmogame: mmogame to be used.
+     */
     protected mmogame $mmogame;
 
     /**
@@ -98,6 +100,41 @@ abstract class mmogame_selection {
      */
     protected function get_mmogame(): mmogame {
         return $this->mmogame;
+    }
+
+    /**
+     * Render a trusted ranking specification as an SQL ORDER BY expression.
+     *
+     * @param array $order Field names and directions (1 or -1).
+     * @param array $aliases Trusted SQL expressions for fields.
+     * @return string
+     */
+    protected static function rank_sql(array $order, array $aliases = []): string {
+        $parts = [];
+        foreach ($order as $field => $direction) {
+            $parts[] = ($aliases[$field] ?? $field) . ($direction < 0 ? ' DESC' : '');
+        }
+        return implode(', ', $parts);
+    }
+
+    /**
+     * Apply the same ranking specification to isolated in-memory observations.
+     *
+     * @param array $rows Numeric ranking values keyed by question entry.
+     * @param array $order Trusted ranking specification.
+     * @return array Ranked rows retaining their keys.
+     */
+    public static function rank_rows(array $rows, array $order): array {
+        uasort($rows, static function (array $a, array $b) use ($order): int {
+            foreach ($order as $field => $direction) {
+                $comparison = ($a[$field] <=> $b[$field]) * $direction;
+                if ($comparison !== 0) {
+                    return $comparison;
+                }
+            }
+            return 0;
+        });
+        return $rows;
     }
 
     /**
@@ -274,7 +311,6 @@ abstract class mmogame_selection {
      * @return void
      */
     public function update(int $queryid, bool $iscorrect, ?float &$theta, ?float &$difficulty): void {
-
     }
 
     /**
@@ -302,16 +338,16 @@ abstract class mmogame_selection {
             array_merge([$mmogame->get_id(), $mmogame->get_numgame()], $inparams)
         );
         $grades = $avatars = $ranks = [];
-        $recs_by_user = [];
+        $recsbyuser = [];
 
-        foreach ( $recs as $rec ) {
-            $recs_by_user[ (int) $rec->auserid ] = $rec;
+        foreach ($recs as $rec) {
+            $recsbyuser[(int) $rec->auserid] = $rec;
         }
 
-        foreach ( $auserids as $auserid ) {
-            $rec = $recs_by_user[ (int) $auserid ] ?? null;
+        foreach ($auserids as $auserid) {
+            $rec = $recsbyuser[(int) $auserid] ?? null;
 
-            if ( ! $rec ) {
+            if (! $rec) {
                 continue;
             }
 

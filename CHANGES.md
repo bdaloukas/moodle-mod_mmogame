@@ -1,2 +1,91 @@
-Changes in version 2025081901
-* New: Quiz Split
+# Changes
+
+## 2026122701 — 27 December 2026
+
+- Synchronise the consolidated privacy metadata inventory and expected count (218 fields) with the current provider and XMLDB.
+- Fix the Snakes short-answer test fixture to update feedback by numeric answer ID rather than filtering a text column in Moodle DML.
+- Address all 29 reported formatting errors and both language-order warnings; no changes to grading or game behaviour.
+- Record native 2026122606 results and Behat environment blocker. Parent version 2026122701; Quiz and Snakes remain 2026122604.
+- Document the completed 2026122701 automated regression: 437 PHPUnit tests (33,157 assertions), 48 Node checks, zero Moodle-CS findings and all 78 distinct Behat scenarios passed across the full run, smoke run and targeted retries. No executable files changed in the documentation-only package.
+
+## 2026122606 — 26 December 2026
+
+- Reformat two assertions in the ArgueGraph integration test to address the six Moodle-CS findings reported for 2026122603. No change to assertion logic, gameplay, database schema or saved preferences.
+- Record the 2026122603 native regression evidence (433 PHPUnit tests passed; 77 of 78 Behat scenarios passed; one file-cache access failure before the Anagram scenario).
+- Parent version 2026122606; Quiz and Snakes remain 2026122604. Native validation of the current candidate is pending.
+
+## 2026122605 — 26 December 2026
+
+- Default answer-specific feedback to Yes for new activities, both in the form and the database.
+- Change only the database field default on upgrade; preserve stored settings and the No fallback for legacy backups and activities predating 2026122604.
+- Extend the existing settings backup regression check to verify the new default, explicit opt-out and legacy fallback.
+- Parent version 2026122605; Quiz and Snakes remain 2026122604. Native Moodle validation pending.
+
+## 2026122604 — 26 December 2026
+
+- Use Octopus Learning Games as the Moodle display name in English and Greek; keep mod_mmogame, data, URLs and icon unchanged.
+- Add opt-in, per-activity answer-specific feedback (default off) and preserve it in settings backups. Upgrade adds one configuration field.
+- Show the exact selected wrong answer explanation in Quiz and Snakes, with mode-specific review barriers; native Snakes short-answer matching online. Split sends a seat-specific ordered feedback flush and does not grade replays twice. Offline Snakes supports choice feedback.
+- Extend collaborative and ArgueGraph practice/final review. Use plain text, no embedded content. Add four PHPUnit tests and six Node checks; native Moodle validation pending. Parent, Quiz and Snakes version 2026122604.
+
+## 2026122603 — 26 December 2026
+
+- Complete Quiz presentation ownership: move the ArgueGraph AMD source/build, report renderer and four Quiz aid SVGs into the Quiz subplugin. Update AMD ID, class namespace, URLs and both affected source maps.
+- Extract ArgueGraph-only report and player CSS to the Quiz stylesheet, retaining the shared layout and original short-fullscreen font-size behavior. Load the dedicated stylesheet on the ArgueGraph player and report pages.
+- Move 15 reusable scenario helpers into `tests/local/mode/fixtures/` and remove the empty upgrade.txt. Retain all fixtures, game rules, database schema, permissions, avatars and audio files.
+- Add five Node relocation checks; strengthen the existing route and anonymous-station Behat checks without increasing native test counts. Parent and Quiz builds are 2026122603; other seven subplugins remain 2026122601. Native validation pending.
+
+## 2026122602 — 26 December 2026
+
+- Move the five ArgueGraph PHP entry points to `type/quiz/` and update provider, inter-page navigation, audit event URLs and test references.
+- Move the ArgueGraph guide to `type/quiz/docs/arguegraph.md`. The shared parent gate and GUID AJAX endpoint remain unchanged.
+- Bump parent and Quiz build numbers only; no database/schema, game-rule, permission or media changes. Existing direct ArgueGraph URLs must be updated. Replace the previous module directory rather than overlaying files.
+- Add a dedicated route test and a station-gate Behat scenario; extend report navigation, historical session deletion and audit URL checks. Native regression pending.
+
+## 2026122601 — 26 December 2026
+
+- Expand avatar and colour-palette choices in Anagram, Crossword, Hangman,
+  PWN, Snakes, Syllable and WordSearch; use the full available display width.
+- Request up to 48 avatars per player for a single seat and up to 24 colour
+  palettes, with adaptive limits for shared screens and available assets.
+- Preserve the existing Quiz chooser and the nine-player independent Split.
+- Synchronise JavaScript sources, builds and available source maps.
+- Maintain maturity Alpha; no database schema or authorization change.
+- Public-package documentation: align the README, game guides, manual
+  acceptance checklist and validation record with the completed regression
+  run. Keep all functional files, media and automated tests unchanged.
+  Historical development documents were retained separately.
+
+## 2026122600 — 26 December 2026
+
+- Support up to nine independent Split seats in Quiz, Anagram, Crossword,
+  PWN, Snakes, Syllable and WordSearch. Use a 3 × 3 layout on sufficiently
+  wide screens. Mode-specific limits for other variants are unchanged.
+
+## 2026122400 — 24 December 2026
+
+- Limit the isolated legacy mount to Quiz; keep Moodle-owned DOM elements.
+- Make the Anagram gate a scrollable viewport without obstruction from
+  Moodle's fixed navigation.
+
+## 2026122303 — 23 December 2026
+
+- Isolate the legacy Quiz game container while preserving Moodle-owned DOM.
+
+## 2026122302 — 23 December 2026
+
+- Display release labels using the numerical Moodle build convention.
+- Retain the individual version of each game-type subplugin.
+
+## 2026122301 — 23 December 2026
+
+- Use the Octopus Learning Games icon.
+- Default new activities to Quiz – Alone; retain existing activity modes.
+
+## 2026122300 — 23 December 2026
+
+- Repair the legacy Quiz gate's Moodle translations and GUID AJAX routing.
+- Preserve server authorization and session access rules.
+
+Earlier implementation and validation history is retained in the maintainer's
+documentation archive.

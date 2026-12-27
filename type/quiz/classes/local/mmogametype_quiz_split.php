@@ -37,10 +37,14 @@ use stdClass;
  * Handles split-mode quiz attempts, answers, grading and query ranks.
  */
 class mmogametype_quiz_split extends mmogame {
-    /** @var int $numqueries: number of queries that contain one group of queries. */
+    /**
+     * @var int $numqueries: number of queries that contain one group of queries.
+     */
     protected int $numqueries = 4;
 
-    /** @var int $maxalone: maximum number of questions that a user can play withoyt an oponent. */
+    /**
+     * @var int $maxalone: maximum number of questions that a user can play withoyt an oponent.
+     */
     protected int $maxalone = -1;
 
     /**
@@ -214,14 +218,29 @@ class mmogametype_quiz_split extends mmogame {
         }
 
         if (
-            $attempt->auserid !== $this->auserid || $attempt->mmogameid !== $this->rgame->id
-            || $attempt->numgame !== $this->rgame->numgame
+            (int)$attempt->auserid !== $this->get_auserid() || (int)$attempt->mmogameid !== $this->get_id()
+            || (int)$attempt->numgame !== $this->get_numgame()
         ) {
             return null;
         }
-        $aduel = $this->db->get_record_select('mmogame_am_aduel_pairs', 'id=?', [$attempt->numteam]);
-
         $query = $this->qbank->load($attempt->queryid);
+        // A feedback flush and a simultaneous normal batch may contain the same attempt.
+        // Never grade twice, and never reveal feedback for a different replayed answer.
+        unset($ret['specificfeedback']);
+        if ((int)$attempt->timeanswer > 0) {
+            if ((int)$attempt->useranswerid !== (int)$answerid) {
+                return null;
+            }
+            $ret['iscorrect'] = (int)$attempt->iscorrect;
+            if (!$attempt->iscorrect && !((int)$subcommand & 2)) {
+                $feedback = \mod_mmogame\local\qbank\specific_feedback::quiz($this->get_rgame(), $query, $answer);
+                if ($feedback !== '') {
+                    $ret['specificfeedback'] = $feedback;
+                }
+            }
+            return $attempt;
+        }
+        $aduel = $this->db->get_record_select('mmogame_am_aduel_pairs', 'id=?', [$attempt->numteam]);
         if (isset($subcommand) && 'tool2' === $subcommand) {
             $ret['tool2'] = 1;
         }
@@ -239,6 +258,12 @@ class mmogametype_quiz_split extends mmogame {
         );
 
         $ret['iscorrect'] = $attempt->iscorrect ? 1 : 0;
+        if (!$attempt->iscorrect && !((int)$subcommand & 2)) {
+            $feedback = \mod_mmogame\local\qbank\specific_feedback::quiz($this->get_rgame(), $query, $answer);
+            if ($feedback !== '') {
+                $ret['specificfeedback'] = $feedback;
+            }
+        }
 
         return $attempt;
     }
@@ -345,7 +370,7 @@ class mmogametype_quiz_split extends mmogame {
         $this->set_answer_alone($attempt, $query, $useranswer, $timestart, $timeanswer, $useranswerid, $tools, $ret);
 
         $ret['iscorrect'] = $attempt->iscorrect;
-        if ($this->auserid === $aduel->auserid1) {
+        if ($this->get_auserid() === (int)$aduel->auserid1) {
             $recs = $this->db->get_records_select(
                 'mmogame_quiz_attempts',
                 'mmogameid=? AND numgame=? AND numteam=? AND timeanswer = 0 AND auserid=?',
@@ -422,7 +447,7 @@ class mmogametype_quiz_split extends mmogame {
             0,
             1
         );
-        if (0 === count($recs) ) {
+        if (0 === count($recs)) {
             // We finished.
             $this->db->update_record('mmogame_am_aduel_pairs', ['id' => $aduel->id, 'isclosed2' => 1]);
         }

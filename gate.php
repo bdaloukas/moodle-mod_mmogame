@@ -22,12 +22,18 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// No login check is expected here because users can play users as guest and as normal users
-// If are normal users include later require_login.
-// @codingStandardsIgnoreLine
+// Both account-based and guest access are supported.
+// Account-based access calls require_login later.
 
 use mod_mmogame\event\course_module_played;
+use mod_mmogame\local\legacy_access;
+use mod_mmogame\local\type_registry;
+use mod_mmogame\local\mode\mmogame_collaborative_store as Store;
+use mod_mmogame\local\mode\mmogame_collaborative_rate as Rate;
+use mod_mmogame\local\mode\mmogame_collaborative_throttled as Throttled;
 
+// Moodle accounts require login and capability below; PIN access is intentional.
+// phpcs:ignore moodle.Files.RequireLogin.Missing
 require("../../config.php");
 
 global $CFG, $DB, $USER, $OUTPUT, $PAGE;
@@ -42,9 +48,42 @@ $pin = required_param('pin', PARAM_INT);
 
 [$course, $cm] = get_course_and_cm_from_cmid($id, 'mmogame');
 
+// A configured GUID game must not expose a separate unthrottled PIN check through the legacy gate.
+$candidate = $DB->get_record('mmogame', ['id' => $cm->instance, 'course' => $course->id]);
+if ($candidate && Store::is_configured_game($candidate) && $candidate->kinduser === 'guid') {
+    try {
+        Rate::request();
+        Rate::activity($id, $pin);
+    } catch (Throttled $e) {
+        Rate::page_limit($e);
+    } catch (Throwable $e) {
+        throw new moodle_exception('collaborationaccessdenied', 'mod_mmogame');
+    }
+    header('Referrer-Policy: no-referrer');
+    header('Cache-Control: no-store');
+    $page = type_registry::mode($candidate)->playerpage;
+    redirect(new moodle_url('/mod/mmogame/' . $page, ['id' => $id, 'pin' => $pin]));
+}
+
+if ($candidate && $candidate->kinduser === 'guid') {
+    try {
+        if (type_registry::mode($candidate)->playerpage !== null) {
+            $mode = legacy_access::require_dedicated_guid_gate((int)$candidate->id, $pin);
+            header('Referrer-Policy: no-referrer');
+            header('Cache-Control: no-store');
+            redirect(new moodle_url('/mod/mmogame/' . $mode->playerpage, ['id' => $id, 'pin' => $pin]));
+        }
+        legacy_access::require_guid_gate((int)$candidate->id, $pin);
+    } catch (Throttled $e) {
+        Rate::page_limit($e);
+    }
+    header('Referrer-Policy: no-referrer');
+    header('Cache-Control: no-store');
+}
+
 $color = $DB->get_record_select('mmogame_aa_colorpalettes', 'id=?', [2]);
-$colors = '[' . $color->color1 . ', ' . $color->color2 . ', ' . $color->color3 . ', ' .
-    $color->color4 . ', ' . $color->color5 . ']';
+$colors = json_encode([(int)$color->color1, (int)$color->color2, (int)$color->color3,
+    (int)$color->color4, (int)$color->color5], JSON_THROW_ON_ERROR);
 
 if (! $rgame = $DB->get_record('mmogame', ['id' => $cm->instance, 'pin' => $pin])) {
     throw new moodle_exception('invalid_mmogame_or_pin', 'mmogame', '', $cm->instance);
@@ -58,6 +97,17 @@ if ($rgame->kinduser == 'moodle') {
     require_capability('mod/mmogame:play', $context);
 }
 
+$definition = type_registry::mode($rgame);
+if ($definition->playerpage !== null) {
+    if ($rgame->kinduser === 'guid') {
+        header('Referrer-Policy: no-referrer');
+        header('Cache-Control: no-store');
+    }
+    $page = $definition->playerpage;
+    redirect(new moodle_url('/mod/mmogame/' . $page, ['id' => $cm->id] +
+        ($rgame->kinduser === 'guid' ? ['pin' => $pin] : [])));
+}
+
 course_module_played::played($rgame, $context)->trigger();
 
 $user = $rgame->kinduser == 'moodle' ? $USER->id : '';
@@ -69,21 +119,27 @@ $PAGE->requires->strings_for_js(
         'js_ranking_grade', 'js_ranking_percent', 'js_sound'],
     'mmogame'
 );
-$PAGE->requires->strings_for_js(
-    ['js_alone_help', 'js_aduel_example1', 'js_aduel_example2', 'js_ranking_order', 'js_next_question', 'js_wizard',
-        'js_help_5050', 'js_help_skip',
-        'js_aduel_wizard', 'js_aduel_skip', 'js_aduel_help', 'js_aduel_cut'],
-    'mmogametype_quiz'
-);
-
-$classname = "MmoGameType" . ucfirst($rgame->type) . ucfirst($rgame->mode);
-$PAGE->requires->js_call_amd('mmogametype_' . $rgame->type . '/' . strtolower($classname));
-$modeparams = $rgame->modeparams === null || $rgame->modeparams === [] ? 'null' : "'$rgame->modeparams'";
+type_registry::get($rgame->type)->client_strings($PAGE, $definition);
+$module = $definition->amdmodule;
+if ($module === null) {
+    throw new moodle_exception('unknowngametype', 'mod_mmogame');
+}
+$modeparams = $rgame->modeparams === null || $rgame->modeparams === [] ? null : (string)$rgame->modeparams;
+$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR;
+$modulejson = json_encode($module, $flags);
+// Only legacy Quiz uses the isolated container; other types own their player surfaces.
+$mountquizroot = json_encode($rgame->type === 'quiz', $flags);
+$argsjson = json_encode([(int)$rgame->id, (int)$rgame->pin, (string)$rgame->kinduser, (string)$user, $modeparams], $flags);
+$PAGE->requires->js_call_amd($module);
 $PAGE->requires->js_init_code("
-    require(['mmogametype_" . $rgame->type . "/" . strtolower($classname) . "'], function(" . $classname . ") {
-        const obj = new " . $classname . "();
+    require([$modulejson], function(Game) {
+        if ($mountquizroot && typeof Game.mountGameRoot === 'function') {
+            Game.mountGameRoot();
+        }
+        const obj = new Game();
+        obj.maxSeats = {$definition->maxseats};
         obj.setColors(obj.sortColors($colors));
-        obj.gateOpen($rgame->id, $rgame->pin, '$rgame->kinduser', '$user', $modeparams);
+        obj.gateOpen(...$argsjson);
     });
 ");
 

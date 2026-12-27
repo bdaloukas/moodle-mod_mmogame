@@ -192,7 +192,7 @@ class mmogame_irt_1pl {
 
                 if (0 === $x) {
                     $count0++;
-                } else if ( 1 === $x) {
+                } else if (1 === $x) {
                     $count1++;
                 }
                 $p = 1 / (1 + exp(-($theta[$i] - $b[$j])));
@@ -225,7 +225,7 @@ class mmogame_irt_1pl {
 
                 $p = 1 / (1 + exp(-($theta[$i] - $b[$j])));
                 $var = $p * (1 - $p);
-                if ( 0 === $var ) {
+                if (0 === $var) {
                     continue;
                 }
 
@@ -291,21 +291,36 @@ class mmogame_irt_1pl {
      * @param mmogame $mmogame
      * @param string $filter
      * @param int $userid
-     * @return int
+     * @param bool $create Create an analysis key only for an authorized recomputation.
+     * @return int Zero if no analysis exists and creation was not requested.
      */
-    public static function keyid(mmogame $mmogame, string &$filter, int $userid): int {
+    public static function keyid(mmogame $mmogame, string &$filter, int $userid, bool $create = true): int {
         $rec = $mmogame->get_db()->get_record_select(
-            'mmogame_aa_irt_key',
+            'mmogame_as_irt_key',
             'mmogameid=? AND numgame=? AND userid=?',
             [$mmogame->get_id(), $mmogame->get_numgame(), $userid]
         );
-        if ($rec !== false) {
-            $filter = $rec->filter;
+        if ($rec !== null) {
+            // Legacy results must be recomputed under the current report scope.
+            if (!$create && (int)$rec->timecomputed <= 0) {
+                $filter = '';
+                return 0;
+            }
+            $filter = (string)($rec->filter ?? '');
             return $rec->id;
         }
 
-        $a = ['mmogameid' => $mmogame->get_id(), 'numgame' => $mmogame->get_numgame(), 'userid' => $userid];
-        return $mmogame->get_db()->insert_record('mmogame_aa_irt_key', $a);
+        $filter = '';
+        if (!$create) {
+            return 0;
+        }
+        $a = [
+            'mmogameid' => $mmogame->get_id(),
+            'numgame' => $mmogame->get_numgame(),
+            'userid' => $userid,
+            'timecomputed' => 0,
+        ];
+        return $mmogame->get_db()->insert_record('mmogame_as_irt_key', $a);
     }
 
     /**
@@ -332,8 +347,8 @@ class mmogame_irt_1pl {
         $positionsu = array_keys($mapusers);
 
         // Clean previous rows for this key.
-        $db->delete_records_select('mmogame_aa_irt_queries', 'keyid=?', [$keyid]);
-        $db->delete_records_select('mmogame_aa_irt_ausers', 'keyid=?', [$keyid]);
+        $db->delete_records_select('mmogame_as_irt_queries', 'keyid=?', [$keyid]);
+        $db->delete_records_select('mmogame_as_irt_ausers', 'keyid=?', [$keyid]);
 
         $pos = 0;
         foreach ($irtq as $irt) {
@@ -357,7 +372,7 @@ class mmogame_irt_1pl {
                 'nulls' => $irt->nulls,
                 'percent' => $irt->percent,
             ];
-            $db->insert_record('mmogame_aa_irt_queries', $new);
+            $db->insert_record('mmogame_as_irt_queries', $new);
         }
 
         $pos = 0;
@@ -378,14 +393,15 @@ class mmogame_irt_1pl {
                 'nulls' => count($mapqueries) - $user->count,
                 'percent' => (0 !== $user->count ? 100 * $user->corrects / $user->count : null),
             ];
-            $db->insert_record('mmogame_aa_irt_ausers', $new);
+            $db->insert_record('mmogame_as_irt_ausers', $new);
         }
 
         $upd = [
             'id' => $keyid,
             'filter' => $wheresnippet,
             'timecomputed' => time(),
+            'removedpersons' => 0,
         ];
-        $db->update_record('mmogame_aa_irt_key', $upd);
+        $db->update_record('mmogame_as_irt_key', $upd);
     }
 }

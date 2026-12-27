@@ -42,10 +42,14 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class mmogametype_quiz_split_admin extends moodleform {
-    /** @var int $id: the course_module id. */
+    /**
+     * @var int $id: the course_module id.
+     */
     protected int $id;
 
-    /** @var object mmogame: the coresponding mmogame. */
+    /**
+     * @var object mmogame: the coresponding mmogame.
+     */
     protected object $mmogame;
 
     /**

@@ -38,22 +38,35 @@ if (! $mmogame = $DB->get_record('mmogame', ['id' => $cm->instance])) {
     throw new moodle_exception('invalidcoursemoduleid', 'error', '', $cm->instance);
 }
 
-// Require login to the course.
-require_course_login($course);
+// Enforce module visibility and report capability before reading or creating IRT records.
+require_login($course, false, $cm);
+$context = \mod_mmogame\local\legacy_access::require_report_context($cm);
+$provider = \mod_mmogame\local\type_registry::get($mmogame->type);
+if (!$provider instanceof \mod_mmogame\local\irt_provider || !$provider->supports_irt($mmogame)) {
+    throw new moodle_exception('irtunsupported', 'mod_mmogame');
+}
+if (optional_param('recompute', 0, PARAM_INT)) {
+    require_capability('mod/mmogame:manage', $context);
+    require_sesskey();
+}
 
 require_once($CFG->libdir . '/tablelib.php');
 
 use core\notification;
 use mod_mmogame\local\database\mmogame_database_moodle;
 use mod_mmogame\local\irt\mmogame_irt_1pl;
+use mod_mmogame\local\irt\report_filter;
+use mod_mmogame\local\legacy_access;
+use mod_mmogame\local\mmogame;
 
-$mmogame = mmogame::create(new mmogame_database_moodle(), $cm->instance);
-
-$context = context_module::instance($cm->id);
-require_capability('mod/mmogame:view', $context);
+$mmogame = legacy_access::with_page_game((int)$cm->id, static fn(mmogame $game): mmogame => $game);
+if ($mmogame->get_rgame()->qbank !== 'moodlequestion') {
+    throw new moodle_exception('irtunsupported', 'mod_mmogame');
+}
 
 // Initialize $PAGE, compute blocks.
 $PAGE->set_url('/mod/mmogame/irt.php', ['id' => $cm->id]);
+$PAGE->set_context($context);
 
 mmogame_irt($mmogame, $context);
 
@@ -69,51 +82,88 @@ mmogame_irt($mmogame, $context);
  * @throws moodle_exception
  */
 function mmogame_irt(mmogame $mmogame, context $context): void {
+    global $DB, $USER, $PAGE;
     $recompute = optional_param('recompute', 0, PARAM_INT);
     $wheresnippet = optional_param('wheresnippet', '', PARAM_RAW_TRIMMED);
-
     $filter = '';
-    $keyid = mmogame_irt_1pl::keyid($mmogame, $filter);
-
     if ($recompute) {
+        require_capability('mod/mmogame:manage', $context);
         require_sesskey();
-
+        if (!data_submitted()) {
+            throw new moodle_exception('invalidfilter', 'mod_mmogame');
+        }
+        $filterparams = [];
         try {
-            $filterparams = [];
-            $safewhere = mmogame_compile_where_snippet($wheresnippet, $filterparams);
-
-            $responses = $mapqueries = $mapusers = [];
-            $function = 'mmogametype_' . $mmogame->get_type() . '_irt_read';
-            if (function_exists($function)) {
-                $function($mmogame, $context, $responses, $mapqueries, $mapusers, $safewhere, $filterparams);
-            } else {
-                die("function does not exist " . $function . "()");
+            $safewhere = report_filter::compile($wheresnippet, $filterparams);
+        } catch (moodle_exception $e) {
+            notification::error(get_string('invalidfilter', 'mod_mmogame'));
+            redirect($PAGE->url);
+        }
+        legacy_access::with_game_lock($mmogame->get_id(), static function () use (
+            $DB,
+            $USER,
+            $mmogame,
+            $context,
+            $wheresnippet,
+            $safewhere,
+            $filterparams
+        ): void {
+            $game = mmogame::create(new mmogame_database_moodle(), $mmogame->get_id());
+            if (
+                !$game || $game->get_numgame() !== $mmogame->get_numgame() ||
+                $game->get_rgame()->qbank !== 'moodlequestion'
+            ) {
+                throw new moodle_exception('irtunsupported', 'mod_mmogame');
             }
-
+            $responses = $mapqueries = $mapusers = [];
+            $provider = \mod_mmogame\local\type_registry::get($game->get_type());
+            if (!$provider instanceof \mod_mmogame\local\irt_provider || !$provider->supports_irt($game->get_rgame())) {
+                throw new moodle_exception('irtunsupported', 'mod_mmogame');
+            }
+            $provider->read_irt($game, $context, $responses, $mapqueries, $mapusers, $safewhere, $filterparams);
             $irtq = $irtu = [];
             mmogame_irt_1pl::compute($responses, count($mapqueries), $irtq, $irtu);
-            mmogame_irt_1pl::save($keyid, $wheresnippet, $irtq, $irtu, $mapqueries, $mapusers);
+            $transaction = $DB->start_delegated_transaction();
+            try {
+                $savedfilter = '';
+                $keyid = mmogame_irt_1pl::keyid($game, $savedfilter, (int)$USER->id);
+                mmogame_irt_1pl::save($game->get_db(), $keyid, $wheresnippet, $irtq, $irtu, $mapqueries, $mapusers);
+                $transaction->allow_commit();
+            } catch (Throwable $e) {
+                $transaction->rollback($e);
+            }
+        });
+        notification::success(get_string('irtrecomputed', 'mod_mmogame'));
+        redirect($PAGE->url);
+    }
 
-            notification::success('recomputed');
-        } catch (Exception $e) {
-            notification::error(get_string('irt_wheresnippet_invalid', 'mod_mmogame'));
+    $keyid = mmogame_irt_1pl::keyid($mmogame, $filter, (int)$USER->id, false);
+    $download = optional_param('download', '', PARAM_ALPHA);
+    if ($download !== '' && !array_key_exists($download, core_plugin_manager::instance()->get_enabled_plugins('dataformat'))) {
+        throw new moodle_exception('invalidfilter', 'mod_mmogame');
+    }
+    $view = optional_param('view', 'items', PARAM_ALPHA);
+    if (!in_array($view, ['items', 'persons'], true)) {
+        throw new moodle_exception('invalidfilter', 'mod_mmogame');
+    }
+    $PAGE->set_url(new moodle_url($PAGE->url, ['view' => $view]));
+    if ($download === '') {
+        mmogame_irt_begin_page(get_string('pluginname', 'mod_mmogame'), $mmogame, $context, $filter);
+        echo html_writer::link(new moodle_url($PAGE->url, ['view' => 'items']), 'Items (b)');
+        echo ' | ';
+        echo html_writer::link(new moodle_url($PAGE->url, ['view' => 'persons']), 'Persons (θ)');
+        if ($keyid && (int)$DB->get_field('mmogame_as_irt_key', 'removedpersons', ['id' => $keyid]) > 0) {
+            echo html_writer::tag('p', get_string('irthistoricalredaction', 'mod_mmogame'));
         }
-        global $PAGE;
-        redirect($PAGE->url); // No resubmit.
     }
-
-    $download = optional_param('download', null, PARAM_ALPHA);
-
-    if ($download === null) {
-        mmogame_irt_begin_page(get_string('pluginname', 'mod_mmogame') ?? 'IRT Dashboard', $mmogame, $context, $filter);
-        echo html_writer::tag('h3', 'Items (b)');
+    if ($view === 'items') {
+        mmogame_irt_print_b_moodle($keyid, $download);
+    } else {
+        mmogame_irt_print_theta_moodle($keyid, $download);
     }
-    mmogame_irt_print_b_moodle($keyid, $download);
-
-    if ($download === null) {
-        echo html_writer::tag('h3', 'Persons (θ)');
+    if ($download !== '') {
+        return;
     }
-    mmogame_irt_print_theta_moodle($keyid, $download);
 
     mmogame_irt_end_page();
 }
@@ -136,13 +186,14 @@ function mmogame_irt_begin_page(string $pagetitle, mmogame $mmogame, context $co
     $PAGE->set_heading($pagetitle);
     echo $OUTPUT->header();
 
-    if (has_capability('mod/mmogame:manage', $context)) {
-        echo html_writer::tag('button', 'recompute', [
-            'type'  => 'button',
-            'class' => 'btn btn-primary',
-            'id'    => 'toggle-recompute',
-        ]);
+    if (!has_capability('mod/mmogame:manage', $context)) {
+        return;
     }
+    echo html_writer::tag('button', 'recompute', [
+        'type' => 'button',
+        'class' => 'btn btn-primary',
+        'id' => 'toggle-recompute',
+    ]);
 
     // Hidden inline form (shows on button click).
     echo html_writer::start_div('irt-inline-form mt-3', ['id' => 'irt-recompute-form', 'style' => 'display:none;']);
@@ -152,14 +203,14 @@ function mmogame_irt_begin_page(string $pagetitle, mmogame $mmogame, context $co
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'recompute', 'value' => 1]);
 
     echo html_writer::start_div('form-group mb-2');
-    echo html_writer::tag('label', 'irt_wheresnippet', ['for' => 'id_wheresnippet']);
+    echo html_writer::tag('label', get_string('irtfilter', 'mod_mmogame'), ['for' => 'id_wheresnippet']);
     echo html_writer::tag(
         'textarea',
-        $filter,
+        s($filter),
         ['id' => 'id_wheresnippet', 'name' => 'wheresnippet', 'rows' => 3, 'class' => 'form-control',
             'placeholder' => 'a.mmogameid = ' . $mmogame->get_id() . ' AND a.numgame=' . $mmogame->get_numgame()]
     );
-    echo html_writer::tag('small', 'irt_wheresnippet_help', ['class' => 'form-text text-muted']);
+    echo html_writer::tag('small', get_string('irtfilterhelp', 'mod_mmogame'), ['class' => 'form-text text-muted']);
     echo html_writer::end_div();
 
     echo html_writer::start_div('mt-2');
@@ -221,31 +272,28 @@ function mmogame_irt_print_b_moodle(int $keyid, ?string $download): void {
     $table = new flexible_table('mmogame-b-table');
     $table->define_baseurl($PAGE->url);
 
-    $sort = optional_param('sort', 'id', PARAM_ALPHA);
+    $sort = 'position ASC, id ASC';
 
-    $recs = $DB->get_records_select('mmogame_aa_irt_queries', 'keyid=?', [$keyid], $sort);
+    $recs = $keyid > 0 ? $DB->get_records_select('mmogame_as_irt_queries', 'keyid=?', [$keyid], $sort) : [];
     $columns = ['num', 'name', 'questiontext', 'b', 'b_rt', 'se', 'infit', 'std_infit', 'outfit',
-        'std_outfit', 'corrects', 'wrongs', 'queries', 'nulls', 'percent'];
+        'std_outfit', 'corrects', 'wrongs', 'nulls', 'queries', 'percent'];
     $headers = ['#', 'Name', 'Question', 'b', 'Online (b)', 'SE', 'Infit MNSQ', 'Std.Infit', 'Outfit MNSQ',
         'Std.Outfit', 'Corrects', 'Wrongs', 'Nulls', 'Queries', 'Percent %'];
 
     $table->define_columns($columns);
     $table->define_headers($headers);
 
-    $table->sortable(true, 'num');
-    $table->pageable(true);
     $table->is_downloadable(true);
-    $table->show_download_buttons_at([TABLE_P_TOP, TABLE_P_BOTTOM]);
+    $redacted = $keyid && (int)$DB->get_field('mmogame_as_irt_key', 'removedpersons', ['id' => $keyid]) > 0;
+    $table->is_downloading($download, $redacted ? 'items_b_historical' : 'items_b', 'Items (b)');
     $table->setup();
-
-    $table->is_downloading($download, 'items_b', 'Items (b)');
 
     $i = 1;
     foreach ($recs as $rec) {
         $table->add_data([
             $i++,
-            $rec->name,
-            $rec->querytext,
+            s($rec->name ?? ''),
+            s($rec->querytext ?? ''),
             is_null($rec->b) ? '' : format_float($rec->b, 2),
             isset($rec->b_online) ? format_float($rec->b_online, 2) : '',
             is_null($rec->seb) ? '' : format_float($rec->seb, 2),
@@ -256,7 +304,7 @@ function mmogame_irt_print_b_moodle(int $keyid, ?string $download): void {
             $rec->corrects ?? '',
             $rec->wrongs ?? '',
             $rec->nulls ?? '',
-            ($rec->corrects + $rec->wrongs) ?? '',
+            (int)$rec->corrects + (int)$rec->wrongs,
             $rec->percent ?? '',
         ]);
     }
@@ -289,15 +337,13 @@ function mmogame_irt_print_theta_moodle(int $keyid, ?string $download): void {
     $table->define_columns($columns);
     $table->define_headers($headers);
 
-    $table->sortable(true, 'num');
-    $table->pageable(true);
     $table->is_downloadable(true);
-    $table->show_download_buttons_at([TABLE_P_TOP, TABLE_P_BOTTOM]);
+    $redacted = $keyid && (int)$DB->get_field('mmogame_as_irt_key', 'removedpersons', ['id' => $keyid]) > 0;
+    $table->is_downloading($download, $redacted ? 'persons_theta_historical' : 'persons_theta', 'Persons (θ)');
     $table->setup();
-    $table->is_downloading(optional_param('download', null, PARAM_ALPHA), 'persons_theta', 'Persons (θ)');
 
-    $sort = 'id';
-    $recs = $DB->get_records_select('mmogame_aa_irt_ausers', 'keyid=?', [$keyid], $sort);
+    $sort = 'position ASC, id ASC';
+    $recs = $keyid > 0 ? $DB->get_records_select('mmogame_as_irt_ausers', 'keyid=?', [$keyid], $sort) : [];
 
     $i = 1;
     foreach ($recs as $rec) {
@@ -312,167 +358,9 @@ function mmogame_irt_print_theta_moodle(int $keyid, ?string $download): void {
             $rec->wrongs ?? '',
             $rec->nulls ?? '',
             $rec->queries ?? '',
-            round($rec->percent) ?? '',
+            is_null($rec->percent) ? '' : format_float($rec->percent, 2),
         ]);
     }
 
     $table->finish_output();
-}
-
-/**
- * Compile a restricted WHERE snippet into safe SQL with placeholders and params.
- * Allowed fields: a.auserid, a.mmogameid, a.numgame
- * Allowed ops: =, !=, <>, <, <=, >, >=
- * Allowed logic: AND, OR, parentheses
- * Integers only for values.
- *
- * @package mod_mmogame
- *
- * @param string $snippet
- * @param array  $outparams Filled with integer params for the ? placeholders
- * @return string Safe SQL fragment (without leading WHERE)
- * @throws \moodle_exception
- */
-function mmogame_compile_where_snippet(string $snippet, array &$outparams): string {
-    $s = trim($snippet);
-    $outparams = [];
-
-    if ($s === '') {
-        return '';
-    }
-
-    $s = preg_replace('/[\x{00A0}\x{2007}\x{202F}]/u', ' ', $s); // NBSPs -> space.
-    $s = preg_replace('/\s+/u', ' ', $s); // Whitespace (incl. \n) -> one space.
-
-    // Disallow quotes, semicolons and SQL comments.
-    if (preg_match('/[;\'"]|--|\/\*/u', $s)) {
-        throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-    }
-
-    $len = strlen($s);
-    $i = 0;
-    $parts = [];
-    $parens = 0;
-
-    // Added: IN and comma (,) as tokens.
-    $re = '/(*UTF8)(*UCP)\G(?:\h|\v)*(?:'
-        . '(?<field>a\.(?:auserid|mmogameid|numgame))'
-        . '|(?<op><=|>=|<>|!=|=|<|>)'
-        . '|(?<in>IN)'
-        . '|(?<lp>\()'
-        . '|(?<rp>\))'
-        . '|(?<comma>,)'
-        . '|(?<logic>AND|OR)'
-        . '|(?<num>-?\d+)'
-        . ')(?:\h|\v)*/Ai';    // State machine values.
-    $expectfieldorlp = 0;
-    $expectop = 1;
-    $expectnum = 2;
-    $expectlogicorrp = 3;
-
-    // Extra states for IN (...).
-    $expectlpforin = 4;
-    $expectnumin = 5;
-    $expectcommanorclosein = 6;
-
-    $state = $expectfieldorlp;
-
-    // Temporary buffer for '?' placeholders inside IN.
-    $inqmarks = null; // The null => not inside IN, array => collecting placeholders.
-
-    while ($i < $len) {
-        if (!preg_match($re, $s, $m, 0, $i)) {
-            throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-        }
-        if (!empty($m['field'])) {
-            if ($state !== $expectfieldorlp) {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-            $parts[] = strtolower($m['field']);
-            $state = $expectop;
-        } else if (!empty($m['op'])) {
-            if ($state !== $expectop) {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-            $op = $m['op'];
-            if ($op === '!=') {
-                $op = '<>'; // Canonicalize.
-            }
-            $parts[] = $op;
-            $state = $expectnum;
-        } else if (!empty($m['in'])) {
-            if ($state !== $expectop) {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-            // Enter IN(...) mode.
-            $inqmarks = [];
-            $state = $expectlpforin;
-        } else if (!empty($m['num'])) {
-            if ($state === $expectnum) {
-                // Normal comparison with a single number.
-                $parts[] = '?';
-                $outparams[] = (int)$m['num'];
-                $state = $expectlogicorrp;
-            } else if ($state === $expectnumin) {
-                // Number inside IN(...).
-                $outparams[] = (int)$m['num'];
-                $inqmarks[] = '?';
-                $state = $expectcommanorclosein;
-            } else {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-        } else if (!empty($m['lp'])) {
-            if ($state === $expectfieldorlp) {
-                // Outer grouping parenthesis.
-                $parts[] = '(';
-                $parens++;
-                $state = $expectfieldorlp;
-            } else if ($state === $expectlpforin) {
-                // Opening parenthesis of IN(...).
-                // Does not affect $parens (only grouping parentheses count).
-                $state = $expectnumin;
-            } else {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-        } else if (!empty($m['comma'])) {
-            if ($state !== $expectcommanorclosein) {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-            // Expect another number in IN(...).
-            $state = $expectnumin;
-        } else if (!empty($m['rp'])) {
-            if ($state === $expectlogicorrp && $parens > 0) {
-                // Closing outer grouping parenthesis.
-                $parts[] = ')';
-                $parens--;
-                $state = $expectlogicorrp;
-            } else if ($state === $expectcommanorclosein && is_array($inqmarks)) {
-                // Closing IN list.
-                if (count($inqmarks) === 0) {
-                    // Disallow empty IN().
-                    throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-                }
-                $parts[] = 'IN (' . implode(',', $inqmarks) . ')';
-                $inqmarks = null;
-                $state = $expectlogicorrp;
-            } else {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-        } else if (!empty($m['logic'])) {
-            if ($state !== $expectlogicorrp) {
-                throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-            }
-            $parts[] = strtoupper($m['logic']);
-            $state = $expectfieldorlp;
-        }
-
-        $i += strlen($m[0]);
-    }
-
-    // Final checks.
-    if ($parens !== 0 || $state !== $expectlogicorrp || $inqmarks !== null) {
-        throw new \moodle_exception('invalidfilter', 'mod_mmogame');
-    }
-
-    return implode(' ', $parts);
 }

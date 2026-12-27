@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_mmogame\local\database\mmogame_database_moodle;
-
 defined('MOODLE_INTERNAL') || die();
 
 define('MMOGAME_PIN_DIGITS', 6);
@@ -41,8 +39,6 @@ require_once(__DIR__ . '/../../course/moodleform_mod.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class mod_mmogame_mod_form extends moodleform_mod {
-    /** @var array $types: array of types. */
-    protected array $types = [];
     /**
      * Return the id.
      */
@@ -58,7 +54,6 @@ class mod_mmogame_mod_form extends moodleform_mod {
     protected function definition(): void {
         global $CFG;
         $mform = $this->_form;
-        $this->types = mmogame_get_types();
 
         // -------------------------------------------------------------------------------
         $mform->addElement('header', 'general', get_string('general', 'form'));
@@ -81,7 +76,16 @@ class mod_mmogame_mod_form extends moodleform_mod {
         $this->standard_intro_elements(get_string('introduction', 'mmogame'));
 
         $qbankoptions = [];
-        $qbankoptions[MMOGAME_QBANK_MOODLEQUESTION] = get_string('sourcemodule_question', 'mmogame');
+        foreach (\mod_mmogame\local\type_registry::all() as $provider) {
+            foreach ($provider->modes() as $definition) {
+                if (in_array(MMOGAME_QBANK_MOODLEQUESTION, $definition->sources, true)) {
+                    $qbankoptions[MMOGAME_QBANK_MOODLEQUESTION] = get_string('sourcemodule_question', 'mmogame');
+                }
+                if (in_array('', $definition->sources, true)) {
+                    $qbankoptions[''] = get_string('noquestionbank', 'mod_mmogame');
+                }
+            }
+        }
 
         $mform->addElement('select', 'qbank', get_string('sourcemodule', 'mmogame'), $qbankoptions);
 
@@ -106,23 +110,24 @@ class mod_mmogame_mod_form extends moodleform_mod {
      * @throws coding_exception
      */
     protected function definition_modes(object $mform): void {
-        $dir = __DIR__ . '/type';
         $modes = [];
-        foreach ($this->types as $type) {
-            require_once($dir . '/' . $type . '/lib.php');
-            $function = 'mmogametype_' . $type . '_get_modes';
-            $map = $function();
-            foreach ($map as $mode => $value) {
-                $modes[$type . '-' . $mode] = $value;
+        $current = $this->get_current();
+        foreach (\mod_mmogame\local\type_registry::all() as $type => $provider) {
+            foreach ($provider->modes() as $mode => $definition) {
+                if ($definition->selectable || (($current->type ?? '') === $type && ($current->mode ?? '') === $mode)) {
+                    $modes[$type . '-' . $mode] = $definition->name;
+                }
             }
         }
-
         $mform->addElement('select', 'typemode', get_string('type', 'mmogame'), $modes);
+        if (empty($this->get_id()) && isset($modes['quiz-alone'])) {
+            $mform->setDefault('typemode', 'quiz-alone');
+        }
 
         // Pin.
         $mform->addElement('text', 'pin', "PIN", ['size' => '10']);
         $mform->setType('pin', PARAM_INT);
-        $mform->hideIf('pin', 'user', 'neq', MMOGAME_KINDUSER_GUID);
+        $mform->hideIf('pin', 'kinduser', 'neq', MMOGAME_KINDUSER_GUID);
 
         // Enabled.
         $mform->addElement(
@@ -144,30 +149,33 @@ class mod_mmogame_mod_form extends moodleform_mod {
             [0, 1]
         );
 
-        foreach ($this->types as $type) {
-            $function = 'mmogametype_' . $type . '_definition';
-            if (function_exists($function)) {
-                $function($mform);
+        $mform->addElement('selectyesno', 'specificfeedback', get_string('specificfeedback', 'mod_mmogame'));
+        $mform->setType('specificfeedback', PARAM_BOOL);
+        $mform->setDefault('specificfeedback', 1);
+        $mform->addHelpButton('specificfeedback', 'specificfeedback', 'mod_mmogame');
+        $mform->hideIf('specificfeedback', 'qbank', 'neq', 'moodlequestion');
+        foreach (\mod_mmogame\local\type_registry::all() as $type => $provider) {
+            if (!in_array($type, ['quiz', 'snakes'], true)) {
+                foreach ($provider->modes() as $mode => $definition) {
+                    $mform->hideIf('specificfeedback', 'typemode', 'eq', $type . '-' . $mode);
+                }
             }
+        }
+
+        foreach (\mod_mmogame\local\type_registry::all() as $provider) {
+            $provider->define_form($mform);
         }
     }
 
     /**
      * data_preprocessing
      *
-     * @param $defaultvalues
+     * @param array $defaultvalues Form defaults, modified in place.
      */
     public function data_preprocessing(&$defaultvalues): void {
         // Completion settings check.
         if (empty($defaultvalues['completionusegrade'])) {
             $defaultvalues['completionpass'] = 0; // Forced unchecked.
-        }
-
-        foreach ($this->types as $type) {
-            $function = 'mmogametype_' . $type . '_data_preprocessing';
-            if (function_exists($function)) {
-                $function($defaultvalues);
-            }
         }
     }
 
@@ -184,18 +192,48 @@ class mod_mmogame_mod_form extends moodleform_mod {
 
         $errors = parent::validation($data, $files);
 
-        if ($data['qbank'] == 'question') {
-            if (!array_key_exists('questioncategoryid', $data) || $data['questioncategoryid'] == 0) {
-                $errors['questioncategoryid'] = get_string('sourcemodule_questioncategory', 'mmogame');
+        if (($data['qbank'] ?? '') === MMOGAME_QBANK_MOODLEQUESTION) {
+            foreach (['categoryid1', 'categoryid2', 'categoryid3'] as $field) {
+                if (!empty($data[$field]) && !\mod_mmogame\local\qbank\question_pool_access::can_use_category((int)$data[$field])) {
+                    $errors[$field] = get_string('mmogamequestionbankaccessdenied', 'mod_mmogame');
+                }
             }
         }
 
         if ($data['kinduser'] == MMOGAME_KINDUSER_GUID) {
-            if (intval($data['pin']) == 0) {
+            if ((int)$data['pin'] <= 0) {
                 $errors['pin'] = get_string('missing_pin', 'mmogame');
             }
         }
 
+        $parts = explode('-', $data['typemode'] ?? '');
+        try {
+            if (count($parts) !== 2) {
+                throw new moodle_exception('unknowngametype', 'mod_mmogame');
+            }
+            $proposed = (object)($data + ['type' => $parts[0], 'mode' => $parts[1]]);
+            $proposed->type = $parts[0];
+            $proposed->mode = $parts[1];
+            $definition = \mod_mmogame\local\type_registry::mode($proposed);
+            foreach (\mod_mmogame\local\type_registry::validate($proposed) as $field => $message) {
+                $errors[$field] = get_string($message, 'mod_mmogame');
+            }
+            if (!empty($data['instance'])) {
+                global $DB;
+                $old = $DB->get_record('mmogame', ['id' => $data['instance']], '*', MUST_EXIST);
+                $olddefinition = \mod_mmogame\local\type_registry::mode($old);
+                if ($old->type !== $proposed->type) {
+                    $errors['typemode'] = get_string('gametypechangeunsupported', 'mod_mmogame');
+                } else if (
+                    ($definition->playerpage !== null || $olddefinition->playerpage !== null) &&
+                    ($old->mode !== $proposed->mode || $old->kinduser !== $proposed->kinduser)
+                ) {
+                    $errors['typemode'] = get_string('collaborationnewactivity', 'mod_mmogame');
+                }
+            }
+        } catch (moodle_exception $e) {
+            $errors['typemode'] = get_string('unknowngametype', 'mod_mmogame');
+        }
         return $errors;
     }
 
@@ -231,42 +269,67 @@ class mod_mmogame_mod_form extends moodleform_mod {
 
         $courseid = $COURSE->id;
 
-        if ($DB->get_manager()->table_exists('qbank')) {
-            $sql = "SELECT ctx.id AS contextid
-                FROM {context} ctx
-                JOIN {course_modules} cm ON cm.id = ctx.instanceid
-                JOIN {modules} m ON m.id = cm.module
-                WHERE ctx.contextlevel = 70 AND cm.course = ? AND m.name = ?";
-            $recs = $DB->get_records_sql($sql, [$courseid, 'qbank']);
-            $contextids = [];
-            foreach ($recs as $rec) {
+        $sql = "SELECT ctx.id AS contextid
+                  FROM {context} ctx
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid
+                  JOIN {modules} m ON m.id = cm.module
+                 WHERE ctx.contextlevel = ? AND cm.course = ? AND m.name = ?";
+        $recs = $DB->get_records_sql($sql, [CONTEXT_MODULE, $courseid, 'qbank']);
+        $contextids = [];
+        foreach ($recs as $rec) {
+            $context = \core\context::instance_by_id($rec->contextid, IGNORE_MISSING);
+            if ($context && \mod_mmogame\local\qbank\question_pool_access::can_use_bank($context)) {
                 $contextids[] = $rec->contextid;
             }
-        } else {
-            $contextids = [game_get_context_course_instance($courseid)->id];
         }
-        if (count($contextids) == 0) {
-            return [];
-        }
-
-        $ret = [null => ''];
-
-        $table = "{question} q, {qtype_multichoice_options} qmo";
-        $select = " AND q.qtype='multichoice' AND qmo.single = 1 AND qmo.questionid=q.id";
-        $sql2 = "SELECT COUNT(DISTINCT questionbankentryid) FROM $table,{question_bank_entries} qbe," .
-            " {question_versions} qv " .
-            " WHERE qbe.questioncategoryid = qc.id AND qbe.id=qv.questionbankentryid AND q.id=qv.questionid $select";
-        [$insql, $params] = $DB->get_in_or_equal($contextids);
-        $sql = "SELECT id,name,($sql2) as c FROM {question_categories} qc WHERE contextid " . $insql;
-        if ($recs = $DB->get_records_sql($sql, $params)) {
-            foreach ($recs as $rec) {
-                $s = $rec->name . ' (' . $rec->c;
-                $count = $this->get_questions_count($rec->id);
-                if ($count != $rec->c) {
-                    $s .= ' - ' . $count;
-                }
-                $ret[$rec->id] = $s . ')';
+        // Preserve accessible external banks from a same-site restore when editing the activity.
+        $current = $this->get_current();
+        $configured = ($current->qbank ?? '') === MMOGAME_QBANK_MOODLEQUESTION ? (string)$current->qbankparams : '';
+        foreach (explode(',', $configured) as $id) {
+            if (!\mod_mmogame\local\qbank\question_pool_access::can_use_category((int)$id)) {
+                continue;
             }
+            $contextids[] = $DB->get_field('question_categories', 'contextid', ['id' => (int)$id], MUST_EXIST);
+        }
+        $contextids = array_values(array_unique($contextids));
+        if (count($contextids) == 0) {
+            return [0 => ''];
+        }
+
+        $ret = [0 => ''];
+
+        $policies = [];
+        foreach (\mod_mmogame\local\type_registry::all() as $provider) {
+            foreach ($provider->modes() as $definition) {
+                if ($definition->selectable) {
+                    foreach ($definition->qtypes as $qtype) {
+                        $key = $qtype . ':' . (int)$definition->singlechoiceonly;
+                        $policies[$key] = [$qtype, $definition->singlechoiceonly];
+                    }
+                }
+            }
+        }
+        [$insql, $params] = $DB->get_in_or_equal($contextids);
+        $sql = 'SELECT id,name FROM {question_categories} WHERE contextid ' . $insql;
+        foreach ($DB->get_records_sql($sql, $params) as $rec) {
+            $parts = [];
+            foreach ($policies as [$qtype, $singlechoice]) {
+                $direct = count(\mod_mmogame\local\qbank\question_pool::candidates(
+                    [(int)$rec->id],
+                    [$qtype],
+                    false,
+                    $singlechoice
+                ));
+                $total = count(\mod_mmogame\local\qbank\question_pool::candidates(
+                    [(int)$rec->id],
+                    [$qtype],
+                    true,
+                    $singlechoice
+                ));
+                $label = $qtype . ($singlechoice ? ' (' . get_string('singlechoiceonly', 'mod_mmogame') . ')' : '');
+                $parts[] = $label . ': ' . $direct . ($direct === $total ? '' : ' - ' . $total);
+            }
+            $ret[$rec->id] = $rec->name . ($parts ? ' (' . implode('; ', $parts) . ')' : '');
         }
 
         return $ret;
@@ -278,22 +341,19 @@ class mod_mmogame_mod_form extends moodleform_mod {
      * @param mixed $defaultvalues
      */
     public function set_data(mixed $defaultvalues): void {
-        $mmogameid = isset($defaultvalues->id) ? intval($defaultvalues->id) : 0;
-
         if (isset($defaultvalues->type) && isset($defaultvalues->mode)) {
             $defaultvalues->typemode = $defaultvalues->type . '-' . $defaultvalues->mode;
-            $dir = __DIR__ . '/type';
-            require_once($dir . '/' . $defaultvalues->type . '/lib.php');
-            $function = 'type' . $defaultvalues->type . '_set_data';
-            if (function_exists($function)) {
-                $function($defaultvalues);
-            }
+            \mod_mmogame\local\type_registry::get($defaultvalues->type)->set_defaults($defaultvalues);
         }
         if (!isset($defaultvalues->pin) || $defaultvalues->pin == 0) {
-            $db = new mmogame_database_moodle();
-            $defaultvalues->pin = mmogame::get_newpin($mmogameid, $db, MMOGAME_PIN_DIGITS);
+            $min = 10 ** (MMOGAME_PIN_DIGITS - 1);
+            $max = 10 ** MMOGAME_PIN_DIGITS - 1;
+            $defaultvalues->pin = random_int($min, $max);
         }
 
+        if (empty($defaultvalues->selection)) {
+            $defaultvalues->selection = 'heuristic';
+        }
         if (!isset($defaultvalues->enabled)) {
             $defaultvalues->enabled = 1;
         }
@@ -336,62 +396,24 @@ class mod_mmogame_mod_form extends moodleform_mod {
      */
     public function definition_question(object $mform): void {
         $numcategories = 3;
+        $categories = $this->get_array_question_categories();
 
         for ($i = 1; $i <= $numcategories; $i++) {
             $name1 = 'categoryid' . $i;
-            $mform->addElement('select', $name1, get_string('category', 'question') . $i, $this->get_array_question_categories());
+            $mform->addElement('select', $name1, get_string('category', 'question') . $i, $categories);
             $mform->setType($name1, PARAM_INT);
             $mform->hideIf($name1, 'qbank', 'neq', MMOGAME_QBANK_MOODLEQUESTION);
         }
 
+        $mform->addElement('select', 'selection', get_string('selectionalgorithm', 'mod_mmogame'), [
+            'heuristic' => get_string('selectionheuristic', 'mod_mmogame'),
+            'irt' => get_string('selectionirt', 'mod_mmogame'),
+        ]);
+        $mform->setDefault('selection', 'heuristic');
+        $mform->hideIf('selection', 'qbank', 'neq', MMOGAME_QBANK_MOODLEQUESTION);
+
         // Subcategories.
         $mform->addElement('selectyesno', 'subcategories', get_string('include_subcategories', 'mod_mmogame'));
-    }
-
-    /**
-     * Computes the count of question of this category and sub-categories.
-     * @param int $categoryid
-     * @return int
-     * @throws coding_exception
-     * @throws dml_exception
-     */
-    private function get_questions_count(int $categoryid): int {
-        global $DB;
-
-        $categoryids = [$categoryid];
-        [$insql, $inparams] = $DB->get_in_or_equal($categoryids, SQL_PARAMS_NAMED, 'p');
-
-        // Append sub categories.
-        for (;;) {
-            $sql = "SELECT id, name, parent, contextid FROM {question_categories} WHERE parent $insql";
-
-            $childrenids = array_keys($DB->get_records_sql($sql, $inparams));
-            if (count($childrenids) === 0) {
-                break;
-            }
-            foreach ($childrenids as $id) {
-                if (!array_search($id, $categoryids)) {
-                    $categoryids[] = $id;
-                }
-            }
-            [$insql, $inparams] = $DB->get_in_or_equal($childrenids, SQL_PARAMS_NAMED, 'p');
-        }
-
-        [$insql1, $inparams1] = $DB->get_in_or_equal($categoryids);
-
-        $sql = "SELECT COUNT(*) as c
-            FROM {question_bank_entries} qbe
-            JOIN {question_versions} qv ON qbe.id = qv.questionbankentryid
-            JOIN {question} q ON qv.questionid = q.id
-            WHERE qv.version = (
-                SELECT MAX(subqv.version)
-                FROM {question_versions} subqv
-                WHERE subqv.questionbankentryid = qv.questionbankentryid
-            )
-            AND qbe.questioncategoryid $insql1
-            AND q.qtype='multichoice'";
-        $rec = $DB->get_record_sql($sql, array_merge($inparams1));
-
-        return $rec->c;
+        $mform->hideIf('subcategories', 'qbank', 'neq', MMOGAME_QBANK_MOODLEQUESTION);
     }
 }

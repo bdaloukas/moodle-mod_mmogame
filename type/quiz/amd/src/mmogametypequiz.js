@@ -448,7 +448,7 @@ define(['mod_mmogame/mmogameui'], function(MmoGameUI) {
                 Ajax.call([{
                     methodname: 'mmogametype_quiz_set_answer', // API endpoint.
                     args: params,
-                }])[0].done(function(response) {
+                }], true, this.kinduser !== 'guid')[0].done(function(response) {
                     this.processSetAnswer(JSON.parse(response));
                 }.bind(this)).fail(function(error) {
                     this.showError("mmogametypequizsplit.setanswer", error);
@@ -539,6 +539,73 @@ define(['mod_mmogame/mmogameui'], function(MmoGameUI) {
                 }
             }
             return [definitionWidth];
+        }
+
+        /**
+         * Show a scrollable plain-text explanation in the review area.
+         *
+         * @param {HTMLElement} parent Review container
+         * @param {string} message Specific feedback
+         * @param {Object} rect Position and dimensions in pixels
+         * @param {Array<string>} lines Optional question and answer labels
+         * @returns {HTMLElement} Review panel
+         */
+        createSpecificFeedbackPanel(parent, message, rect, lines = []) {
+            const panel = document.createElement('section');
+            panel.className = 'mmogame-quiz-specificfeedback';
+            panel.setAttribute('role', 'status');
+            panel.tabIndex = 0;
+            Object.assign(panel.style, {
+                position: 'absolute', left: rect.left + 'px', top: rect.top + 'px',
+                width: Math.max(1, rect.width) + 'px', height: Math.max(1, rect.height) + 'px',
+                boxSizing: 'border-box', overflow: 'auto', zIndex: '3', padding: this.padding + 'px',
+                border: '2px solid currentColor', borderRadius: '8px',
+                color: this.getContrastingColor(this.colorBackground2),
+                background: this.getColorHex(this.colorBackground2),
+                fontSize: Math.max(14, Math.min(24, Math.round(rect.height / 6))) + 'px',
+                whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'
+            });
+            for (const line of lines) {
+                if (line) {
+                    const p = document.createElement('p');
+                    p.textContent = line;
+                    panel.appendChild(p);
+                }
+            }
+            const explanation = document.createElement('p');
+            explanation.textContent = message;
+            panel.appendChild(explanation);
+            parent.appendChild(panel);
+            return panel;
+        }
+
+        /**
+         * Review a wrong individual answer without covering the next button or score strip.
+         *
+         * @param {Object} json Graded answer response
+         */
+        showSpecificFeedback(json) {
+            if (!json.specificfeedback || Number(json.iscorrect) !== 0 || !this.area) {
+                return;
+            }
+            const question = this.area.querySelector('.mmogame-quiz-definition');
+            const selected = this.answersID.findIndex(id => String(id) === String(this.answerid));
+            const correct = String(json.correct).split(',');
+            const lines = [question?.textContent || ''];
+            if (selected >= 0) {
+                lines.push(this.getStringT('js_wrong_answer') + ': ' + this.aItemLabel[selected].textContent);
+            }
+            const answers = this.answersID.map((id, i) => correct.includes(String(id)) ? this.aItemLabel[i].textContent : '')
+                .filter(Boolean);
+            if (answers.length) {
+                lines.push(this.getStringT('js_correct_answer') + ': ' + answers.join('; '));
+            }
+            const previous = this.area.querySelector('.mmogame-quiz-specificfeedback');
+            previous?.remove();
+            this.createSpecificFeedbackPanel(this.area, json.specificfeedback, {
+                left: 0, top: 0, width: this.areaRect.width,
+                height: Math.max(1, this.stripTop - this.padding)
+            }, lines);
         }
 
         createNextButton(left, top) {

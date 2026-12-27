@@ -24,7 +24,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-
 namespace mmogametype_quiz\output\overview;
 
 use core\exception\moodle_exception;
@@ -76,11 +75,11 @@ class overview_renderer extends plugin_renderer_base {
 
         // Add queries.
         $queryoptions = $report->get_queries_options();
-        $form .= html_writer::label(get_string('question') . ':', 'queries', false);
+        $form .= html_writer::label(get_string('question') . ':', 'queryid', false);
         $form .= html_writer::select(
             $queryoptions,
-            'queries',
-            $report->numgame,
+            'queryid',
+            $report->queryid,
             false,
             ['class' => 'me-2 mb-2']
         );
@@ -135,7 +134,7 @@ class overview_renderer extends plugin_renderer_base {
                 } else if ($record->iscorrect == 1) {
                     $iscorrect = get_string('yes');
                 }
-                $table->data[] = [
+                $row = [
                     $record->numgame,
                     array_key_exists($record->auserid, $auseridoptions) ? $auseridoptions[$record->auserid] : '',
                     $record->numattempt,
@@ -145,6 +144,8 @@ class overview_renderer extends plugin_renderer_base {
                     $record->score,
                     $record->timeanswer != 0 ? userdate($record->timeanswer, $strftimedaydate) : '',
                 ];
+                // Table cells are HTML; participant answers and names are plain text.
+                $table->data[] = $report->export === 'cvs' ? $row : array_map(static fn($cell): string => s((string)$cell), $row);
             }
             if ($report->export == 'cvs') {
                 $this->export_table_to_csv($table);
@@ -180,7 +181,7 @@ class overview_renderer extends plugin_renderer_base {
 
         // Write the table headers, if available.
         if (!empty($table->head)) {
-            fputcsv($output, $table->head);
+            fputcsv($output, $table->head, escape: '');
         }
 
         // Write the table data.
@@ -188,10 +189,18 @@ class overview_renderer extends plugin_renderer_base {
             // Convert each row to plain text (remove HTML).
             $plainrow = array_map(function ($cell) {
                 $s = is_object($cell) ? $cell->text : $cell;
-                return $s !== null ? strip_tags($s) : null;
+                if ($s === null) {
+                    return null;
+                }
+                $plain = strip_tags((string)$s);
+                // Prevent spreadsheet formula interpretation of untrusted non-numeric text.
+                if (!is_numeric($plain) && preg_match('/\A(?:[ \t\r\n]*[=+\-@]|[\t\r\n])/', $plain)) {
+                    return "'" . $plain;
+                }
+                return $plain;
             }, $row);
 
-            fputcsv($output, $plainrow);
+            fputcsv($output, $plainrow, escape: '');
         }
 
         // Close the output stream.

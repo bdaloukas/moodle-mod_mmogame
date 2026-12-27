@@ -148,7 +148,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
             if (this.kinduser === 'guid') {
                 const option = await this.getOption('guid' + mmogameid);
                 if (option === null) {
-                    this.user = crypto.randomUUID();
+                    this.user = this.createUuid();
                     this.setOption('guid' + mmogameid, {value: this.user});
                 } else {
                     this.user = option.value;
@@ -166,6 +166,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
                     mmogameid: this.mmogameid,
                     kinduser: this.kinduser,
                     user: this.user,
+                    pin: this.pin,
                     countsplit: 1,
                     countpalettes: this.countPalettes,
                     countavatars: this.countXavatars * this.countYavatars,
@@ -174,7 +175,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
                 let startSessions = Ajax.call([{
                     methodname: 'mod_mmogame_start_sessions',
                     args: params
-                }]);
+                }], true, this.kinduser !== 'guid');
                 // Handling the response.
                 startSessions[0].done(function(response) {
                     const avatarids = response.avatarids;
@@ -201,8 +202,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
 
 
         gateCreateScreen() {
-            document.body.textContent = '';
-            this.body = document.getElementsByTagName("body")[0];
+            this.body.textContent = '';
             this.area = undefined;
 
             this.gateCompute();
@@ -211,9 +211,9 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
             let maxWidth = this.areaRect.width;
             let size;
             const labels = [
-                `${wp.i18n.__('js_name', 'mmogame')}: `,
-                wp.i18n.__('js_code', 'mmogame'),
-                wp.i18n.__('js_palette', 'mmogame')
+                `${this.getStringM('js_name')}: `,
+                this.getStringM('js_code'),
+                this.getStringM('js_palette')
             ];
             this.fontSize = this.findbest(
                 this.minFontSize,
@@ -429,6 +429,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
                     mmogameid: this.mmogameid,
                     kinduser: this.kinduser,
                     user: this.user,
+                    pin: this.pin,
                     avatars: updateAvatars ? countXavatars * countYavatars : 0,
                     colorpalettes: updatePalettes ? countXpalette * countYpalette : 0,
                 };
@@ -436,7 +437,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
                 let startSessions = Ajax.call([{
                     methodname: 'mod_mmogame_start_session',
                     args: params
-                }]);
+                }], true, this.kinduser !== 'guid');
 
                 // Handling the response.
                 startSessions[0].done(function(response) {
@@ -457,7 +458,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
                 }.bind(this)).fail(function(error) {
                     this.showError('mmogameui.gateEndGetColorsAvatars', error);
                     return error;
-                });
+                }.bind(this));
             }.bind(this));
         }
 
@@ -792,7 +793,7 @@ define(['mod_mmogame/mmogame'], function(MmoGame) {
                 let getAttempt = Ajax.call([{
                     methodname: 'mmogametype_quiz_get_attempt',
                     args: params,
-                }]);
+                }], true, this.kinduser !== 'guid');
 
                 // Handling the response.
                 getAttempt[0].done(

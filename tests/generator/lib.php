@@ -24,7 +24,7 @@
  */
 
 /**
- * mod_game Data generator class.
+ * MMOGame data generator class.
  *
  * @package    mod_mmogame
  * @category   test
@@ -67,70 +67,122 @@ class mod_mmogame_generator extends testing_module_generator {
         array &$answerids,
         array &$answertexts
     ): int {
-        global $DB, $USER;
+        global $DB;
 
         $answerids = $answertexts = [];
-
-        // Insert a record in the question table.
-        $new = new stdClass();
-        $new->category = $categoryid;
-        $new->name = $name;
-        $new->questiontext = $questiontext;
-        $new->questiontextformat = FORMAT_MOODLE;
-        $new->qtype = 'multichoice';
-        $new->defaultmark = 1;
-        $new->penalty = 0.333333;
-        $new->single = 0;
-        $new->shuffleanswers = 1;
-        $new->flags = 0;
-        $new->generalfeedback = '';
-        $questionid = $DB->insert_record('question', $new);
-
-        $first = true;
+        $answers = array_values($answers);
+        if (count($answers) < 2) {
+            throw new \core\exception\coding_exception('At least two answers are required.');
+        }
         foreach ($answers as $answer) {
-            $new = new stdClass();
-            $new->question = $questionid;
-            $answertexts[] = $new->answer = $answer;
-            $new->fraction = $first ? 1 : 0;
-            $new->feedback = '';
-            $new->feedbackformat = FORMAT_MOODLE;
-            $answerids[] = $DB->insert_record('question_answers', $new);
-
-            $first = false;
+            if (!is_string($answer) || trim($answer) === '') {
+                throw new \core\exception\coding_exception('Answers must be non-empty strings.');
+            }
         }
 
-        // Add multiple-choice-specific options.
-        $qtypeoptions = new stdClass();
-        $qtypeoptions->questionid = $questionid;
-        $qtypeoptions->layout = 0; // 0 = Vertical layout
-        $qtypeoptions->single = 1; // Only one choice allowed.
-        $qtypeoptions->shuffleanswers = 1; // Shuffle answer order.
-        $qtypeoptions->correctfeedback = ''; // Feedback for correct answers.
-        $qtypeoptions->correctfeedbackformat = FORMAT_HTML;
-        $qtypeoptions->partiallycorrectfeedback = '';
-        $qtypeoptions->partiallycorrectfeedbackformat = FORMAT_HTML;
-        $qtypeoptions->incorrectfeedback = '';
-        $qtypeoptions->incorrectfeedbackformat = FORMAT_HTML;
-        $qtypeoptions->answernumbering = 'abc'; // Answer numbering.
-        $DB->insert_record('qtype_multichoice_options', $qtypeoptions);
+        $formanswers = [];
+        $fractions = [];
+        $feedback = [];
+        foreach ($answers as $index => $answer) {
+            $formanswers[] = ['text' => $answer, 'format' => FORMAT_PLAIN];
+            $fractions[] = $index === 0 ? 1.0 : 0.0;
+            $feedback[] = ['text' => '', 'format' => FORMAT_HTML];
+        }
 
-        // Insert a new record in the question_bank_entries table.
-        $qbe = new stdClass();
-        $qbe->questioncategoryid = $categoryid;
-        $qbe->ownerid = $USER->id;
-        $qbe->timecreated = time();
-        $qbe->timemodified = time();
-        $qbe->status = 0;
-        $qbeid = $DB->insert_record('question_bank_entries', $qbe);
+        // The core generator recursively merges overrides with the one_of_four template.
+        // Explicitly blank its unused form slots so no default answers survive the merge.
+        $formslots = max(5, count($answers));
+        $formanswers = array_pad($formanswers, $formslots, ['text' => '', 'format' => FORMAT_PLAIN]);
+        $fractions = array_pad($fractions, $formslots, 0.0);
+        $feedback = array_pad($feedback, $formslots, ['text' => '', 'format' => FORMAT_HTML]);
 
-        // Insert a record in the question_versions table.
-        $qv = new stdClass();
-        $qv->version = 1;
-        $qv->questionbankentryid = $qbeid;
-        $qv->questionid = $questionid;
-        $qv->status = 'ready';
-        $DB->insert_record('question_versions', $qv);
+        // The template also contains two hints; empty arrays alone do not override them.
+        $emptyhints = array_fill(0, 2, ['text' => '', 'format' => FORMAT_HTML]);
 
-        return $questionid;
+        // Let Moodle create the question, bank entry, version and type-specific options.
+        $questiongenerator = $this->datagenerator->get_plugin_generator('core_question');
+        $question = $questiongenerator->create_question('multichoice', 'one_of_four', [
+            'category' => $categoryid,
+            'name' => $name,
+            'questiontext' => ['text' => $questiontext, 'format' => FORMAT_HTML],
+            'generalfeedback' => ['text' => '', 'format' => FORMAT_HTML],
+            'defaultmark' => 1,
+            'single' => 1,
+            'shuffleanswers' => 1,
+            'layout' => 0,
+            'answernumbering' => 'abc',
+            'shownumcorrect' => 0,
+            'noanswers' => $formslots,
+            'answer' => $formanswers,
+            'fraction' => $fractions,
+            'feedback' => $feedback,
+            'correctfeedback' => ['text' => '', 'format' => FORMAT_HTML],
+            'partiallycorrectfeedback' => ['text' => '', 'format' => FORMAT_HTML],
+            'incorrectfeedback' => ['text' => '', 'format' => FORMAT_HTML],
+            'numhints' => 0,
+            'hint' => $emptyhints,
+            'hintclearwrong' => [0, 0],
+            'hintshownumcorrect' => [0, 0],
+        ]);
+
+        // Keep the existing contract: first returned answer ID is the correct one.
+        $records = $DB->get_records('question_answers', ['question' => $question->id], 'id ASC');
+        foreach ($records as $record) {
+            $answerids[] = (int)$record->id;
+            $answertexts[] = $record->answer;
+        }
+        if (count($answerids) !== count($answers)) {
+            throw new \core\exception\coding_exception('Generated answer count does not match the requested count.');
+        }
+        return (int)$question->id;
+    }
+
+    /**
+     * Create a question category in a course's test question bank.
+     *
+     * @param int $courseid Course ID.
+     * @return stdClass Question category record.
+     */
+    public function create_bank_category(int $courseid): stdClass {
+        $questiongenerator = $this->datagenerator->get_plugin_generator('core_question');
+        // Moodle 5.x stores shared question banks in mod_qbank contexts.
+        $bank = $this->datagenerator->create_module('qbank', ['course' => $courseid]);
+        $context = \core\context\module::instance($bank->cmid);
+        return $questiongenerator->create_question_category(['contextid' => $context->id]);
+    }
+
+    /**
+     * Create a named, playable fixture for browser acceptance tests.
+     *
+     * @param array|stdClass $record Course shortname, name and mode.
+     * @return stdClass Activity instance.
+     */
+    public function create_browser_game($record): stdClass {
+        global $DB;
+        $record = (array)$record;
+        $course = $DB->get_record('course', ['shortname' => $record['course']], '*', MUST_EXIST);
+        $mode = $record['mode'];
+        if (!in_array($mode, ['alone', 'split', 'aduel', 'arguegraph', 'majority', 'unanimity'], true)) {
+            throw new \coding_exception('Unsupported browser fixture mode.');
+        }
+        $category = $this->create_bank_category((int)$course->id);
+        for ($i = 1; $i <= 2; $i++) {
+            $ids = $texts = [];
+            $this->create_multichoice_question(
+                (int)$category->id,
+                'Browser question ' . $i,
+                'Choose one: ' . $i,
+                ['First ' . $i, 'Second ' . $i, 'Third ' . $i],
+                $ids,
+                $texts
+            );
+        }
+        return $this->datagenerator->create_module('mmogame', [
+            'course' => $course->id, 'name' => $record['name'], 'qbank' => 'moodlequestion',
+            'categoryid1' => $category->id, 'pin' => 123456, 'numgame' => 1, 'type' => 'quiz',
+            'mode' => $mode, 'typemode' => 'quiz-' . $mode,
+            'kinduser' => $record['kinduser'] ?? ($mode === 'arguegraph' ? 'guid' : 'moodle'),
+            'selection' => 'heuristic', 'enabled' => 1, 'language' => 'en',
+        ]);
     }
 }

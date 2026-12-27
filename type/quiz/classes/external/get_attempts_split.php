@@ -33,6 +33,7 @@ use core_external\external_value;
 use dml_exception;
 use invalid_parameter_exception;
 use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\legacy_access;
 use mod_mmogame\local\mmogame;
 
 /**
@@ -71,113 +72,126 @@ class get_attempts_split extends external_api {
         ]);
 
         $sessionkeys = explode(',', $sessionkeys);
+        if (count($sessionkeys) > 9) {
+            return self::error('invalid_split_count');
+        }
         $avatarids = $avatarids !== null && $avatarids !== '' ? explode(',', $avatarids) : null;
 
         if (null !== $avatarids && count($avatarids) !== count($sessionkeys)) {
             return self::error('invalid_avatarids');
         }
 
-        $db = new mmogame_database_moodle();
-        $mmogameid = null;
-        $ausers = [];
-        foreach ($sessionkeys as $sessionkey) {
-            $auser = mmogame::get_auser_from_sessionkey($db, $sessionkey);
-            if ($auser === null) {
-                return self::error('no_user');
-            }
-            if ($mmogameid === null) {
-                $mmogameid = (int)$auser->mmogameid;
-            } else if ($mmogameid != (int)$auser->mmogameid) {
-                return self::error('invalid_sessionkey');
-            }
+        return legacy_access::with_session_lock(
+            $sessionkeys[0] ?? '',
+            static function ($firstactor) use ($sessionkeys, $avatarids): array {
+                $db = new mmogame_database_moodle();
+                $mmogameid = (int)$firstactor->mmogameid;
+                $ausers = [];
+                foreach ($sessionkeys as $sessionkey) {
+                    $auser = mmogame::get_auser_from_sessionkey($db, $sessionkey);
+                    if ($auser === null) {
+                        return self::error('no_user');
+                    }
+                    if ($mmogameid != (int)$auser->mmogameid) {
+                        return self::error('invalid_sessionkey');
+                    }
+                    legacy_access::require_actor($auser);
 
-            $ausers[] = $auser;
-        }
-        $mmogame = mmogame::create($db, $mmogameid);
-        $state = $mmogame->get_state();
-        $statetime = $mmogame->get_statetime();
-        if (0 === count($ausers) || 0 === $state || 0 === $statetime) {
+                    if ($ausers && ($auser->kind !== $ausers[0]->kind || (int)$auser->instanceid !== (int)$ausers[0]->instanceid)) {
+                        return self::error('invalid_sessionkey');
+                    }
+                    $ausers[] = $auser;
+                }
+                legacy_access::require_type($mmogameid, 'quiz');
+                $mmogame = mmogame::create($db, $mmogameid);
+                $state = $mmogame->get_state();
+                $statetime = $mmogame->get_statetime();
+                if (0 === count($ausers) || 0 === $state || 0 === $statetime) {
+                    return [
+                        'avatars' => [],
+                        'attempts' => [],
+                        'attemptkeys' => [],
+                        'attemptqueryids' => [],
+                        'numattempts' => [],
+                        'querydefinitions' => [],
+                        'querytips' => [],
+                        'queryanswerids' => [],
+                        'answertexts' => [],
+                        'aduelavatars' => [],
+                        'aduelcorrects' => [],
+                        'queryanswerids0' => [],
+                        'grades' => [],
+                        'countqueries' => 0,
+                        'countmastered' => [],
+                        'islastcorrect' => [],
+                        'ranks' => [],
+                        'queryranks' => [],
+                        'hasidea' => 0,
+                        'state' => $state,
+                        'statetime' => $statetime,
+                        'feedbackenabled' => !empty($mmogame->get_rgame()->specificfeedback),
+                    ];
+                }
+                if ($avatarids !== null) {
+                    foreach ($sessionkeys as $pos => $sessionkey) {
+                        $info = $mmogame->get_avatar_info($ausers[$pos]->id, false, true);
+                        $db->update_record(
+                            'mmogame_aa_grades',
+                            ['id' => $info->id, 'avatarid' => $avatarids[$pos]]
+                        );
+                    }
+                }
 
-            return [
-                'avatars' => [],
-                'attempts' => [],
-                'attemptkeys' => [],
-                'attemptqueryids' => [],
-                'numattempts' => [],
-                'querydefinitions' => [],
-                'querytips' => [],
-                'queryanswerids' => [],
-                'answertexts' => [],
-                'aduelavatars' => [],
-                'aduelcorrects' => [],
-                'queryanswerids0' => [],
-                'grades' => [],
-                'countqueries' => 0,
-                'countmastered' => [],
-                'islastcorrect' => [],
-                'ranks' => [],
-                'queryranks' => [],
-                'hasidea' => 0,
-                'state' => $state,
-                'statetime' => $statetime,
-            ];
-        }
-        if ($avatarids !== null) {
-            foreach ($sessionkeys as $pos => $sessionkey) {
-                $info = $mmogame->get_avatar_info($ausers[$pos]->id, false, true);
-                $db->update_record(
-                    'mmogame_aa_grades',
-                    ['id' => $info->id, 'avatarid' => $avatarids[$pos]]
-                );
-            }
-        }
+                for (;;) {
+                    $numgame = 0;
+                    $attemptids = $attemptqueryids = $attemptnums = $definitions = $tips =
+                    $answerids = $answertexts = $attemptkeys = $queryanswerids0 = [];
 
-        for (;;) {
-            $numgame = 0;
-            $attemptids = $attemptqueryids = $attemptnums = $definitions = $tips =
-            $answerids = $answertexts = $attemptkeys = $queryanswerids0 = [];
+                    $countmastered = [];
+                    $islastcorrect = [];
+                    $queryranks = [];
+                    $retry = self::get_attempts(
+                        $mmogame,
+                        $ausers,
+                        $numgame,
+                        $attemptids,
+                        $attemptkeys,
+                        $attemptqueryids,
+                        $attemptnums,
+                        $definitions,
+                        $tips,
+                        $answerids,
+                        $answertexts,
+                        $queryanswerids0,
+                        $countmastered,
+                        $islastcorrect,
+                        $queryranks
+                    );
+                    if (!$retry) {
+                        // Have to compute again. It is not computed in get_attempts.
+                        break;
+                    }
+                }
 
-            $countmastered = [];
-            $islastcorrect = [];
-            $queryranks = [];
-            $retry = self::get_attempts(
-                $mmogame,
-                $ausers,
-                $numgame,
-                $attemptids,
-                $attemptkeys,
-                $attemptqueryids,
-                $attemptnums,
-                $definitions,
-                $tips,
-                $answerids,
-                $answertexts,
-                $queryanswerids0,
-                $countmastered,
-                $islastcorrect,
-                $queryranks
-            );
-            if (!$retry) {
-                // Have to compute again. It is not computed in get_attempts.
-                break;
-            }
-        }
+                $auserids = [];
+                foreach ($ausers as $auser) {
+                    $auserids[] = $auser->id;
+                }
 
-        $auserids = [];
-        foreach ($ausers as $auser) {
-            $auserids[] = $auser->id;
-        }
+                [$grades, $ranks, $avatars] = $mmogame->get_selection()->compute_ranks($auserids);
 
-        [$grades, $ranks, $avatars] = $mmogame->get_selection()->compute_ranks($auserids);
-
-        return ['avatars' => $avatars, 'attemptkeys' => $attemptkeys,
-            'attemptqueryids' => $attemptqueryids,
-            'numattempts' => $attemptnums, 'querydefinitions' => $definitions,
-            'querytips' => $tips, 'queryanswerids' => $answerids, 'answertexts' => $answertexts,
-            'queryanswerids0' => $queryanswerids0, 'grades' => $grades,
-            'countqueries' => $mmogame->get_rstate()->countqueries, 'countmastered' => $countmastered,
-            'islastcorrect' => $islastcorrect,
-            'ranks' => $ranks, 'queryranks' => $queryranks, 'hasidea' => 0, 'state' => $state, 'statetime' => 0];
+                return ['avatars' => $avatars, 'attemptkeys' => $attemptkeys,
+                    'attemptqueryids' => $attemptqueryids,
+                    'numattempts' => $attemptnums, 'querydefinitions' => $definitions,
+                    'querytips' => $tips, 'queryanswerids' => $answerids, 'answertexts' => $answertexts,
+                    'queryanswerids0' => $queryanswerids0, 'grades' => $grades,
+                    'countqueries' => $mmogame->get_rstate()->countqueries, 'countmastered' => $countmastered,
+                    'islastcorrect' => $islastcorrect,
+                    'ranks' => $ranks, 'queryranks' => $queryranks, 'hasidea' => 0, 'state' => $state, 'statetime' => 0,
+                    'feedbackenabled' => !empty($mmogame->get_rgame()->specificfeedback)];
+            },
+            self::error('no_user')
+        );
     }
 
     /**
@@ -187,6 +201,7 @@ class get_attempts_split extends external_api {
      */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
+            'feedbackenabled' => new external_value(PARAM_BOOL, 'Enable answer-specific feedback'),
             'avatars' => new external_multiple_structure(
                 new external_value(PARAM_RAW, 'Avatar IDs')
             ),

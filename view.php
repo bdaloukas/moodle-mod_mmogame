@@ -23,7 +23,7 @@
  */
 
 use mod_mmogame\local\mmogame;
-use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\legacy_access;
 
 require_once(dirname(__FILE__) . '/../../config.php');
 
@@ -45,9 +45,27 @@ if (! $mmogame = $DB->get_record('mmogame', ['id' => $cm->instance])) {
 
 // Check login and get context.
 require_login($course->id, false, $cm);
+$context = context_module::instance($cm->id);
+require_capability('mod/mmogame:view', $context);
 
-$mmogame = mmogame::create(new mmogame_database_moodle(), $cm->instance);
-
-if ($mmogame !== false) {
-    require_once($CFG->dirroot . '/mod/mmogame/type/' . $mmogame->get_type() . '/view.php');
+if (($definition = \mod_mmogame\local\type_registry::mode($mmogame))->playerpage !== null) {
+    if ($definition->teacherpage !== null && has_capability('mod/mmogame:manage', $context)) {
+        redirect(new moodle_url('/mod/mmogame/' . $definition->teacherpage, ['id' => $cm->id]));
+    }
+    require_capability('mod/mmogame:play', $context);
+    if ($mmogame->kinduser === 'guid') {
+        redirect(new moodle_url('/mod/mmogame/gate.php', ['id' => $cm->id, 'pin' => $mmogame->pin]));
+    }
+    redirect(new moodle_url('/mod/mmogame/' . $definition->playerpage, ['id' => $cm->id]));
 }
+
+// A learner redirect does not need to instantiate the game or create a state row.
+if (!has_capability('mod/mmogame:manage', $context)) {
+    require_capability('mod/mmogame:play', $context);
+    redirect(new moodle_url('/mod/mmogame/gate.php', ['id' => $cm->id, 'pin' => $mmogame->pin]));
+}
+if (!empty($_POST)) {
+    require_sesskey();
+}
+$mmogame = legacy_access::with_page_game((int)$cm->id, static fn(mmogame $game): mmogame => $game);
+require_once($CFG->dirroot . '/mod/mmogame/type/' . $mmogame->get_type() . '/view.php');

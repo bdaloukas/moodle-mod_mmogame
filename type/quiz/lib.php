@@ -75,44 +75,7 @@ function mmogametype_quiz_reset_userdata(object $data, string $ids): void {
  * @throws coding_exception
  */
 function mmogametype_quiz_get_modes(): array {
-    return [
-        'alone' => get_string('mode_alone', 'mmogametype_quiz'),
-        'aduel' => get_string('mode_aduel', 'mmogametype_quiz'),
-        'split' => get_string('mode_split', 'mmogametype_quiz'),
-    ];
-}
-
-/**
- * Add an "IRT" link to the Course navigation (left drawer) from the subplugin.
- *
- * @param navigation_node $parentnode Root node for the current course navigation.
- * @param stdClass $course Course record.
- * @param context_course $context Course context.
- * @throws \core\exception\moodle_exception
- * @throws coding_exception
- */
-function mmogametype_quiz_extend_navigation_course(
-    navigation_node $parentnode,
-    stdClass $course,
-    context_course $context
-): void {
-    // Destination : page IRT of subplugin (course-level).
-    $url   = new moodle_url('/mod/mmogame/type/quiz/irt/index.php', ['courseid' => $course->id]);
-    $label = get_string('menulabel_irt', 'mmogametype_quiz');
-    $icon  = new pix_icon('i/report', '');
-
-    // Make node.
-    $node = navigation_node::create(
-        $label,
-        $url,
-        navigation_node::TYPE_CUSTOM,
-        null,
-        'mmogametype_quiz_irt',
-        $icon
-    );
-    // Helpful for some themes.
-    $node->showinflatnavigation = true;
-    $parentnode->add_node($node);
+    return array_map(static fn($mode) => $mode->name, (new \mmogametype_quiz\local\provider())->modes());
 }
 
 /**
@@ -126,42 +89,38 @@ function mmogametype_quiz_extend_navigation_course(
  * @throws dml_exception
  */
 function mmogametype_quiz_extend_settings_navigation(settings_navigation $settings, navigation_node $mmogamenode): void {
-    $reportlist = mmogame_report_list($settings->get_page()->cm->context);
-    $url = new moodle_url(
-        '/mod/mmogame/irt.php',
-        ['id' => $settings->get_page()->cm->id, 'mode' => reset($reportlist), 'compute' => 1]
-    );
-    $mmogamenode->add_node(
-        navigation_node::create(
-            "IRT",
-            $url,
-            navigation_node::TYPE_SETTING,
-            null,
-            'mmogame_irt',
-            new pix_icon('i/report', '')
-        )
-    );
+    global $DB;
 
-    $url = new moodle_url(
-        '/mod/mmogame/import.php',
-        ['id' => $settings->get_page()->cm->id, 'mode' => reset($reportlist), 'compute' => 1]
-    );
-    $mmogamenode->add_node(
-        navigation_node::create(
-            "Import",
-            $url,
-            navigation_node::TYPE_SETTING,
-            null,
-            'mmogame_import',
-            new pix_icon('i/report', '')
-        )
-    );
+    $cm = $settings->get_page()->cm;
+    $context = $cm->context;
+    if (!has_capability('mod/mmogame:viewreports', $context)) {
+        return;
+    }
+
+    $game = $DB->get_record('mmogame', ['id' => $cm->instance], 'id,type,mode,qbank');
+    if (
+        $game && $game->type === 'quiz' && $game->qbank === 'moodlequestion' &&
+        in_array($game->mode, ['alone', 'aduel', 'split'], true) &&
+        (groups_get_activity_groupmode($cm) == NOGROUPS || has_capability('moodle/site:accessallgroups', $context))
+    ) {
+        $url = new moodle_url('/mod/mmogame/irt.php', ['id' => $cm->id]);
+        $mmogamenode->add_node(
+            navigation_node::create(
+                'IRT',
+                $url,
+                navigation_node::TYPE_SETTING,
+                null,
+                'mmogame_irt',
+                new pix_icon('i/report', '')
+            )
+        );
+    }
 }
 
 /**
  * Reads data from Database.
  *
- * @param mmogame $mmogame
+ * @param \mod_mmogame\local\mmogame $mmogame
  * @param context $context
  * @param ?array $responses
  * @param ?array $mapqueries
@@ -173,7 +132,7 @@ function mmogametype_quiz_extend_settings_navigation(settings_navigation $settin
  * @throws dml_exception
  */
 function mmogametype_quiz_irt_read(
-    mmogame $mmogame,
+    \mod_mmogame\local\mmogame $mmogame,
     context $context,
     ?array &$responses,
     ?array &$mapqueries,
@@ -185,12 +144,13 @@ function mmogametype_quiz_irt_read(
 
     $responses = [];
 
-    $sql = "SELECT a.id, a.mmogameid, a.numgame, a.auserid, a.queryid, a.numquery, qv.questionid,
-        a.score, a.iscorrect, i.difficulty, g.theta
+    $sql = "SELECT a.id, a.mmogameid, a.numgame, a.auserid, a.queryid, qv.questionid,
+        a.iscorrect, i.difficulty, g.theta
         FROM  {mmogame_quiz_attempts} a
+        JOIN {mmogame_aa_users} u ON u.id = a.auserid AND u.mmogameid = a.mmogameid
         JOIN {question_bank_entries} qbe ON qbe.id = a.queryid
         JOIN {question_versions} qv ON qbe.id=qv.questionbankentryid
-        LEFT JOIN {mmogame_aa_irt} i ON i.mmogameid=a.mmogameid AND i.numgame=a.numgame AND i.queryid=a.queryid
+        LEFT JOIN {mmogame_as_irt} i ON i.mmogameid=a.mmogameid AND i.numgame=a.numgame AND i.queryid=a.queryid
         LEFT JOIN {mmogame_aa_grades} g ON g.mmogameid=a.mmogameid AND g.numgame=a.numgame AND g.auserid=a.auserid
         WHERE
         a.timeanswer > 0
@@ -200,12 +160,12 @@ function mmogametype_quiz_irt_read(
                 WHERE subqv.questionbankentryid = qv.questionbankentryid
             )";
 
+    // A user filter can narrow, but must never replace, the activity and period boundary.
+    $sql .= ' AND a.mmogameid=? AND a.numgame=?';
+    $params = [$mmogame->get_id(), $mmogame->get_numgame()];
     if ($safewhere !== '') {
-        $sql .= " AND ($safewhere )";
-        $params = $filterparams;
-    } else {
-        $sql .= ' AND a.mmogameid=? AND a.numgame=?';
-        $params = [$mmogame->get_id(), $mmogame->get_numgame()];
+        $sql .= " AND ($safewhere)";
+        $params = array_merge($params, $filterparams);
     }
 
     $sql .= " ORDER BY a.mmogameid, a.numgame, a.auserid, a.queryid, a.id";
@@ -236,13 +196,13 @@ function mmogametype_quiz_irt_read(
             $infoq = new stdClass();
             $position = $infoq->position = count($mapqueries);
             $infoq->queryid = $rec->queryid;
-            $infoq->name = $q->name;
+            $infoq->name = $q->name ?? '';
             $infoq->b_online = $rec->difficulty;
 
             // Safely format question text with context.
             $rawtext = $q->questiontext ?? '';
             $rawfmt  = $q->questiontextformat ?? FORMAT_HTML;
-            $infoq->querytext = format_text($rawtext, $rawfmt, ['context' => $context]);
+            $infoq->querytext = html_to_text(format_text($rawtext, $rawfmt, ['context' => $context]), 0, false);
 
             $mapqueries[$rec->queryid] = $infoq;
         } else {
@@ -265,12 +225,13 @@ function mmogametype_quiz_irt_read(
         }
 
         if (!array_key_exists($position, $info->first)) {
-            $info->first[$position] = $rec->iscorrect;
+            $value = $rec->iscorrect === null ? null : (int)$rec->iscorrect;
+            $info->first[$position] = in_array($value, [0, 1], true) ? $value : null;
 
-            if ($rec->iscorrect == 0) {
+            if ($value === 0) {
                 $info->wrongs++;
                 $info->count++;
-            } else if ($rec->iscorrect == 1) {
+            } else if ($value === 1) {
                 $info->corrects++;
                 $info->count++;
             }
@@ -290,15 +251,6 @@ function mmogametype_quiz_irt_read(
         $responses[] = $a;
     }
 
-    $header = [];
-    for ($i = 1; $i <= $numitems; $i++) {
-        $header[] = 'query' . $i;
-    }
-    $lines = [implode(';', $header)];
-    foreach ($responses as $response) {
-        $lines[] = implode(';', $response);
-    }
-    file_put_contents("data.csv", implode("\n", $lines));
     return $mapusers;
 }
 
@@ -310,16 +262,7 @@ function mmogametype_quiz_irt_read(
  * @throws coding_exception
  */
 function mmogametype_quiz_definition(object $mform): void {
-    // Enabled.
-    $mform->addElement(
-        'advcheckbox',
-        'typequiz_idea',
-        get_string('idea', 'mmogametype_quiz'),
-        get_string('yesno', 'mmogame'),
-        ['group' => 1],
-        [0, 1]
-    );
-    $mform->hideIf('typequiz_idea', 'typemode', 'neq', 'quizsplit');
+    (new \mmogametype_quiz\local\provider())->define_form($mform);
 }
 
 /**
@@ -329,12 +272,9 @@ function mmogametype_quiz_definition(object $mform): void {
  * @return void
  */
 function mmogametype_quiz_set_data(mixed $defaultvalues): void {
-    if (!isset($defaultvalues->typeparams)) {
-        return;
+    if (is_object($defaultvalues)) {
+        (new \mmogametype_quiz\local\provider())->set_defaults($defaultvalues);
     }
-    $params = $defaultvalues->modeparams;
-    $a = json_decode($params, true);
-    $defaultvalues->idea = isset($a->idea) ? 1 : 0;
 }
 
 /**

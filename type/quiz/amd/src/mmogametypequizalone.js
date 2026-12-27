@@ -98,6 +98,7 @@ define(['mmogametype_quiz/mmogametypequiz'],
             }
 
             this.createNextButton(this.areaRect.width - this.iconSize - this.padding, this.stripTop);
+            this.showSpecificFeedback(json);
 
             this.showGrade(json);
         }

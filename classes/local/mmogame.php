@@ -34,30 +34,50 @@ use stdClass;
  * Represents one MMOGame instance and coordinates users, state, selection and question bank access.
  */
 abstract class mmogame {
-    /** @var mmogame_database $db: database to be used. */
+    /**
+     * @var mmogame_database $db: database to be used.
+     */
     protected mmogame_database $db;
-    /** @var stdClass $rgame: the record of table mmogame. */
+    /**
+     * @var stdClass $rgame: the record of table mmogame.
+     */
     protected stdClass $rgame;
-    /** @var int $auserid: the user (table mmogame_aa_users). */
+    /**
+     * @var int $auserid: the user (table mmogame_aa_users).
+     */
     protected int $auserid = 0;
-    /** @var ?stdClass $auser: the user (table mmogame_aa_users). */
+    /**
+     * @var ?stdClass $auser: the user (table mmogame_aa_users).
+     */
     protected ?stdClass $auser;
-    /** @var mmogame_qbank $qbank: question bank to be used. */
-    protected mmogame_qbank $qbank;
+    /**
+     * @var mmogame_qbank $qbank: question bank to be used.
+     */
+    protected ?mmogame_qbank $qbank = null;
 
-    /** @var ?stdClass $rgrade: question bank to be used. */
+    /**
+     * @var ?stdClass $rgrade: question bank to be used.
+     */
     protected ?stdClass $rgrade;
 
-    /** @var string $error: saves the error code. */
+    /**
+     * @var string $error: saves the error code.
+     */
     protected string $error = '';
 
-    /** @var int $timelimit: maximum time in seconds for answer. */
+    /**
+     * @var int $timelimit: maximum time in seconds for answer.
+     */
     protected int $timelimit = 0;
 
-    /** @var ?stdClass $rstate: the record of table mmogame_aa_states. */
+    /**
+     * @var ?stdClass $rstate: the record of table mmogame_aa_states.
+     */
     protected ?stdClass $rstate;
 
-    /** @var mmogame_selection $selection: The algorithm for question selection */
+    /**
+     * @var mmogame_selection $selection: The algorithm for question selection
+     */
     protected mmogame_selection $selection;
 
     /**
@@ -70,7 +90,7 @@ abstract class mmogame {
     public function __construct(mmogame_database $db, stdClass $rgame) {
         $this->db = $db;
 
-        if (0 === $rgame->numgame ) {
+        if (0 === $rgame->numgame) {
             $this->db->update_record('mmogame', ['id' => $rgame->id, 'numgame' => 1]);
             $rgame = $this->db->get_record_select('mmogame', 'id=?', [$rgame->id]);
         }
@@ -90,7 +110,7 @@ abstract class mmogame {
             $this->rstate = $this->db->get_record_select('mmogame_aa_states', 'id=?', [$id]);
         }
 
-        if ('' !== $rgame->qbank ) {
+        if ('' !== (string)($rgame->qbank ?? '')) {
             $classname = 'mod_mmogame\local\qbank\mmogame_qbank_' . $rgame->qbank;
             $this->qbank = new $classname($this);
         }
@@ -200,6 +220,9 @@ abstract class mmogame {
      * @return mmogame_qbank
      */
     public function get_qbank(): mmogame_qbank {
+        if ($this->qbank === null) {
+            throw new \coding_exception('This game has no question bank');
+        }
         return $this->qbank;
     }
 
@@ -336,7 +359,7 @@ abstract class mmogame {
         if ($rec === null) {
             return null;
         }
-        if ($rec->sessionexpires < time()) {
+        if ($rec->sessionexpires <= time()) {
             return null;
         }
 
@@ -361,9 +384,9 @@ abstract class mmogame {
         bool $create,
         int $split
     ): ?stdClass {
-        if ('usercode' === $kinduser ) {
+        if ('usercode' === $kinduser) {
             return self::get_auser_from_usercode($db, $mmogameid, $user, $split);
-        } else if ('guid' === $kinduser ) {
+        } else if ('guid' === $kinduser) {
             return self::get_auser_from_guid($db, $mmogameid, $user, $create, $split);
         } else {
             return self::get_auser_from_db($db, $mmogameid, $kinduser, $user, $create, $split);
@@ -377,7 +400,7 @@ abstract class mmogame {
      * @return ?array
      */
     public function get_ausers_split(string $kinduser, string $user): ?array {
-        if ('guid' === $kinduser ) {
+        if ('guid' === $kinduser) {
             $rec = $this->db->get_record_select('mmogame_aa_users_guid', 'guid=?', [$user]);
             if ($rec === null) {
                 return null;
@@ -387,7 +410,7 @@ abstract class mmogame {
             $instanceid = intval($user);
         }
 
-        if (0 === $instanceid ) {
+        if (0 === $instanceid) {
             return null;
         }
 
@@ -403,17 +426,24 @@ abstract class mmogame {
     /**
      * Marks user as logged in.
      * @param stdClass $auser
+     * @param bool $admission True only after identity and admission checks.
      */
-    public function login_user(stdClass $auser): void {
-        $this->db->update_record(
-            'mmogame_aa_users',
-            [
-                'id' => $auser->id,
-                'lastlogin' => time(),
-                'lastip' => self::get_ip(),
-                'sessionexpires' => time() + 86400,
-            ],
-        );
+    public function login_user(stdClass $auser, bool $admission = false): void {
+        $now = time();
+        $update = [
+            'id' => $auser->id,
+            'lastlogin' => $now,
+            'lastip' => self::get_ip(),
+            'sessionexpires' => $now + 86400,
+        ];
+        if ($admission && (int)$auser->sessionexpires <= $now) {
+            $update['sessionkey'] = self::createkey();
+        }
+        $this->db->update_record('mmogame_aa_users', $update);
+        if (isset($update['sessionkey'])) {
+            $auser->sessionkey = $update['sessionkey'];
+        }
+        $auser->sessionexpires = $update['sessionexpires'];
 
         $this->auser = $auser;
         $this->auserid = $auser->id;
@@ -429,13 +459,16 @@ abstract class mmogame {
      */
     public static function create(mmogame_database $db, int $id): ?mmogame {
         $rgame = $db->get_record_select('mmogame', "id=?", [$id]);
-        if ($rgame === false) {
+        if ($rgame === null) {
             return null;
         }
-        $classname = 'mmogametype_' . $rgame->type . '\local\mmogametype_' . $rgame->type . '_' . $rgame->mode;
-
-        if (!class_exists($classname)) {
-            throw new coding_exception("Class $classname does not exist for type: $rgame->type");
+        $definition = type_registry::mode($rgame);
+        $classname = $definition->gameclass;
+        if ($classname === null) {
+            throw new \moodle_exception('collaborationlegacynotsupported', 'mod_mmogame');
+        }
+        if (!is_subclass_of($classname, self::class)) {
+            throw new coding_exception('Invalid game implementation');
         }
         return new $classname($db, $rgame);
     }
@@ -476,7 +509,7 @@ abstract class mmogame {
         if (count($recs) === 0) {
             // All avatars are used in this numgame (players > avatars).
             $recs = $db->get_records_select('mmogame_aa_avatars', '', null, 'numused, randomkey', '*', 0, 1);
-            if ( 0 === count($recs) ) {
+            if (0 === count($recs)) {
                 return 0;
             }
         }
@@ -532,7 +565,7 @@ abstract class mmogame {
     /**
      * Retrieves the ranking data for a game session.
      *
-     * @param $value
+     * @param mixed $value Value against which the ranking field is compared.
      * @param string $field
      * @return int Ranking rows.
      */
@@ -609,6 +642,12 @@ abstract class mmogame {
      * @param ?int $auserid
      */
     public static function delete_auser(mmogame_database $db, stdClass $rgame, ?int $auserid): void {
+        $provider = type_registry::get($rgame->type);
+        type_registry::mode($rgame);
+        if ($auserid !== null && !$db->get_record_select('mmogame_aa_users', 'id=? AND mmogameid=?', [$auserid, $rgame->id])) {
+            throw new coding_exception('Actor does not belong to the game');
+        }
+        $provider->delete_actor_data($db, $rgame, $auserid);
         $select = 'mmogameid=?';
         $params = [$rgame->id];
 
@@ -631,14 +670,8 @@ abstract class mmogame {
 
         $db->delete_records_select('mmogame_am_aduel_pairs', $select, $params);
 
-        $classname = 'mmogametype_' . $rgame->type . '\\local\\mmogametype_' . $rgame->type;
-
-        if (class_exists($classname) && method_exists($classname, 'delete_auser')) {
-            $classname::delete_auser($db, $rgame, $auserid);
-        }
-
         if ($auserid !== null) {
-            $db->delete_records_select('mmogame_aa_users', 'id=?', [$auserid]);
+            $db->delete_records_select('mmogame_aa_users', 'id=? AND mmogameid=?', [$auserid, $rgame->id]);
         }
     }
 
@@ -677,7 +710,8 @@ abstract class mmogame {
         }
 
         $retpalettes = [];
-        $random = array_rand($palettes, min($countpalettes, count($palettes)));
+        $n = min($countpalettes, count($palettes));
+        $random = $n > 0 ? (array)array_rand($palettes, $n) : [];
         foreach ($random as $r) {
             $retpalettes[$r] = $palettes[$r];
         }
@@ -692,7 +726,6 @@ abstract class mmogame {
         for ($i = 0; $i < $countsplit; ++$i) {
             $rec = self::get_auser_from_kinduser($this->db, $this->get_id(), $kinduser, $user, true, $i);
             if ($rec !== null) {
-                $sessionkeys[$i] = $rec->sessionkey;
                 $info = $this->get_avatar_info($rec->id, false, true);
                 $avatarid = $info->avatarid;
                 if (array_key_exists($avatarid, $avatars)) {
@@ -700,7 +733,8 @@ abstract class mmogame {
                     $currentfiles[$i] = $avatars[$avatarid];
                     unset($avatars[$avatarid]);
                 }
-                $this->login_user($rec);
+                $this->login_user($rec, true);
+                $sessionkeys[$i] = $rec->sessionkey;
             }
         }
         $maxavatars = count($avatars);
@@ -716,7 +750,7 @@ abstract class mmogame {
             while (count($set) < $maxcount) {
                 $n = min($maxcount - count($set), count($avatars));
                 $keys = array_rand($avatars, $n);
-                if (1 === $n ) {
+                if (1 === $n) {
                     $keys = [$keys];
                 }
                 shuffle($keys);
@@ -732,7 +766,7 @@ abstract class mmogame {
                     unset($avatars[$key]);
                 }
 
-                if (0 === count($avatars) ) {
+                if (0 === count($avatars)) {
                     $avatars = $avatars2;
                     $avatars2 = [];
                 }
@@ -838,9 +872,9 @@ abstract class mmogame {
 
             $user = $db->get_record_select('mmogame_aa_users', 'id=?', [$auserid]);
             if ($user !== null) {
-                if ('usercode' === $user->kind ) {
+                if ('usercode' === $user->kind) {
                     $rec = $db->get_record_select('mmogame_aa_users_code', 'id=?', [$user->instanceid]);
-                    if ($rec !== false && 0 !== $rec->code ) {
+                    if ($rec !== false && 0 !== $rec->code) {
                         $a['usercode'] = $rec->code;
                     }
                 }

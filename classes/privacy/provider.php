@@ -15,16 +15,15 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Privacy Subsystem implementation for mod_game.
+ * Privacy metadata, account discovery, export and approved erasure for mod_mmogame.
  *
- * @package    mod_mmogame
- * @copyright  2024 Vasilis Daloukas
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package mod_mmogame
+ * @copyright 2026 Vasilis Daloukas
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_mmogame\privacy;
 
-use coding_exception;
 use context;
 use core\context\module;
 use core_privacy\local\metadata\collection;
@@ -32,307 +31,346 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\core_userlist_provider;
-use core_privacy\local\request\helper;
 use core_privacy\local\request\userlist;
-use core_privacy\local\request\writer;
-use core_privacy\manager;
-use dml_exception;
-use mmogame;
-use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\type_erasure_provider;
+use mod_mmogame\local\type_registry;
 
 /**
- * Privacy Subsystem implementation for mod_mmogame.
- *
- * @package    mod_mmogame
- * @copyright  2024 Vasilis Daloukas
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * Activity privacy provider. Account discovery is not proof of an individual pupil's identity.
  */
 class provider implements
-    // This plugin has data.
     \core_privacy\local\metadata\provider,
-    // This plugin currently implements the original plugin_provider interface.
     \core_privacy\local\request\plugin\provider,
     core_userlist_provider {
-    /** Interface for all assign submission sub-plugins. */
+    /**
+     * Quiz subplugin contract retained for the next export stage.
+     */
     const MMOGAMETYPE_INTERFACE = 'mod_mmogame\privacy\mmogametype_provider';
 
     /**
-     * Get the list of contexts that contain user information for the specified user.
+     * Declare stored data; this is not an export allowlist.
      *
-     * @param   collection  $collection  The collection to add metadata to.
-     * @return  collection  The array of metadata
+     * @param collection $collection Privacy metadata collection.
      */
     public static function get_metadata(collection $collection): collection {
-        // The table 'mmogame' stores a record for each mmogame.
-        // It does not contain user personal data, but data is returned from it for contextual requirements.
-
-        $collection->add_database_table('mmogame', [
-                'type' => 'privacy:metadata:mmogame:type',
-                'model' => 'privacy:metadata:mmogame:model',
-            ], 'privacy:metadata:mmogame');
-
-        // The table 'mmogame_aa_grades' contains the current grade for each game/user combination.
-        $collection->add_database_table('mmogame_aa_grades', [
-                'numgame' => 'privacy:metadata:mmogame_grades:numgame',
-                'avatar' => 'privacy:metadata:mmogame_grades:avatar',
-                'nickname' => 'privacy:metadata:mmogame_grades:nickname',
-                'color1' => 'privacy:metadata:mmogame_grades:color1',
-                'color2' => 'privacy:metadata:mmogame_grades:color2',
-                'color3' => 'privacy:metadata:mmogame_grades:color3',
-                'color4' => 'privacy:metadata:mmogame_grades:color4',
-                'color5' => 'privacy:metadata:mmogame_grades:color5',
-                'usercode' => 'privacy:metadata:mmogame_grades:usercode',
-                'grade' => 'privacy:metadata:mmogame_grades:grade',
-                'score' => 'privacy:metadata:mmogame_grades:score',
-                'numteam' => 'privacy:metadata:mmogame_grades:numteam',
-                'timemodified' => 'privacy:metadata:mmogame_grades:timemodified',
-            ], 'privacy:metadata:mmogame_aa_grades');
-
+        $tables = [
+            'mmogame' => [
+                'id', 'name', 'course', 'intro', 'introformat', 'language', 'qbank', 'qbankparams',
+                'subcategories', 'modeparams', 'selection', 'selectionsort', 'numgame', 'type', 'mode',
+                'kinduser', 'pin', 'enabled', 'striptags', 'specificfeedback',
+            ],
+            'mmogame_aa_users' => [
+                'id', 'mmogameid', 'kind', 'instanceid', 'splitnum', 'lastlogin', 'lastip', 'sessionkey',
+                'sessionexpires', 'hashcompute',
+            ],
+            'mmogame_aa_avatars' => [
+                'id', 'directory', 'filename', 'numused', 'randomkey',
+            ],
+            'mmogame_aa_users_guid' => [
+                'id', 'guid', 'lastlogin',
+            ],
+            'mmogame_aa_users_code' => [
+                'id', 'mmogameid', 'code', 'grade', 'enabled',
+            ],
+            'mmogame_aa_grades' => [
+                'id', 'mmogameid', 'numgame', 'auserid', 'timemodified', 'avatarid', 'usercode', 'nickname',
+                'colorpaletteid', 'grade', 'numteam', 'countmastered', 'theta', 'countalone', 'thetafull',
+            ],
+            'mmogame_aa_stats' => [
+                'id', 'mmogameid', 'numgame', 'queryid', 'auserid', 'numteam', 'counterror', 'timeerror',
+                'countcorrect', 'countused', 'percent', 'serialcorrects', 'nextattempt', 'isvalid', 'randkey',
+            ],
+            'mmogame_as_heuristic' => [
+                'id', 'mmogameid', 'numgame', 'queryid', 'isvalid', 'countcorrect', 'countused', 'percent',
+            ],
+            'mmogame_aa_colorpalettes' => [
+                'id', 'category', 'name', 'color1', 'color2', 'color3', 'color4', 'color5', 'colorsort1',
+                'colorsort2', 'colorsort3', 'colorsort4', 'colorsort5', 'hue',
+            ],
+            'mmogame_aa_states' => [
+                'id', 'mmogameid', 'numgame', 'state', 'statetime', 'param1', 'info', 'hashcompute',
+                'countqueries',
+            ],
+            'mmogame_am_aduel_pairs' => [
+                'id', 'mmogameid', 'numgame', 'auserid1', 'auserid2', 'timestart1', 'timestart2', 'timeclose',
+                'timelimit', 'isclosed1', 'isclosed2', 'tools1', 'tools2', 'rankvalue1',
+            ],
+            'mmogame_as_irt' => [
+                'id', 'mmogameid', 'numgame', 'queryid', 'isvalid', 'difficulty', 'timemodified', 'irtrank',
+                'difficultyfull',
+            ],
+            'mmogame_as_irt_key' => [
+                'id', 'mmogameid', 'numgame', 'userid', 'timecomputed', 'filter', 'removedpersons',
+            ],
+            'mmogame_as_irt_queries' => [
+                'id', 'keyid', 'position', 'queryid', 'name', 'querytext', 'b', 'b_online', 'seb', 'infit',
+                'std_infit', 'outfit', 'std_outfit', 'corrects', 'wrongs', 'nulls', 'percent',
+            ],
+            'mmogame_as_irt_ausers' => [
+                'id', 'keyid', 'position', 'mmogameid', 'numgame', 'auserid', 'theta', 'theta_online',
+                'corrects', 'wrongs', 'nulls', 'queries', 'percent',
+            ],
+            'mmogame_am_coll_rounds' => [
+                'id', 'mmogameid', 'numgame', 'groupkey', 'roundno', 'queryid', 'roundstate', 'timecreated',
+                'timemodified',
+            ],
+            'mmogame_am_coll_members' => [
+                'id', 'roundid', 'auserid', 'slotnum',
+            ],
+            'mmogame_am_coll_events' => [
+                'id', 'roundid', 'requestkey', 'auserid', 'action', 'answerid', 'baserevision', 'revision',
+                'timecreated',
+            ],
+            'mmogame_am_coll_profiles' => [
+                'id', 'mmogameid', 'numgame', 'auserid', 'nickname', 'avatar', 'palette',
+            ],
+            'mmogame_am_arg_roster' => [
+                'id', 'mmogameid', 'numgame', 'rosterstate', 'timemodified',
+            ],
+        ];
+        foreach ($tables as $table => $fields) {
+            $metadata = [];
+            foreach ($fields as $field) {
+                $metadata[$field] = 'privacy:metadata:storage:' . $table . ':' . $field;
+            }
+            $collection->add_database_table($table, $metadata, 'privacy:metadata:storage:' . $table);
+        }
+        $collection->add_subsystem_link('core_files', [], 'privacy:metadata:core_files');
+        $collection->add_plugintype_link('mmogametype', [], 'privacy:metadata:mmogametype');
         return $collection;
     }
 
     /**
-     * Get the list of contexts where the specified user has attempted a mmogame, or been involved with manual marking
-     * and/or grading of a mmogame.
+     * Common activity/identity joins; never infer account ownership from numeric GUID IDs.
+     */
+    private static function account_scope(): string {
+        return "FROM {mmogame_aa_users} au
+                JOIN {mmogame} g ON g.id = au.mmogameid
+                JOIN {course_modules} cm ON cm.instance = g.id AND cm.course = g.course
+                JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                JOIN {context} c ON c.instanceid = cm.id AND c.contextlevel = :contextlevel
+                JOIN {user} u ON u.id = au.instanceid
+                WHERE au.kind IN (:moodlekind, :arguekind) AND au.instanceid > 0";
+    }
+
+    /**
+     * Bound values shared by both discovery directions.
+     */
+    private static function scope_params(): array {
+        return ['modname' => 'mmogame', 'contextlevel' => CONTEXT_MODULE,
+            'moodlekind' => 'moodle', 'arguekind' => 'arguegraph_u'];
+    }
+
+    /**
+     * Scope completed IRT reports to their Moodle operator, independently of player identities.
+     * The 2026121300 upgrade invalidated legacy reports by setting timecomputed to zero.
      *
-     * @param   int             $userid The user to search.
-     * @return  contextlist     $contextlist The contextlist containing the list of contexts used in this plugin.
+     * @return string SQL scope.
+     */
+    private static function irt_operator_scope(): string {
+        return "FROM {mmogame_as_irt_key} k
+                JOIN {mmogame} g ON g.id = k.mmogameid
+                JOIN {course_modules} cm ON cm.instance = g.id AND cm.course = g.course
+                JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                JOIN {context} c ON c.instanceid = cm.id AND c.contextlevel = :contextlevel
+                JOIN {user} u ON u.id = k.userid
+                WHERE k.userid > 0 AND k.timecomputed > 0";
+    }
+
+    /**
+     * Discover account-linked identities even when no grade, vote or attempt exists.
+     *
+     * @param int $userid Moodle user identifier.
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
-        $resultset = new contextlist();
-
-        $sql = "SELECT DISTINCT c.id
-                FROM {context} c
-            INNER JOIN {course_modules} cm ON cm.id = c.instanceid AND c.contextlevel = :contextlevel
-            INNER JOIN {modules} m ON m.id = cm.module AND m.name = :modname
-            INNER JOIN {mmogame_aa_users} mu ON mu.kind=:kinduser AND mu.instanceid=:userid
-            INNER JOIN {mmogame_aa_grades} mg ON mg.mmogameid = cm.instance
-            WHERE mg.auserid=mu.id";
-        $params = [
-            'modname' => 'mmogame',
-            'contextlevel' => CONTEXT_MODULE,
-            'userid' => $userid,
-            'kinduser' => 'moodle',
-        ];
-
-        $resultset->add_from_sql($sql, $params);
-
-        return $resultset;
+        $result = new contextlist();
+        if ($userid > 0) {
+            $sql = 'SELECT DISTINCT c.id ' . self::account_scope() . ' AND au.instanceid = :accountid';
+            $result->add_from_sql($sql, self::scope_params() + ['accountid' => $userid]);
+            $result->add_from_sql(
+                'SELECT DISTINCT c.id ' . self::irt_operator_scope() . ' AND k.userid = :accountid',
+                ['modname' => 'mmogame', 'contextlevel' => CONTEXT_MODULE, 'accountid' => $userid]
+            );
+        }
+        return $result;
     }
 
     /**
-     * Write out the user data filtered by contexts.
+     * Find existing Moodle accounts linked to logical actors in the given module.
      *
-     * @param approved_contextlist $contextlist The approved contexts to export information for.
-     * @throws coding_exception
-     * @throws dml_exception
+     * @param userlist $userlist Privacy API user list.
      */
-    public static function export_user_data(approved_contextlist $contextlist): void {
-        global $DB;
-
-        if (!count($contextlist)) {
-            return;
-        }
-
-        $user = $contextlist->get_user();
-        $rec = $DB->get_record('mmogame_aa_users', ['kind' => 'moodle', 'instanceid' => $user->id], 'id');
-        if ($rec === false) {
-            return;
-        }
-        $auserid = $rec->id;
-
-        [$contextsql, $contextparams] = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
-
-        $sql = "SELECT DISTINCT cm.id, cm.instance, g.type, g.model
-            FROM {context} c
-            INNER JOIN {course_modules} cm ON cm.id = c.instanceid AND c.contextlevel = :contextlevel
-            INNER JOIN {modules} m ON m.id = cm.module AND m.name = :modname
-            INNER JOIN {mmogame_aa_grades} gg ON gg.mmogameid = cm.instance AND gg.auserid = :auserid
-            INNER JOIN {mmogame} g ON gg.mmogameid=g.id
-            WHERE c.id $contextsql";
-
-        $params = [
-            'contextlevel' => CONTEXT_MODULE,
-            'modname' => 'mmogame',
-            'auserid' => $auserid,
-            'kind' => 'moodle',
-        ];
-        $params += $contextparams;
-
-        // Fetch the individual games.
-        $cms = $DB->get_recordset_sql($sql, $params);
-        foreach ($cms as $cm) {
-            $context = module::instance($cm->id);
-
-            $data = helper::get_context_data($context, $contextlist->get_user());
-
-            helper::export_context_files($context, $contextlist->get_user());
-
-            unset($data->accessdata);
-            $data->type = $cm->type;
-            $data->model = $cm->model;
-            writer::with_context($context)->export_data([], $data);
-
-            $path = [get_string('privacy:metadata:mmogame:numgame', 'mod_mmogame')];
-            static::export_numgames($context, $cm->instance, $auserid, $cm->type, $cm->model, $path);
-        }
+    public static function get_users_in_context(userlist $userlist): void {
+        self::discover_users($userlist, false);
     }
 
     /**
-     * Export each numgame.
+     * Compatibility discovery optionally restricts the result to type-owned attempts.
      *
-     * @param module|false $context The approved contexts to export information for.
-     * @param int $mmogameid
-     * @param int $auserid
-     * @param string $type
-     * @param string $model
-     * @param array $path
-     * @throws dml_exception
+     * @param userlist $userlist Privacy API user list.
+     * @param bool $attemptsonly Whether to restrict the operation to attempts.
      */
-    protected static function export_numgames(
-        $context,
-        int $mmogameid,
-        int $auserid,
-        string $type,
-        string $model,
-        array $path
-    ): void {
+    public static function discover_users(userlist $userlist, bool $attemptsonly): void {
         global $DB;
-
-        $sql = "SELECT gg.id, gg.numgame, gg.nickname, gg.usercode, gg.grade,
-            gg.numteam, gg.timemodified, CONCAT(a.directory, '/', a.filename) as avatar,
-            mc.color1, mc.color2, mc.color3, mc.color4, mc.color5
-            FROM {mmogame_aa_grades} gg
-            LEFT JOIN {mmogame_aa_avatars} a ON gg.avatarid = a.id
-            LEFT JOIN {mmogame_aa_colorpalettes} mc ON gg.colorpaletteid = mc.id
-            WHERE gg.mmogameid=? AND gg.auserid=?";
-        $recs = $DB->get_records_sql($sql, [$mmogameid, $auserid]);
-        foreach ($recs as $rec) {
-            $newpath = array_merge($path, [$rec->numgame]);
-            unset($rec->id);
-            writer::with_context($context)->export_data($newpath, $rec);
-
-            manager::component_class_callback(
-                'mmogametype_' . $type,
-                self::MMOGAMETYPE_INTERFACE,
-                'export_type_user_data',
-                [$context, $mmogameid, $model, $auserid, $rec->numgame, $newpath]
+        $context = $userlist->get_context();
+        if (!$context instanceof module) {
+            return;
+        }
+        $sql = 'SELECT DISTINCT au.instanceid AS userid ' . self::account_scope() . ' AND c.id = :contextid';
+        if ($attemptsonly) {
+            $cm = get_coursemodule_from_id('mmogame', $context->instanceid);
+            if (!$cm) {
+                return;
+            }
+            $game = $DB->get_record('mmogame', ['id' => $cm->instance, 'course' => $cm->course], '*', MUST_EXIST);
+            $provider = type_registry::get($game->type);
+            if (!$provider instanceof type_erasure_provider) {
+                return;
+            }
+            $sql .= ' AND (' . $provider->attempt_exists_sql() . ')';
+        }
+        $userlist->add_from_sql('userid', $sql, self::scope_params() + ['contextid' => $context->id]);
+        if (!$attemptsonly) {
+            $userlist->add_from_sql(
+                'userid',
+                'SELECT DISTINCT k.userid AS userid ' . self::irt_operator_scope() . ' AND c.id = :contextid',
+                ['modname' => 'mmogame', 'contextlevel' => CONTEXT_MODULE, 'contextid' => $context->id]
             );
         }
     }
 
     /**
-     * Delete all data for all users in the specified context.
-     *
-     * @param context $context The specific context to delete data for.
-     * @throws coding_exception
+     * Refuse unfinished callbacks explicitly, rather than signal a successful empty export or erase.
      */
-    public static function delete_data_for_all_users_in_context(context $context) {
-
-        if ($context->contextlevel != CONTEXT_MODULE) {
-            // Only mmogame module will be handled.
-            return;
-        }
-
-        $cm = get_coursemodule_from_id('mmogame', $context->instanceid);
-        if (!$cm) {
-            // Only mmogame module will be handled.
-            return;
-        }
-
-        // This will delete all attempts and mmogame grades for this game.
-        mmogame::delete_auser(new mmogame_database_moodle(), $cm->instance, null);
+    public static function require_privacy_implementation(): void {
+        throw new \moodle_exception('privacy:operationpending', 'mod_mmogame');
     }
 
     /**
-     * Delete all user data for the specified user, in the specified contexts.
+     * Is this an actual mmogame module context?
      *
-     * @param approved_contextlist $contextlist The approved contexts and user information to delete information for.
-     * @throws coding_exception
-     * @throws dml_exception
+     * @param context $context Moodle context for the operation.
      */
-    public static function delete_data_for_user(approved_contextlist $contextlist) {
-        $db = new mmogame_database_moodle();
+    private static function is_game_context(context $context): bool {
+        return $context instanceof module && (bool)get_coursemodule_from_id('mmogame', $context->instanceid);
+    }
 
-        foreach ($contextlist as $context) {
-            if ($context->contextlevel != CONTEXT_MODULE) {
-                // Only mmogame module will be handled.
-                continue;
+    /**
+     * Resolve the entire approved list before exporting or deleting any records.
+     * A missing context must not turn a partially invalid request into a successful operation.
+     *
+     * @param approved_contextlist $contextlist Approved Moodle contexts.
+     * @return array Resolved activity contexts.
+     */
+    private static function approved_game_contexts(approved_contextlist $contextlist): array {
+        $contexts = [];
+        // The Moodle context-list iterator can recurse when an approved ID no longer exists.
+        // Resolve IDs explicitly and fail before exporting or mutating any activity.
+        foreach ($contextlist->get_contextids() as $contextid) {
+            $context = \core\context::instance_by_id((int)$contextid, IGNORE_MISSING);
+            if (!$context) {
+                self::require_privacy_implementation();
             }
-
-            $cm = get_coursemodule_from_id('mmogame', $context->instanceid);
-            if (!$cm) {
-                // Only mmogame module will be handled.
-                continue;
+            if (self::is_game_context($context)) {
+                $contexts[$context->id] = $context;
             }
+        }
+        return $contexts;
+    }
 
-            // Fetch the details of the data to be removed.
-            $user = $contextlist->get_user();
-            $auserid = mmogame::get_auserid_from_db($db, 'moodle', $user->id, false);
-            if ($auserid != 0) {
-                $rgame = $db->get_record_select('mmogame', 'id=?', [$cm->instance]);
-                // This will delete all attempts and mmogame grades for this mmogame.
-                mmogame::delete_auser($db, $rgame, $auserid);
+    /**
+     * Export only the approved account's scoped projection through the core writer.
+     *
+     * @param approved_contextlist $contextlist Privacy API context list.
+     */
+    public static function export_user_data(approved_contextlist $contextlist): void {
+        if ($contextlist->get_component() !== 'mod_mmogame') {
+            return;
+        }
+        $userid = (int)$contextlist->get_user()->id;
+        foreach (self::approved_game_contexts($contextlist) as $context) {
+            $data = account_export::collect($context, $userid);
+            if ($data !== null) {
+                \core_privacy\local\request\writer::with_context($context)->export_data(
+                    [get_string('privacy:export:title', 'mod_mmogame')],
+                    (object)$data
+                );
             }
         }
     }
 
     /**
-     * Get the list of users who have data within a context.
+     * Whole-context erasure uses a disabled activity and the shared activity lock.
      *
-     * @param   userlist    $userlist   The userlist containing the list of users who have data in this context/plugin combination.
+     * @param context $context Moodle context for the operation.
      */
-    public static function get_users_in_context(userlist $userlist) {
+    public static function delete_data_for_all_users_in_context(context $context): void {
+        if (self::is_game_context($context)) {
+            try {
+                \mod_mmogame\local\lifecycle\activity_deletion::purge_context($context);
+            } catch (\LogicException $e) {
+                self::require_privacy_implementation();
+            }
+        }
+    }
+
+    /**
+     * Approved account contexts only. All scopes succeed together or fail closed.
+     * Unsupported shared and ambiguous scopes fail closed.
+     *
+     * @param approved_contextlist $contextlist Privacy API context list.
+     */
+    public static function delete_data_for_user(approved_contextlist $contextlist): void {
+        if ($contextlist->get_component() !== 'mod_mmogame') {
+            return;
+        }
+        $requests = [];
+        $userid = (int)$contextlist->get_user()->id;
+        foreach (self::approved_game_contexts($contextlist) as $context) {
+            $requests[] = [$context, $userid];
+        }
+        self::erase_approved($requests);
+    }
+
+    /**
+     * Approved users in one context. Never widen a subplugin's approval to parent data.
+     *
+     * @param approved_userlist $userlist Privacy API user list.
+     */
+    public static function delete_data_for_users(approved_userlist $userlist): void {
+        if ($userlist->get_component() !== 'mod_mmogame') {
+            return;
+        }
         $context = $userlist->get_context();
-
-        if (!$context instanceof module) {
+        if ($context === null) {
+            self::require_privacy_implementation();
+        }
+        if (!self::is_game_context($context)) {
             return;
         }
-
-        $params = [
-            'contextid' => $context->id,
-            'contextlevel' => CONTEXT_MODULE,
-            'modname' => 'mmogame',
-        ];
-
-        // Find users with mmogame grades.
-        $sql = "SELECT au.instance as userid
-                    FROM {context} c
-                    JOIN {course_modules} cm ON cm.id = c.instanceid AND c.contextlevel = :contextlevel
-                    JOIN {modules} m ON m.id = cm.module AND m.name = :modname
-                    JOIN {mmogame} game ON game.id = cm.instance
-                    JOIN {mmogame_aa_grades} ga ON ga.mmogameid = game.id
-                    JOIN {mmogame_aa_users} au ON au.kind='moodle' AND au.id=ga.auserid
-                WHERE c.id = :contextid";
-
-        $userlist->add_from_sql('userid', $sql, $params);
+        $requests = [];
+        foreach ($userlist->get_userids() as $userid) {
+            $requests[] = [$context, (int)$userid];
+        }
+        self::erase_approved($requests);
     }
 
-
     /**
-     * Delete multiple users within a single context.
+     * Refuse unsupported scopes without leaking user IDs or internal data.
      *
-     * @param approved_userlist $userlist The approved context and user information to delete information for.
-     * @throws coding_exception
-     * @throws dml_exception
+     * @param array $requests Request data to process.
      */
-    public static function delete_data_for_users(approved_userlist $userlist) {
-        $db = new mmogame_database_moodle();
-
-        $context = $userlist->get_context();
-        if ($context->contextlevel != CONTEXT_MODULE) {
+    private static function erase_approved(array $requests): void {
+        if (!$requests) {
             return;
         }
-        $cm = get_coursemodule_from_id('mmogame', $context->instanceid);
-
-        $rgame = $db->get_record_select('mmogame', 'id=?', [$cm->instance]);
-
-        $userids = $userlist->get_userids();
-        foreach ($userids as $userid) {
-            $auserid = mmogame::get_auserid_from_db($db, 'moodle', $userid, false);
-            if ($auserid != 0) {
-                mmogame::delete_auser($db, $rgame, $auserid);
-            }
+        try {
+            // Moodle's approved lists are the authorization boundary, not the current interactive user.
+            account_erasure::erase_approved($requests);
+        } catch (\LogicException $e) {
+            // Eligibility refusal occurs before deletion or rolls back the transaction.
+            self::require_privacy_implementation();
         }
+        // Unexpected DML/lock errors propagate: never report an unsuccessful erase as complete.
     }
 }

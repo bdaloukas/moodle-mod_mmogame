@@ -42,7 +42,7 @@ class mmogametype_quiz_alone extends mmogametype_quiz {
      * @throws dml_exception
      */
     public function get_attempt(): ?stdClass {
-        if ($this->rstate->state !== MMOGAME_QUIZ_STATE_PLAY) {
+        if ($this->get_state() !== MMOGAME_QUIZ_STATE_PLAY) {
             return null;
         }
 
@@ -58,7 +58,7 @@ class mmogametype_quiz_alone extends mmogametype_quiz {
 
         if (count($attempts) > 0) {
             $attempt = reset($attempts);
-            if (0 === $attempt->timestart) {
+            if (0 === (int)$attempt->timestart) {
                 // Not started, so update timestart.
                 $attempt->timestart = time();
                 $this->db->update_record(
@@ -154,6 +154,12 @@ class mmogametype_quiz_alone extends mmogametype_quiz {
         $rgrade = $this->qbank->update_grades($attempt->auserid, $attempt->grade, $addcountmastered);
         $ret['grade'] = $rgrade->grade;
         $ret['countmastered'] = $rgrade->countmastered;
+        if (!$attempt->iscorrect && !$istimeout && empty($ret['tool2'])) {
+            $feedback = \mod_mmogame\local\qbank\specific_feedback::quiz($this->get_rgame(), $query, $useranswer);
+            if ($feedback !== '') {
+                $ret['specificfeedback'] = $feedback;
+            }
+        }
     }
 
     /**
@@ -313,8 +319,8 @@ class mmogametype_quiz_alone extends mmogametype_quiz {
         }
 
         if (
-            $attempt->auserid !== $this->auserid || $attempt->mmogameid !== $this->rgame->id
-            || $attempt->numgame !== $this->rgame->numgame
+            (int)$attempt->auserid !== $this->get_auserid() || (int)$attempt->mmogameid !== $this->get_id()
+            || (int)$attempt->numgame !== $this->get_numgame()
         ) {
             return null;
         }

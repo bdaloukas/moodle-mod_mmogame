@@ -22,9 +22,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/** Identifier the Moodle Questions as a source of question bank. */
+/**
+ * Identifier the Moodle Questions as a source of question bank.
+ */
 const MMOGAME_QBANK_MOODLEQUESTION = 'moodlequestion';
-/** Identifier the Moodle Glossary as a source of question bank. */
+/**
+ * Identifier the Moodle Glossary as a source of question bank.
+ */
 const MMOGAME_QBANK_MOODLEGLOSSARY = 'moodleglossary';
 
 /**
@@ -38,7 +42,13 @@ const MMOGAME_QBANK_MOODLEGLOSSARY = 'moodleglossary';
 function mmogame_add_instance(object $mform): int {
     global $DB;
 
+    $mform->qbank = $mform->qbank ?? '';
     mmogame_before_add_or_update($mform);
+    $provider = \mod_mmogame\local\type_registry::get((string)($mform->type ?? ''));
+    if (!\mod_mmogame\local\type_registry::mode($mform)->selectable) {
+        throw new moodle_exception('unknowngametype', 'mod_mmogame');
+    }
+    $provider->prepare($mform);
 
     if (!isset($mform->guid)) {
         $mform->guidgame = mmogame_guidv4();
@@ -63,23 +73,8 @@ function mmogame_add_instance(object $mform): int {
  * @throws dml_exception
  */
 function mmogame_delete_instance(int $mmogameid): bool {
-    global $CFG, $DB;
-
-    $rgame = $DB->get_record_select('mmogame', 'id=?', [$mmogameid]);
-    if ($rgame === false) {
-        return true;
-    }
-
-    $function = 'mmogametype_' . $rgame->type . '_delete_instance';
-    require_once($CFG->dirroot . '/mod/mmogame/type/' . $rgame->type . '/lib.php');
-    $function($mmogameid);
-
-    $DB->delete_records_select('mmogame', 'id=?', [$mmogameid]);
-    $DB->delete_records_select('mmogame_aa_grades', 'mmogameid=?', [$mmogameid]);
-    $DB->delete_records_select('mmogame_aa_stats', 'mmogameid=?', [$mmogameid]);
-    $DB->delete_records_select('mmogame_am_aduel_pairs', 'mmogameid=?', [$mmogameid]);
-
-    return true;
+    // Moodle core owns capability checks, recycle-bin policy and context/file cleanup.
+    return \mod_mmogame\local\lifecycle\activity_deletion::delete($mmogameid);
 }
 
 /**
@@ -92,15 +87,31 @@ function mmogame_before_add_or_update(stdClass $mform): void {
         return;
     }
 
-    $a = explode('-', $mform->typemode);
-    if (count($a) == 2) {
-        $mform->type = $a[0];
-        $mform->mode = $a[1];
+    $a = explode('-', $mform->typemode ?? (($mform->type ?? '') . '-' . ($mform->mode ?? '')));
+    if (count($a) !== 2) {
+        throw new moodle_exception('unknowngametype', 'mod_mmogame');
+    }
+    $mform->type = $a[0];
+    $mform->mode = $a[1];
+    if (isset($mform->specificfeedback)) {
+        $mform->specificfeedback = (int)!empty($mform->specificfeedback);
     }
 
+    if (($mform->kinduser ?? '') === 'guid' && (int)($mform->pin ?? 0) <= 0) {
+        throw new moodle_exception('missing_pin', 'mod_mmogame');
+    }
+
+    $errors = \mod_mmogame\local\type_registry::validate($mform);
+    if ($errors) {
+        throw new moodle_exception(reset($errors), 'mod_mmogame');
+    }
     $mform->timemodified = time();
 
     switch ($mform->qbank) {
+        case '':
+            $mform->qbankparams = '';
+            $mform->subcategories = 0;
+            break;
         case MMOGAME_QBANK_MOODLEGLOSSARY:
             mmogame_before_add_or_update_glossary($mform);
             break;
@@ -137,9 +148,17 @@ function mmogame_before_add_or_update_question(stdClass $mmogame): void {
     // Iterate over all properties of the $mmogame object.
     foreach (get_object_vars($mmogame) as $name => $value) {
         // Check if the property name starts with 'categoryid' and has a non-zero value.
-        if (str_starts_with($name, 'categoryid') && $value != 0) {
-            $a[] = $value;
+        if (!preg_match('/^categoryid[1-9][0-9]*$/D', $name) || in_array($value, [null, '', 0, '0'], true)) {
+            continue;
         }
+        if (
+            (!is_int($value) && !is_string($value)) ||
+            !preg_match('/^[1-9][0-9]*$/D', (string)$value) || (string)(int)$value !== (string)$value ||
+            !\mod_mmogame\local\qbank\question_pool_access::can_use_category((int)$value)
+        ) {
+            throw new moodle_exception('mmogamequestionbankaccessdenied', 'mod_mmogame');
+        }
+        $a[(int)$value] = (int)$value;
     }
 
     $mmogame->qbankparams = implode(',', $a);
@@ -158,12 +177,74 @@ function mmogame_update_instance(object $mmogame): bool {
     $mmogame->id = $mmogame->instance;
 
     mmogame_before_add_or_update($mmogame);
+    return \mod_mmogame\local\legacy_access::with_game_lock((int)$mmogame->id, static function () use ($DB, $mmogame): bool {
+        $transaction = $DB->start_delegated_transaction();
+        try {
+            $old = $DB->get_record('mmogame', ['id' => $mmogame->id], '*', MUST_EXIST);
+            $newmode = $mmogame->mode ?? $old->mode;
+            $newtype = $mmogame->type ?? $old->type;
+            $newkind = $mmogame->kinduser ?? $old->kinduser;
+            $newpin = (int)($mmogame->pin ?? $old->pin);
+            if ($newkind === 'guid' && $newpin <= 0) {
+                throw new moodle_exception('missing_pin', 'mod_mmogame');
+            }
+            if ($old->type !== $newtype) {
+                throw new moodle_exception('gametypechangeunsupported', 'mod_mmogame');
+            }
+            $olddefinition = \mod_mmogame\local\type_registry::mode($old);
+            $newdefinition = \mod_mmogame\local\type_registry::mode((object)['type' => $newtype, 'mode' => $newmode]);
+            if (
+                !in_array($newkind, $newdefinition->identities, true) ||
+                !in_array($mmogame->qbank ?? $old->qbank, $newdefinition->sources, true)
+            ) {
+                throw new moodle_exception('unknowngametype', 'mod_mmogame');
+            }
+            if (
+                ($olddefinition->playerpage !== null || $newdefinition->playerpage !== null) &&
+                    ($old->type !== $newtype || $old->mode !== $newmode || $old->kinduser !== $newkind)
+            ) {
+                throw new moodle_exception('collaborationnewactivity', 'mod_mmogame');
+            }
 
-    if (!$DB->update_record('mmogame', $mmogame)) {
-        return false;
-    }
+            $provider = \mod_mmogame\local\type_registry::get($newtype);
+            $proposed = (object)array_replace((array)$old, (array)$mmogame);
+            // Partial administrative updates preserve stored options, and validate the actual resulting record.
+            if (isset($mmogame->qbank) || $old->mode !== $newmode || $old->kinduser !== $newkind) {
+                $errors = \mod_mmogame\local\type_registry::validate($proposed);
+                if ($errors || (!$newdefinition->selectable && $old->mode !== $newmode)) {
+                    throw new moodle_exception($errors ? reset($errors) : 'unknowngametype', 'mod_mmogame');
+                }
+            }
+            \mod_mmogame\local\backup\paired_backup::assert_history_configuration($old, $proposed);
+            $provider->prepare($proposed);
+            if (property_exists($proposed, 'modeparams')) {
+                $mmogame->modeparams = $proposed->modeparams;
+            }
 
-    return true;
+            // ArgueGraph periods are advanced only by the locked teacher restart operation.
+            if ($olddefinition->teacherpage !== null) {
+                unset($mmogame->numgame);
+            }
+            if (!$DB->update_record('mmogame', $mmogame)) {
+                throw new \RuntimeException('Activity settings update failed');
+            }
+            // Do not delete the actor or any attempt data. A fresh admission rotates an expired legacy key.
+            $scope = null;
+            if ($old->kinduser !== $newkind) {
+                $scope = ['mmogameid' => $old->id];
+            } else if ($newkind === 'guid' && (int)$old->pin !== $newpin) {
+                $scope = ['mmogameid' => $old->id, 'kind' => 'guid'];
+            }
+            if ($scope !== null && !$DB->set_field('mmogame_aa_users', 'sessionexpires', 0, $scope)) {
+                throw new \RuntimeException('Session expiration failed');
+            }
+            $transaction->allow_commit();
+            return true;
+        } catch (\Throwable $e) {
+            $transaction->rollback($e);
+            throw $e;
+        }
+    });
 }
 
 /**
@@ -173,36 +254,11 @@ function mmogame_update_instance(object $mmogame): bool {
  * @return string (the guid)
  */
 function mmogame_guidv4(bool $trim = true): string {
-    // Windows.
-    if (function_exists('com_create_guid') === true) {
-        if ($trim) {
-            return trim(com_create_guid(), '{}');
-        } else {
-            return com_create_guid();
-        }
-    }
-
-    // OSX/Linux.
-    if (function_exists('openssl_random_pseudo_bytes') === true) {
-        $data = openssl_random_pseudo_bytes(16);
-        $data[6] = chr(ord($data[6]) & 0x0f | 0x40);    // Set version to 0100.
-        $data[8] = chr(ord($data[8]) & 0x3f | 0x80);    // Set bits 6-7 to 10.
-        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
-    }
-
-    // Fallback (PHP 4.2+).
-    mt_srand((double)microtime() * 10000);
-    $charid = strtolower(md5(uniqid(rand(), true)));
-    $hyphen = chr(45);                  // Is "-".
-    $lbrace = $trim ? "" : chr(123);    // Is "{".
-    $rbrace = $trim ? "" : chr(125);    // Is "}".
-    return $lbrace .
-              substr($charid, 0, 8) . $hyphen .
-              substr($charid, 8, 4) . $hyphen .
-              substr($charid, 12, 4) . $hyphen .
-              substr($charid, 16, 4) . $hyphen .
-              substr($charid, 20, 12) .
-              $rbrace;
+    $data = random_bytes(16);
+    $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+    $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+    $guid = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+    return $trim ? $guid : '{' . $guid . '}';
 }
 
 /**
@@ -211,21 +267,7 @@ function mmogame_guidv4(bool $trim = true): string {
  * @return array of strings
  */
 function mmogame_get_types(): array {
-    $dir = __DIR__ . '/type';
-    $types = [];
-    if (is_dir($dir)) {
-        $files = scandir($dir);
-
-        foreach ($files as $file) {
-            if ($file != "." && $file != "..") {
-                if (is_dir($dir . '/' . $file)) {
-                    $types[] = $file;
-                }
-            }
-        }
-    }
-
-    return $types;
+    return array_keys(\mod_mmogame\local\type_registry::all());
 }
 
 /**
@@ -290,62 +332,43 @@ function mmogame_attempt_summary_link_to_reports(
 function mmogame_extend_settings_navigation(settings_navigation $settings, navigation_node $mmogamenode): void {
     global $CFG;
 
-    $mode = 'quiz';
-
-    // Included here as we only ever want to include this file if we really need to.
-    require_once($CFG->libdir . '/questionlib.php');
-
-    // We want to add these new nodes after the Edit settings node, and before the
-    // Locally assigned roles' node. Of course, both of those are controlled by capabilities.
-    $keys = $mmogamenode->get_children_key_list();
-    $beforekey = null;
-    $i = array_search('modedit', $keys);
-    if ($i === false && array_key_exists(0, $keys)) {
-        $beforekey = $keys[0];
-    } else if (array_key_exists($i + 1, $keys)) {
-        $beforekey = $keys[$i + 1];
+    global $DB;
+    $cm = $settings->get_page()->cm;
+    $game = $DB->get_record('mmogame', ['id' => $cm->instance]);
+    if (!$game) {
+        return;
     }
-
-    question_extend_settings_navigation($mmogamenode, $settings->get_page()->cm->context)->trim_if_empty();
-
-    if (has_any_capability(['mod/quiz:viewreports', 'mod/quiz:grade'], $settings->get_page()->cm->context)) {
-        require_once($CFG->dirroot . '/mod/mmogame/report/reportlib.php');
-        $reportlist = mmogame_report_list($settings->get_page()->cm->context);
-
-        $url = new moodle_url(
-            '/mod/mmogame/report.php',
-            ['id' => $settings->get_page()->cm->id, 'mode' => reset($reportlist)]
-        );
-        $reportnode = $mmogamenode->add_node(
-            navigation_node::create(
-                get_string('results', 'quiz'),
+    $provider = \mod_mmogame\local\type_registry::get($game->type);
+    $definition = \mod_mmogame\local\type_registry::mode($game);
+    if (in_array('moodlequestion', $definition->sources, true)) {
+        require_once($CFG->libdir . '/questionlib.php');
+        question_extend_settings_navigation($mmogamenode, $cm->context)->trim_if_empty();
+    }
+    if (!$provider instanceof \mod_mmogame\local\report_provider || !has_capability('mod/mmogame:viewreports', $cm->context)) {
+        return;
+    }
+    $reports = $provider->reports($game);
+    if ($reports) {
+        $url = new moodle_url('/mod/mmogame/report.php', ['id' => $cm->id, 'mode' => array_key_first($reports)]);
+        $node = $mmogamenode->add_node(navigation_node::create(
+            get_string('results', 'mod_mmogame'),
+            $url,
+            navigation_node::TYPE_SETTING,
+            null,
+            'mmogame_report',
+            new pix_icon('i/report', '')
+        ));
+        foreach ($reports as $report => $label) {
+            $url = new moodle_url('/mod/mmogame/report.php', ['id' => $cm->id, 'mode' => $report]);
+            $node->add_node(navigation_node::create(
+                $label,
                 $url,
                 navigation_node::TYPE_SETTING,
                 null,
-                'mmogame_report',
-                new pix_icon('i/report', '')
-            )
-        );
-
-        foreach ($reportlist as $report) {
-            $url = new moodle_url('/mod/mmogame/report.php', ['id' => $settings->get_page()->cm->id, 'mode' => $report]);
-            $reportnode->add_node(
-                navigation_node::create(
-                    get_string('report_' . $report, 'mmogametype_' . $mode),
-                    $url,
-                    navigation_node::TYPE_SETTING,
-                    null,
-                    'mmogame_report_' . $report,
-                    new pix_icon('i/item', '')
-                )
-            );
+                'mmogame_report_' . $report,
+                new pix_icon('i/item', '')
+            ));
         }
-    }
-
-    foreach (core_component::get_plugin_list('mmogametype') as $name => $dir) {
-        $component = 'mmogametype_' . $name;
-        if (component_callback_exists($component, 'extend_settings_navigation')) {
-            component_callback($component, 'extend_settings_navigation', [$settings, $mmogamenode]);
-        }
+        $provider->report_navigation($settings, $mmogamenode);
     }
 }

@@ -32,6 +32,10 @@ use stdClass;
  * Selects questions and updates parameters using an item response theory model.
  */
 class mmogame_selection_irt extends mmogame_selection {
+    /** @var array Primary ranking order shared by database and snapshot selectors. */
+    public const RANK_ORDER = ['serialcorrects' => 1, 'counterror' => -1, 'countused' => 1, 'distance' => 1,
+        'randkey' => 1];
+
     /**
      * Get queries.
      *
@@ -49,7 +53,9 @@ class mmogame_selection_irt extends mmogame_selection {
         $this->check_stats($auser, $ids);
 
         $sortnum = 1;
-        $sort1 = 'st.serialcorrects,st.counterror DESC,st.countused,ABS(irt.difficulty-?),st.randkey';
+        $sort1 = self::rank_sql(self::RANK_ORDER, ['serialcorrects' => 'st.serialcorrects',
+            'counterror' => 'st.counterror', 'countused' => 'st.countused', 'distance' => 'ABS(irt.difficulty-?)',
+            'randkey' => 'st.randkey']);
         $sort2 = 'st.serialcorrects,st.counterror DESC,irt.difficulty DESC,st.randkey';
 
         // Get player's skill rating (theta).
@@ -88,7 +94,7 @@ class mmogame_selection_irt extends mmogame_selection {
      * @param float $difficulty
      * @return float
      */
-    protected function rasch_probability(float $theta, float $difficulty): float {
+    protected static function rasch_probability(float $theta, float $difficulty): float {
         return 1 / (1 + exp(-($theta - $difficulty)));
     }
 
@@ -106,7 +112,23 @@ class mmogame_selection_irt extends mmogame_selection {
         float $response,
         float $learningrate = 0.05
     ): void {
-        // Computes probability.
+        self::rasch_step($theta, $difficulty, $response, $learningrate);
+    }
+
+    /**
+     * Shared 1PL online gradient update for account-based and isolated pair observations.
+     *
+     * @param float $theta Current ability (updated in place).
+     * @param float $difficulty Current item difficulty (updated in place).
+     * @param float $response Binary scored response.
+     * @param float $learningrate Learning rate.
+     */
+    public static function rasch_step(
+        float &$theta,
+        float &$difficulty,
+        float $response,
+        float $learningrate = 0.05
+    ): void {
         $prob = self::rasch_probability($theta, $difficulty);
         $error = $response - $prob;
 
@@ -200,7 +222,7 @@ class mmogame_selection_irt extends mmogame_selection {
         $auserid = $mmogame->get_auser()->id;
 
         if ($iscorrect) {
-            return 10;
+            return self::repeat_delay(true, 0.0, 0.0);
         } else {
             $db = $this->mmogame->get_db();
             $irt = $db->get_record_select(
@@ -211,14 +233,21 @@ class mmogame_selection_irt extends mmogame_selection {
             $rgrade = $mmogame->get_rgrade($auserid);
             if ($rgrade === null || $irt === null) {
                 return 0;
-            } else if ($irt->difficulty > $rgrade->theta) {
-                // Incorrect & difficult query.
-                return 5;
-            } else {
-                // Incorrect & easy query.
-                return 7;
             }
+            return self::repeat_delay(false, (float)$irt->difficulty, (float)$rgrade->theta);
         }
+    }
+
+    /**
+     * Delay before the next presentation, also used by session-local pair practice.
+     *
+     * @param bool $correct Whether the answer was correct.
+     * @param float $difficulty Item difficulty.
+     * @param float $theta Ability estimate.
+     * @return int Number of attempts before eligibility.
+     */
+    public static function repeat_delay(bool $correct, float $difficulty, float $theta): int {
+        return $correct ? 10 : ($difficulty > $theta ? 5 : 7);
     }
 
     /**

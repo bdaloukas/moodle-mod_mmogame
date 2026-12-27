@@ -23,6 +23,18 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
         countAll;
         screen;
 
+        /**
+         * Capacity for the responsive card-based gates (the Quiz keeps its own layout).
+         * @param {boolean} perSeatPalettes Whether palettes are displayed in every player card.
+         * @returns {{avatars: number, palettes: number}} Bounded start_sessions request sizes.
+         */
+        gateChoiceCapacity(perSeatPalettes = false) {
+            const count = Math.max(1, Math.min(9, this.countAll || 1));
+            const avatars = [48, 32, 24, 20, 16, 14, 12, 12, 12][count - 1];
+            const palettes = perSeatPalettes && count > 2 ? (count > 4 ? 12 : 16) : 24;
+            return {avatars, palettes};
+        }
+
         gateShowColorPalettes(parent, countY, colorpaletteids, colorpalettes) {
             const left = this.padding;
             const topButton = this.iconSize + 2 * this.padding + Math.round(this.fontSize);
@@ -173,8 +185,7 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
         }
 
         gateCreateScreen() {
-            document.body.textContent = '';
-            this.body = document.getElementsByTagName("body")[0];
+            this.body.textContent = '';
             this.area = undefined;
             this.createArea(0, 0);
 
@@ -521,7 +532,7 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
                     textAlign: 'left',
                 }
             });
-            for (let i = 1; i <= 8; i++) {
+            for (let i = 1; i <= (this.maxSeats ?? 9); i++) {
                 const option = document.createElement("option");
                 option.value = i;
                 option.text = i;
@@ -537,8 +548,7 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
                     this.countY = Math.round(Math.sqrt(this.countAll));
                     this.countX = Math.ceil(this.countAll / this.countY);
 
-                    document.body.textContent = '';
-                    this.body = document.getElementsByTagName("body")[0];
+                    this.body.textContent = '';
                     this.area = undefined;
 
                     this.computeSizes(0);
@@ -554,6 +564,7 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
                     mmogameid: this.mmogameid,
                     kinduser: this.kinduser,
                     user: this.user,
+                    pin: this.pin,
                     countsplit: this.countAll,
                     countpalettes: this.countPalettes,
                     countavatars: this.countXavatars * this.countYavatars,
@@ -562,7 +573,7 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
                 let startSessions = Ajax.call([{
                     methodname: 'mod_mmogame_start_sessions',
                     args: params
-                }]);
+                }], true, this.kinduser !== 'guid');
                 // Handling the response.
                 startSessions[0].done(
                     function(response) {
@@ -606,7 +617,7 @@ define(['mod_mmogame/mmogame', ''], function(MmoGame) {
                     this.user = option.value;
                 }
             } else {
-                this.kinduser = user;
+                this.user = user;
             }
             this.gateSendStartSessions();
         }

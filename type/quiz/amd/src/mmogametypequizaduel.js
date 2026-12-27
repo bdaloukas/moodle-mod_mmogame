@@ -125,7 +125,7 @@ define(['mmogametype_quiz/mmogametypequiz'],
 
             this.button5050 = this.createImageButton(fragment, 'mmogame-quiz-aduel-5050',
                 leftButton, this.areaRect.top + this.areaRect.height, this.iconSize, this.iconSize,
-                'assets/cutred.svg');
+                'type/quiz/assets/cutred.svg');
         } else {
             leftButton = this.padding + (i++) * (this.iconSize + this.padding);
 
@@ -135,7 +135,7 @@ define(['mmogametype_quiz/mmogametypequiz'],
 
             this.button5050 = this.createImageButton(fragment, 'mmogame-quiz-aduel-5050',
                 leftButton, this.padding + nicknameHeight, this.iconSize, this.iconSize,
-                'assets/cutred.svg');
+                'type/quiz/assets/cutred.svg');
         }
         this.buttonHighScore.style.visibility = 'hidden';
         this.buttonHighScore.addEventListener("click", function() {
@@ -152,11 +152,11 @@ define(['mmogametype_quiz/mmogametypequiz'],
         if (this.isVertical) {
             this.buttonSkip = this.createImageButton(fragment, 'mmogame-quiz-aduel-skip',
                 leftButton, this.areaRect.top + this.areaRect.height, this.iconSize, this.iconSize,
-                'assets/skip.svg');
+                'type/quiz/assets/skip.svg');
         } else {
             this.buttonSkip = this.createImageButton(fragment, 'mmogame-quiz-aduel-skip',
                 leftButton, this.padding + nicknameHeight, this.iconSize,
-                this.iconSize, 'assets/skip.svg');
+                this.iconSize, 'type/quiz/assets/skip.svg');
         }
         this.buttonSkip.addEventListener("click", function() {
             this.callSetAnswer(this.TOOLS.skip);
@@ -166,11 +166,11 @@ define(['mmogametype_quiz/mmogametypequiz'],
         if (this.isVertical) {
             this.buttonWizard = this.createImageButton(fragment, 'mmogame-quiz-aduel-wizard',
                 leftButton, this.areaRect.top + this.areaRect.height, this.iconSize, this.iconSize,
-                'assets/wizard.svg');
+                'type/quiz/assets/wizard.svg');
         } else {
             this.buttonWizard = this.createImageButton(fragment, 'mmogame-quiz-aduel-wizard',
                 leftButton, this.padding + nicknameHeight, this.iconSize,
-                this.iconSize, 'assets/wizard.svg');
+                this.iconSize, 'type/quiz/assets/wizard.svg');
         }
         this.buttonWizard.addEventListener("click", function() {
             this.callGetAttempt({'subcommand': this.TOOLS.wizard});
@@ -347,6 +347,7 @@ define(['mmogametype_quiz/mmogametypequiz'],
 
         this.showCorrectAnswerAvatars(json);
         this.createNextButton(this.areaRect.width - this.iconSize - this.padding, this.stripTop);
+        this.showSpecificFeedback(json);
 
         this.showGrade(json);
 
@@ -509,7 +510,7 @@ define(['mmogametype_quiz/mmogametypequiz'],
             let getHighScore = Ajax.call([{
                 methodname: 'mmogametype_quiz_get_highscore',
                 args: params
-            }]);
+            }], true, this.kinduser !== 'guid');
 
             // Handling the response.
             getHighScore[0].done((response) => {
@@ -620,18 +621,18 @@ define(['mmogametype_quiz/mmogametypequiz'],
 <table class="mmogame-table-help">
     <tr>
         <td class="mmogame-td-help-image">
-            <img height="90" src="assets/cutred.svg" alt="" />
+            <img height="90" src="type/quiz/assets/cutred.svg" alt="" />
         </td>
         <td> ${this.getStringT('js_aduel_cut')} </td>
         <td class="mmogame-td-help-image">
-            <img height="90" src="assets/skip.svg" alt="" />
+            <img height="90" src="type/quiz/assets/skip.svg" alt="" />
         </td>
         <td> ${this.getStringT('js_aduel_skip')} </td>
     </tr>
 
     <tr>
         <td class="mmogame-td-help-image">
-            <img height="90" src="assets/wizard.svg" alt="" />
+            <img height="90" src="type/quiz/assets/wizard.svg" alt="" />
         </td>
         <td> ${this.getStringT('js_aduel_wizard')} </td>
         

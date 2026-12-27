@@ -30,13 +30,21 @@ use mod_mmogame\local\mmogame;
 use mod_mmogame\local\database\mmogame_database;
 use stdClass;
 
-/** Identifier the state for "play" */
+/**
+ * Identifier the state for "play"
+ */
 const MMOGAME_QUIZ_STATE_PLAY = 1;
-/** Identifier the button "skip" */
+/**
+ * Identifier the button "skip"
+ */
 const MMOGAME_QUIZ_TOOL_SKIP = 2;
-/** Identifier the button "wizard" */
+/**
+ * Identifier the button "wizard"
+ */
 const MMOGAME_QUIZ_TOOL_WIZARD = 4;
-/** Identifier the button "cut" */
+/**
+ * Identifier the button "cut"
+ */
 const MMOGAME_QUIZ_TOOL_5050 = 8;
 
 /**

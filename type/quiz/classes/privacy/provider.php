@@ -15,84 +15,97 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Privacy Subsystem implementation for mod_mmogametype_quiz.
+ * Quiz privacy metadata and account projections coordinated by the parent activity.
  *
- * @package    mmogametype_quiz
- * @copyright  2024 Vasilis Daloukas
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package mmogametype_quiz
+ * @copyright 2026 Vasilis Daloukas
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mmogametype_quiz\privacy;
-use coding_exception;
+
 use context;
 use core_privacy\local\metadata\collection;
-use core_privacy\local\request\core_userlist_provider;
-use core_privacy\local\request\writer;
 use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\core_userlist_provider;
 use core_privacy\local\request\userlist;
-use dml_exception;
 use mod_mmogame\privacy\mmogametype_provider;
+use mod_mmogame\privacy\provider as game_provider;
 
 /**
- * Privacy class for requesting user data.
- *
- * @package    mmogametype_quiz
- * @copyright  2024 Vasilis Daloukas
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * Quiz subplugin privacy provider.
  */
-class provider implements
-    // This plugin does store personal user data.
-    \core_privacy\local\metadata\provider,
-
-    // This plugin is a subplugin of mmogame and must meet that contract.
-    core_userlist_provider,
-    mmogametype_provider {
+class provider implements \core_privacy\local\metadata\provider, core_userlist_provider, mmogametype_provider {
     /**
-     * Return metadata about this plugin.
+     * Declare stored data; this is not an export allowlist.
      *
-     * @param  collection $collection A list of information to add to.
-     * @return collection Return the collection after adding to it.
+     * @param collection $collection Privacy metadata collection.
      */
     public static function get_metadata(collection $collection): collection {
-
-        $collection->add_database_table('mmogame_quiz_attempts', [
-                'numteam' => 'privacy:metadata:mmogame_quiz_attempt:numteam',
-                'numattempt' => 'privacy:metadata:mmogame_quiz_attempt:numattempt',
-                'queryid' => 'privacy:metadata:mmogame_quiz_attempt:queryid',
-                'useranswerid' => 'privacy:metadata:mmogame_quiz_attempt:useranswerid',
-                'useranswer' => 'privacy:metadata:mmogame_quiz_attempt:useranswer',
-                'iscorrect' => 'privacy:metadata:mmogame_quiz_attempt:iscorrect',
-                'layout' => 'privacy:metadata:mmogame_quiz_attempt:layout',
-                'timestart' => 'privacy:metadata:mmogame_quiz_attempt:timestart',
-                'timeclose' => 'privacy:metadata:mmogame_quiz_attempt:timeclose',
-                'timeanswer' => 'privacy:metadata:mmogame_quiz_attempt:timeanswer',
-                'fraction' => 'privacy:metadata:mmogame_quiz_attempt:fraction',
-            ], 'privacy:metadata:mmogame_quiz_attempts');
-
+        $tables = [
+            'mmogame_quiz_attempts' => [
+                'id', 'mmogameid', 'auserid', 'numgame', 'numteam', 'numattempt', 'numqueryround', 'queryid',
+                'useranswerid', 'useranswer', 'iscorrect', 'layout', 'timestart', 'timeclose', 'timeanswer',
+                'grade', 'theta', 'difficulty', 'tools', 'attemptkey',
+            ],
+        ];
+        foreach ($tables as $table => $fields) {
+            $metadata = [];
+            foreach ($fields as $field) {
+                $metadata[$field] = 'privacy:metadata:storage:' . $table . ':' . $field;
+            }
+            $collection->add_database_table($table, $metadata, 'privacy:metadata:storage:' . $table);
+        }
         return $collection;
     }
 
     /**
-     * Get the list of users who have data within a context.
+     * Parent discovery covers all quiz attempts. Do not generate duplicate approval lists.
+     * Retain the interface for outstanding legacy quiz-only approvals, which must fail closed.
      *
-     * @param   userlist    $userlist   The userlist containing the list of users who have data in this context/plugin combination.
+     * @param userlist $userlist Privacy API user list.
      */
-    public static function get_users_in_context(userlist $userlist) {
+    public static function get_users_in_context(userlist $userlist): void {
+        // Intentionally empty: the owning module discovers the same accounts and erases their dependent rows.
     }
 
+    /**
+     * Internal helper called only by the approved-account projection. No attempt/session key or layout.
+     *
+     * @param int $gameid Activity instance identifier.
+     * @param int $actorid Participant actor identifier.
+     */
+    public static function project_account_attempts(int $gameid, int $actorid): array {
+        global $DB;
+        $fields = ['numgame', 'numattempt', 'numqueryround', 'queryid', 'useranswerid', 'useranswer', 'iscorrect',
+            'timestart', 'timeclose', 'timeanswer', 'grade', 'theta', 'difficulty', 'tools'];
+        $out = [];
+        foreach (
+            $DB->get_records(
+                'mmogame_quiz_attempts',
+                ['mmogameid' => $gameid, 'auserid' => $actorid],
+                'id ASC',
+                'id,' . implode(',', $fields)
+            ) as $row
+        ) {
+            $item = [];
+            foreach ($fields as $field) {
+                $item[$field] = $row->$field;
+            }
+            $out[] = $item;
+        }
+        return $out;
+    }
 
     /**
-     * Export all user data for this plugin.
+     * Old unscoped callback cannot establish the approved account; use the parent provider.
      *
-     * @param context $context
-     * @param int $mmogameid
-     * @param string $model
-     * @param int $auserid
-     * @param int $numgame
-     * @param array $path
-     * information to help with exporting.
-     * @throws coding_exception
-     * @throws dml_exception
+     * @param context $context Moodle context for the operation.
+     * @param int $mmogameid Activity instance identifier.
+     * @param string $model Game model identifier.
+     * @param int $auserid Logical player identifier.
+     * @param int $numgame Game session number.
+     * @param array $path Path to the target file or resource.
      */
     public static function export_type_user_data(
         context $context,
@@ -102,33 +115,34 @@ class provider implements
         int $numgame,
         array $path
     ): void {
-        global $DB;
-
-        $recs = $DB->get_records_select(
-            'mmogame_quiz_attempts',
-            'mmogameid=? AND auserid=? AND numgame=?',
-            [$mmogameid, $auserid, $numgame],
-            'id',
-            'id,numattempt,queryid,useranswerid,useranswer,iscorrect,layout,timestart,timeclose,timeanswer,' .
-            'fraction, score, score2, iscorrect2'
-        );
-        $i = 0;
-        foreach ($recs as $rec) {
-            $newpath = array_merge(
-                $path,
-                [get_string('privacy:metadata:mmogame_quiz_attempts', 'mmogametype_quiz') . (++$i)]
-            );
-            unset($rec->id);
-            writer::with_context($context)->export_data($newpath, $rec);
-        }
+        game_provider::require_privacy_implementation();
     }
 
     /**
-     * Delete multiple users within a single context.
+     * Individual erasure must be coordinated with the parent provider.
      *
-     * @param   approved_userlist    $userlist The approved context and user information to delete information for.
+     * @param approved_userlist $userlist Privacy API user list.
      */
-    public static function delete_data_for_users(approved_userlist $userlist) {
-        // There is nothing to delete.
+    public static function delete_data_for_users(approved_userlist $userlist): void {
+        // The parent coordinates attempt and actor deletion in a single transaction.
+        // A quiz-only approved list does not authorize removal of parent records.
+        global $DB;
+        $context = $userlist->get_context();
+        if ($userlist->get_component() !== 'mmogametype_quiz' || !$context instanceof \core\context\module) {
+            return;
+        }
+        $cm = get_coursemodule_from_id('mmogame', $context->instanceid);
+        if (!$cm) {
+            return;
+        }
+        // A legacy independent list cannot authorize parent erasure. After parent erasure, it is a no-op.
+        foreach ($userlist->get_userids() as $userid) {
+            $sql = "SELECT 1 FROM {mmogame_quiz_attempts} q
+                      JOIN {mmogame_aa_users} a ON a.id = q.auserid AND a.mmogameid = q.mmogameid
+                     WHERE q.mmogameid = ? AND a.instanceid = ? AND a.kind IN (?, ?)";
+            if ($DB->record_exists_sql($sql, [$cm->instance, $userid, 'moodle', 'arguegraph_u'])) {
+                game_provider::require_privacy_implementation();
+            }
+        }
     }
 }

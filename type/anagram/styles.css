@@ -1,0 +1,1365 @@
+/* Anagram Split. Keep the game surface independent of the active course theme. */
+body.mmogame-anagram {
+    --an-space: clamp(6px, 1.2vmin, 16px);
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    font: 16px/1.3 system-ui, sans-serif;
+    color: var(--an-on-bg);
+}
+
+.mmogame-anagram #page-wrapper,
+.mmogame-anagram #page {
+    display: none;
+}
+
+.mmogame-anagram .an-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    overflow: auto;
+    background-color: var(--an-bg);
+}
+
+.mmogame-anagram .an-shell {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--an-space);
+    padding: var(--an-space);
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.mmogame-anagram :is(.an-bar, .an-count, .an-palettes, .an-stats, .an-actions, .an-tiles) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--an-space);
+}
+
+.mmogame-anagram :is(.an-bar, .an-actions, .an-tiles) {
+    flex-wrap: wrap;
+}
+
+.mmogame-anagram .an-bar {
+    padding: 0 0.4em;
+    justify-content: space-between;
+}
+
+.mmogame-anagram .an-title,
+.mmogame-anagram .an-name {
+    font-size: clamp(1.15rem, 3vmin, 1.65rem);
+    color: inherit;
+    font-weight: 750;
+    margin: 0;
+}
+
+.mmogame-anagram .an-root :where(button, select) {
+    background: white;
+    color: #152840;
+    border-radius: 0.65em;
+    border: 1px solid #c7d4e4;
+    font: inherit;
+    font-weight: 650;
+    line-height: 1.2;
+    padding: 0.55em 0.85em;
+    touch-action: manipulation;
+    cursor: pointer;
+}
+
+.mmogame-anagram :is(.an-primary, .an-start) {
+    background: var(--an-accent);
+    color: var(--an-on-accent);
+    font-size: 1.08rem;
+    padding-inline: 1.3em;
+    border: 2px solid currentColor;
+}
+
+.mmogame-anagram .an-root :where(button, select):focus-visible,
+.mmogame-anagram .an-cursor {
+    outline: 3px solid #0a68d2;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 5px white;
+}
+
+.mmogame-anagram .an-root button:not(:disabled):hover {
+    border-color: currentColor;
+    filter: brightness(0.96);
+}
+
+.mmogame-anagram .an-palette {
+    padding: 3px;
+    border-radius: 8px;
+}
+
+.mmogame-anagram .an-palette[aria-pressed="true"] {
+    outline: 2px solid var(--an-on-bg);
+    outline-offset: 2px;
+}
+
+.mmogame-anagram .an-swatches {
+    display: block;
+    width: clamp(34px, 5vw, 75px);
+    height: 32px;
+    border-radius: 5px;
+}
+
+.mmogame-anagram .an-grid {
+    flex: 1;
+    display: grid;
+    gap: var(--an-space);
+    grid-template-columns: repeat(var(--an-cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--an-rows), minmax(280px, 1fr));
+}
+
+.mmogame-anagram .an-panel {
+    container-type: inline-size;
+    position: relative;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: clamp(5px, 1.3vmin, 20px);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    background: #f7faff;
+    border-radius: 17px;
+    color: #142a42;
+    gap: var(--an-space);
+}
+
+.mmogame-anagram .an-gate {
+    justify-content: center;
+}
+
+.mmogame-anagram .an-choices {
+    margin: 0 auto;
+    display: grid;
+    gap: clamp(5px, 1.25cqi, 14px);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(100%, 93vmin, 870px);
+}
+
+.mmogame-anagram .an-many .an-choices {
+    max-width: 49vmin;
+    gap: 5px;
+}
+
+.mmogame-anagram .an-choices:has(> :last-child:nth-child(-n+12)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 41vmin;
+}
+
+.mmogame-anagram .an-choice {
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 6%;
+    border: 2px solid transparent;
+    box-shadow: 0 2px 3px #162c471a;
+}
+
+.mmogame-anagram .an-choice[aria-pressed="true"] {
+    background: var(--an-light);
+    border-color: #203955;
+    box-shadow: inset 0 0 0 2px white;
+}
+
+.mmogame-anagram .an-avatar {
+    display: block;
+    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.mmogame-anagram .an-stats {
+    justify-content: flex-start;
+    font-size: clamp(12px, 3cqi, 18px);
+    gap: clamp(4px, 2cqi, 28px);
+    border-bottom: 1px solid #cfdeed;
+    padding: 0 1.5% var(--an-space);
+}
+
+.mmogame-anagram .an-stats .an-avatar {
+    height: clamp(32px, 10cqi, 66px);
+    width: clamp(32px, 10cqi, 66px);
+}
+
+.mmogame-anagram .an-stats .an-name {
+    margin-right: auto;
+    font-size: 1em;
+}
+
+.mmogame-anagram .an-caption {
+    display: block;
+    color: #465f79;
+    font-size: 0.9em;
+}
+
+.mmogame-anagram .an-value {
+    font-size: 1.22em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mmogame-anagram :is(.an-play, .an-error) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(5px, 1.6cqi, 18px);
+    font-size: clamp(13px, 2.8cqi, 19px);
+}
+
+.mmogame-anagram .an-clue {
+    max-width: 48ch;
+    font-size: clamp(16px, 4.2cqi, 32px);
+    line-height: 1.22;
+    font-weight: 700;
+}
+
+.mmogame-anagram .an-message {
+    margin: 0;
+    max-width: 63ch;
+}
+
+.mmogame-anagram .an-retry {
+    color: #9c3d12;
+    font-weight: 750;
+}
+
+.mmogame-anagram .an-tiles {
+    gap: clamp(4px, 1cqi, 10px);
+    width: 100%;
+    max-width: 1100px;
+}
+
+.mmogame-anagram .an-tile {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    width: 1.54em;
+    height: 1.6em;
+    padding: 0;
+    font-size: clamp(23px, 6.8cqi, 50px);
+    font-weight: 750;
+    border-radius: 0.28em;
+    background: var(--an-accent);
+    color: var(--an-on-accent);
+    border: 1px solid #162c4740;
+    box-shadow: 0 3px #162c4738;
+}
+
+.mmogame-anagram .an-answer button {
+    background: var(--an-bg);
+    color: var(--an-on-bg);
+}
+
+.mmogame-anagram :is(.an-used, .an-empty) {
+    color: transparent;
+    box-shadow: none;
+    border: 2px dashed #afc1d6;
+    background: #e8eff7;
+    cursor: default;
+}
+
+.mmogame-anagram .an-used {
+    opacity: 0.48;
+    border-style: solid;
+}
+
+.mmogame-anagram .an-actions {
+    gap: clamp(3px, 1cqi, 10px);
+    margin-top: 0.45em;
+}
+
+.mmogame-anagram .an-actions button {
+    font-size: clamp(12px, 2.7cqi, 17px);
+    padding: 0.55em 0.6em;
+}
+
+.mmogame-anagram .an-feedback {
+    color: #85451a;
+    max-width: 100%;
+    font-size: 1.3em;
+}
+
+.mmogame-anagram .an-success {
+    color: #136c43;
+}
+
+.mmogame-anagram .an-solution {
+    font-weight: 750;
+    font-size: 1.8em;
+    margin: 0.2em 0;
+}
+
+.mmogame-anagram .an-error {
+    height: 100vh;
+    text-align: center;
+    padding: 1rem;
+}
+
+@container (max-width: 440px) {
+    .mmogame-anagram .an-choices {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-width: 60vmin;
+    }
+
+    .mmogame-anagram .an-stats {
+        gap: 1.5cqi;
+    }
+
+    .mmogame-anagram .an-actions button {
+        min-height: 32px;
+    }
+}
+
+@media (max-width: 800px) {
+    .mmogame-anagram .an-palettes {
+        width: 100%;
+        order: 2;
+    }
+}
+
+/* Individual practice and asynchronous two-player rounds. */
+.mmogame-anagram:is(.an-mode-alone, .an-mode-aduel) .an-shell {
+    max-width: 1280px;
+    margin-inline: auto;
+}
+
+.mmogame-anagram .an-intro {
+    margin: 0 auto 0.4em;
+    max-width: 70ch;
+    font-size: clamp(14px, 2.2vmin, 18px);
+    color: #324e6b;
+}
+
+.mmogame-anagram.an-mode-alone .an-choices,
+.mmogame-anagram.an-mode-aduel .an-choices {
+    max-width: min(81vmin, 775px);
+}
+
+.mmogame-anagram .an-round:not(:empty),
+.mmogame-anagram .an-recent:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.65em 1em;
+    font-size: clamp(14px, 1.8cqi, 19px);
+    border-radius: 12px;
+}
+
+.mmogame-anagram .an-round:not(:empty) {
+    background: #e4eef9;
+}
+
+.mmogame-anagram .an-recent:not(:empty) {
+    order: 4;
+    justify-content: center;
+    border-top: 1px solid #cfdeed;
+    border-radius: 0;
+    color: #435c75;
+    font-size: clamp(13px, 1.6cqi, 17px);
+}
+
+.mmogame-anagram .an-duel-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em 1.1em;
+    flex-wrap: wrap;
+    flex: 1 1 16em;
+    text-align: left;
+}
+
+.mmogame-anagram .an-duel-score {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.mmogame-anagram .an-duel-score .an-avatar {
+    width: 2.2em;
+    height: 2.2em;
+}
+
+.mmogame-anagram .an-round-value {
+    white-space: nowrap;
+    background: #fff;
+    padding: 0.2em 0.55em;
+    border-radius: 9px;
+    font-size: 1.24em;
+}
+
+.mmogame-anagram .an-duel-step,
+.mmogame-anagram .an-score-label {
+    color: #315377;
+}
+
+@container (max-width: 550px) {
+    .mmogame-anagram .an-duel-score,
+    .mmogame-anagram .an-duel-summary {
+        justify-content: center;
+        width: 100%;
+        text-align: center;
+    }
+
+    .mmogame-anagram .an-round:not(:empty) {
+        justify-content: center;
+    }
+}
+
+/* Split Race shares one progress indicator, solution and next-word control. */
+.mmogame-anagram .an-race:not(:empty) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0.45em 1em;
+    border-radius: 12px;
+    background: #f7faff;
+    color: #142a42;
+    gap: 0.5em 2em;
+    font-size: clamp(14px, 2vmin, 18px);
+    text-align: center;
+}
+
+.mmogame-anagram .an-rules {
+    margin: 0;
+    max-width: 100ch;
+}
+
+.mmogame-anagram .an-required {
+    color: #89410c;
+}
+
+.mmogame-anagram .an-race-counter {
+    display: grid;
+    gap: 0.18em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mmogame-anagram .an-race-progress {
+    width: 100%;
+    height: 0.55em;
+    accent-color: #127052;
+}
+
+.mmogame-anagram .an-race .an-solution {
+    font-size: 1.5em;
+    color: #126544;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin: 0;
+}
+
+.mmogame-anagram .an-locked {
+    margin: 0;
+    max-width: 32ch;
+    color: #365272;
+    font-weight: 650;
+}
+
+.mmogame-anagram .an-place {
+    display: grid;
+    place-items: center;
+    width: 1.75em;
+    aspect-ratio: 1;
+    margin: 0 auto 0.35em;
+    border-radius: 50%;
+    background: #ffe189;
+    border: 0.1em solid #bd8413;
+    color: #58360a;
+    font-size: 1.55em;
+    font-weight: 800;
+}
+
+.mmogame-anagram.an-mode-splitrace .an-panel:has(.an-place) {
+    box-shadow: inset 0 0 0 4px #f6c756;
+}
+
+/* Split Coop. The number on a placed tile matches the seat, independently of colour. */
+.mmogame-anagram.an-mode-splitcoop .an-shell {
+    max-width: 1680px;
+    margin-inline: auto;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-unanimity, .an-mode-majority,
+    .an-mode-splitteamrace) .an-title {
+    margin-right: auto;
+}
+
+.mmogame-anagram .an-common {
+    container-type: inline-size;
+    background: #f7faff;
+    color: #142a42;
+    border-radius: 17px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px, 2vmin, 25px);
+    gap: clamp(6px, 1.5vmin, 16px);
+    overflow-wrap: anywhere;
+    flex: 0.8 0 auto;
+}
+
+.mmogame-anagram .an-teamline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.3em;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(14px, 2.2vmin, 20px);
+    color: #365272;
+}
+
+.mmogame-anagram .an-score {
+    border-radius: 20px;
+    background: #d7f4e8;
+    color: #065b43;
+    padding: 0.33em 0.8em;
+}
+
+.mmogame-anagram .an-common .an-clue {
+    max-width: min(60ch, 100%);
+    font-size: clamp(19px, 3.6vmin, 34px);
+}
+
+.mmogame-anagram .an-common .an-solution {
+    font-size: clamp(30px, 6vmin, 65px);
+    white-space: pre-wrap;
+    max-width: 100%;
+}
+
+.mmogame-anagram .an-common .an-result {
+    font-size: clamp(17px, 3vmin, 30px);
+}
+
+.mmogame-anagram .an-common .an-message {
+    font-size: clamp(18px, 3vmin, 26px);
+}
+
+.mmogame-anagram .an-common .an-tiles {
+    margin-block: 0.25em;
+    gap: clamp(4px, 0.7cqi, 10px);
+}
+
+.mmogame-anagram .an-common .an-tile {
+    font-size: clamp(21px, min(6.6cqi, 6vmin), 56px);
+    position: relative;
+}
+
+.mmogame-anagram .an-coop-status {
+    font-weight: 600;
+}
+
+.mmogame-anagram .an-controls {
+    position: relative;
+}
+
+.mmogame-anagram :is(.an-tip, .an-controls) summary {
+    font-weight: 650;
+    cursor: pointer;
+    padding: 0.25em 0.45em;
+}
+
+.mmogame-anagram .an-controls p {
+    margin: 0;
+    width: min(380px, 86vw);
+    background: #142a42;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 1em;
+    right: 0;
+    position: absolute;
+    z-index: 4;
+    border-radius: 12px;
+}
+
+.mmogame-anagram .an-hands[hidden] {
+    display: none;
+}
+
+.mmogame-anagram .an-hands {
+    grid-template-rows: repeat(var(--an-rows), minmax(min-content, 1fr));
+    flex: 1 0 auto;
+}
+
+.mmogame-anagram .an-hands .an-panel {
+    border-top: 6px solid var(--an-seat);
+}
+
+.mmogame-anagram .an-hands .an-stats {
+    color: var(--an-seat);
+    font-size: clamp(15px, 3.8cqi, 23px);
+}
+
+.mmogame-anagram .an-hands .an-stats .an-avatar {
+    height: clamp(34px, min(11cqi, 8vmin), 68px);
+    width: clamp(34px, min(11cqi, 8vmin), 68px);
+}
+
+.mmogame-anagram .an-hands .an-tile {
+    position: relative;
+    font-size: clamp(26px, min(10cqi, 7vmin), 62px);
+}
+
+.mmogame-anagram .an-hands .an-tile:not(.an-used),
+.mmogame-anagram :is(.an-common, .an-side) .an-placed {
+    background: var(--an-seat);
+    color: #fff;
+}
+
+.mmogame-anagram :is(.an-common, .an-side) .an-placed::after,
+.mmogame-anagram .an-hands .an-tile[data-key]:not(.an-used)::after {
+    content: attr(data-seat);
+    position: absolute;
+    bottom: 0.28em;
+    right: 0.38em;
+    font-size: max(10px, 0.29em);
+    line-height: 1;
+    color: #fff;
+}
+
+.mmogame-anagram .an-hands .an-tile[data-key]:not(.an-used)::after {
+    content: attr(data-key);
+    opacity: 0.86;
+}
+
+.mmogame-anagram .an-hands .an-actions button {
+    min-height: 38px;
+    font-size: clamp(13px, 3cqi, 17px);
+}
+
+.mmogame-anagram .an-hands button:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.mmogame-anagram .an-hands .an-vote[aria-pressed="true"] {
+    background: #fdefd0;
+    border-color: #b27819;
+    color: #754305;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="1"] {
+    --an-seat: #175caa;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="2"] {
+    --an-seat: #a63c23;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="3"] {
+    --an-seat: #006d62;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="4"] {
+    --an-seat: #7941a1;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="5"] {
+    --an-seat: #9c2858;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="6"] {
+    --an-seat: #306f2d;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="7"] {
+    --an-seat: #865200;
+}
+
+.mmogame-anagram:is(.an-mode-splitcoop, .an-mode-splitrelay, .an-mode-splitteamrace) [data-seat="8"] {
+    --an-seat: #3c4888;
+}
+
+@media (max-width: 600px) {
+    .mmogame-anagram .an-controls {
+        margin-left: auto;
+    }
+
+    .mmogame-anagram .an-hands .an-tile {
+        font-size: clamp(27px, 9.5cqi, 40px);
+    }
+
+    .mmogame-anagram .an-hands .an-panel {
+        border-top-width: 4px;
+    }
+
+    .mmogame-anagram .an-hands .an-actions {
+        margin-top: 0.1em;
+    }
+
+    .mmogame-anagram .an-common .an-tile {
+        font-size: clamp(18px, 6.7cqi, 32px);
+    }
+}
+
+/* Relay. Only the player holding the turn has an interactive puzzle. */
+.mmogame-anagram.an-mode-splitrelay .an-shell {
+    max-width: 1540px;
+    margin-inline: auto;
+}
+
+.mmogame-anagram .an-relay-stage[hidden],
+.mmogame-anagram .an-relay-stage .an-panel[hidden] {
+    display: none;
+}
+
+.mmogame-anagram .an-relay-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
+    flex: 1 0 auto;
+}
+
+.mmogame-anagram .an-relay-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    color: #142a42;
+    background: #f7faff;
+    border-radius: 17px;
+    padding: clamp(9px, 1.6vmin, 20px);
+    gap: 0.6em 1em;
+}
+
+.mmogame-anagram .an-relay-header .an-teamline {
+    flex-wrap: wrap;
+    gap: 0.55em 1em;
+}
+
+.mmogame-anagram .an-relay-roster {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0;
+    gap: clamp(4px, 0.75vw, 14px);
+    list-style: none;
+}
+
+.mmogame-anagram .an-relay-player {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25em 0.5em;
+    gap: 0.35em;
+    font-weight: 750;
+    font-size: clamp(15px, 2vmin, 23px);
+    color: #365272;
+    background: #e9f0f8;
+    border: 2px solid transparent;
+    border-radius: 12px;
+}
+
+.mmogame-anagram .an-relay-player[aria-current="step"] {
+    background: var(--an-seat);
+    color: #fff;
+    box-shadow: 0 2px 3px #15284035;
+}
+
+.mmogame-anagram .an-relay-player[aria-current="step"]::before {
+    content: "";
+    border-block: 0.32em solid transparent;
+    border-left: 0.48em solid currentColor;
+}
+
+.mmogame-anagram .an-relay-player.an-turn-used {
+    opacity: 0.55;
+}
+
+.mmogame-anagram .an-relay-player .an-avatar {
+    width: clamp(26px, 5vmin, 44px);
+    height: clamp(26px, 5vmin, 44px);
+}
+
+.mmogame-anagram .an-relay-note {
+    width: 100%;
+    margin: 0;
+    color: #614212;
+    background: #fff2d6;
+    padding: 0.4em 0.65em;
+    border-radius: 10px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.mmogame-anagram .an-relay-stage .an-panel {
+    border-top: 6px solid var(--an-seat);
+}
+
+.mmogame-anagram .an-relay-stage .an-stats {
+    color: var(--an-seat);
+    font-size: clamp(16px, 2.9vmin, 26px);
+    flex-wrap: wrap;
+    gap: 0.45em;
+}
+
+.mmogame-anagram .an-relay-stage .an-stats .an-avatar {
+    width: clamp(35px, 6.8vmin, 64px);
+    height: clamp(35px, 6.8vmin, 64px);
+}
+
+.mmogame-anagram .an-relay-last {
+    color: #814008;
+    background: #ffeccc;
+    border-radius: 12px;
+    padding: 0.4em 0.8em;
+    font-size: 0.82em;
+}
+
+.mmogame-anagram .an-relay-stage .an-tiles {
+    gap: clamp(6px, 1vmin, 12px);
+}
+
+.mmogame-anagram .an-relay-stage .an-tile {
+    font-size: clamp(28px, min(8.8cqi, 6.3vmin), 57px);
+}
+
+.mmogame-anagram .an-relay-stage .an-bank .an-tile:not(.an-used),
+.mmogame-anagram .an-relay-stage .an-primary {
+    background: var(--an-seat);
+    color: #fff;
+}
+
+.mmogame-anagram .an-relay-stage .an-answer button {
+    background: #142a42;
+    color: #fff;
+}
+
+.mmogame-anagram .an-relay-stage .an-solution {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.mmogame-anagram .an-relay-stage .an-tile.an-cursor {
+    outline-color: #152840;
+    box-shadow: 0 0 0 4px #fff;
+}
+
+.mmogame-anagram .an-relay-stage .an-actions button {
+    min-height: 40px;
+    font-size: clamp(14px, 2.2vmin, 18px);
+}
+
+.mmogame-anagram .an-relay-stage .an-skip {
+    background: #fff2d6;
+    border-color: #dfb55f;
+    color: #69400a;
+}
+
+@media (max-width: 900px) {
+    .mmogame-anagram .an-relay-header {
+        justify-content: center;
+    }
+
+    .mmogame-anagram .an-relay-player {
+        padding: 0.19em 0.35em;
+    }
+
+    .mmogame-anagram .an-relay-stage .an-play {
+        gap: 12px;
+    }
+
+    .mmogame-anagram .an-relay-stage .an-clue {
+        font-size: clamp(19px, 5.4cqi, 27px);
+    }
+
+    .mmogame-anagram .an-relay-stage .an-message {
+        font-size: 15px;
+    }
+}
+
+/* Voting modes. The last completed ballot stays visible while new proposals are collected. */
+.mmogame-anagram .an-ballot .an-message:empty,
+.mmogame-anagram .an-ballot[hidden] {
+    display: none;
+}
+
+.mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-teamline {
+    flex-wrap: wrap;
+    gap: 0.4em 1.15em;
+}
+
+.mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-race .an-rules,
+.mmogame-anagram .an-discuss {
+    width: 100%;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.mmogame-anagram .an-quorum {
+    color: #173d71;
+    background: #e2eeff;
+    border-radius: 20px;
+    padding: 0.33em 0.8em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mmogame-anagram .an-discuss {
+    color: #854317;
+    font-weight: 650;
+}
+
+.mmogame-anagram .an-ballot .an-stats {
+    font-size: clamp(14px, 3.5cqi, 21px);
+}
+
+.mmogame-anagram .an-previous {
+    background: #ffedc7;
+    color: #62330b;
+    border-radius: 0.6em;
+    padding: 0.3em 0.8em;
+    max-width: 56%;
+    min-width: 0;
+}
+
+.mmogame-anagram .an-previous .an-caption {
+    color: inherit;
+    font-size: 0.78em;
+}
+
+.mmogame-anagram .an-proposal {
+    font-size: 1.15em;
+    white-space: pre-wrap;
+}
+
+.mmogame-anagram .an-root .an-keep {
+    color: #123f70;
+    background: #ddecff;
+    border-color: #9ab8df;
+}
+
+.mmogame-anagram .an-ballot .an-panel:has(.an-locked) {
+    box-shadow: inset 0 0 0 3px #8fb5df;
+}
+
+.mmogame-anagram .an-ballot .an-locked {
+    padding: 1em;
+    font-size: 1.08em;
+}
+
+.mmogame-anagram .an-race.an-vote-final {
+    flex: 1;
+    flex-direction: column;
+    gap: clamp(16px, 4vmin, 42px);
+    overflow-wrap: anywhere;
+}
+
+.mmogame-anagram .an-vote-final .an-solution {
+    font-size: clamp(28px, 6vmin, 56px);
+}
+
+.mmogame-anagram .an-vote-final .an-agreed {
+    margin: 0.6em 0;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+    .mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-controls p {
+        right: auto;
+        left: 0;
+    }
+
+    .mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-controls {
+        margin-left: 0;
+        margin-right: auto;
+    }
+
+    .mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-title {
+        width: 100%;
+    }
+}
+
+/* Short screens with two rows of players. Keep the rack and controls together. */
+.mmogame-anagram .an-ballot.an-many {
+    grid-template-rows: repeat(var(--an-rows), minmax(min-content, 1fr));
+    flex: 1 0 auto;
+}
+
+@media (max-height: 1200px) {
+    .mmogame-anagram .an-ballot.an-many .an-panel {
+        padding: 6px;
+        gap: 4px;
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-stats {
+        padding-bottom: 4px;
+        font-size: clamp(14px, min(3.5cqi, 2.08vh), 21px);
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-avatar {
+        width: clamp(32px, min(10cqi, 6.35vh), 66px);
+        height: clamp(32px, min(10cqi, 6.35vh), 66px);
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-play {
+        gap: 4px;
+        font-size: clamp(13px, min(2.8cqi, 2vh), 19px);
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-clue {
+        font-size: clamp(16px, min(4.2cqi, 2.55vh), 32px);
+        max-width: 100%;
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-tiles {
+        gap: 3px;
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-tile {
+        font-size: clamp(20px, min(7.3cqi, 3.55vh), 38px);
+        width: 1.48em;
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-actions {
+        margin-top: 2px;
+    }
+
+    .mmogame-anagram .an-ballot.an-many .an-actions button {
+        font-size: clamp(12px, min(2.7cqi, 1.94vh), 17px);
+        padding-inline: 0.45em;
+    }
+}
+
+@media (max-width: 430px) {
+    .mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-race {
+        padding-inline: 0.5em;
+        row-gap: 0.25em;
+    }
+
+    .mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-teamline {
+        gap: 0.2em 0.45em;
+        font-size: clamp(13px, 3.55vw, 14px);
+    }
+
+    .mmogame-anagram:is(.an-mode-unanimity, .an-mode-majority) .an-teamline :is(.an-score, .an-quorum),
+    .mmogame-anagram .an-ballot .an-previous {
+        padding: 0.2em 0.5em;
+    }
+
+    .mmogame-anagram .an-ballot .an-stats {
+        padding-bottom: 4px;
+    }
+
+    .mmogame-anagram .an-ballot .an-tile {
+        font-size: clamp(20px, 6.1cqi, 23px);
+    }
+
+    .mmogame-anagram .an-ballot .an-panel,
+    .mmogame-anagram .an-ballot .an-play {
+        gap: 4px;
+    }
+
+    .mmogame-anagram .an-ballot .an-actions {
+        margin-top: 0;
+    }
+}
+
+/* Team race. The two sides keep their column when either team finishes first. */
+.mmogame-anagram.an-mode-splitteamrace [data-side="0"] {
+    --an-team: #174e97;
+    --an-tint: #e2efff;
+}
+
+.mmogame-anagram.an-mode-splitteamrace [data-side="1"] {
+    --an-team: #923710;
+    --an-tint: #ffebd9;
+}
+
+.mmogame-anagram .an-gate[data-side] {
+    border-top: 5px solid var(--an-team);
+}
+
+.mmogame-anagram .an-team-tag {
+    display: inline-block;
+    padding: 0.21em 0.6em;
+    border-radius: 1em;
+    margin-inline-start: 0.55em;
+    background: var(--an-tint);
+    color: var(--an-team);
+    font-size: 0.76em;
+}
+
+.mmogame-anagram .an-team-prompt .an-clue {
+    max-width: 62ch;
+    font-size: clamp(17px, 2.8vmin, 29px);
+    overflow-wrap: anywhere;
+}
+
+.mmogame-anagram .an-team-prompt .an-tip {
+    max-width: 65ch;
+    overflow-wrap: anywhere;
+}
+
+.mmogame-anagram .an-team-prompt .an-word-number,
+.mmogame-anagram .an-leading {
+    background: #e5eef9;
+    color: #1b436b;
+    border-radius: 1.5em;
+    padding: 0.35em 0.85em;
+}
+
+.mmogame-anagram .an-dual {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--an-space);
+}
+
+.mmogame-anagram .an-side {
+    container-type: inline-size;
+    background: var(--an-tint);
+    color: var(--an-team);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    border-radius: 16px;
+    gap: var(--an-space);
+    padding: 0 var(--an-space) var(--an-space);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mmogame-anagram .an-side-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.2em 0.9em;
+    background: var(--an-team);
+    color: #fff;
+    padding: 0.5em 0.8em;
+    margin-inline: calc(-1 * var(--an-space));
+    border-radius: 16px 16px 0 0;
+    font-size: clamp(14px, 2.45cqi, 20px);
+}
+
+.mmogame-anagram .an-side-name {
+    font-size: 1.28em;
+    color: inherit;
+    margin: 0;
+    font-weight: 750;
+}
+
+.mmogame-anagram .an-side-score {
+    margin-inline-start: auto;
+    background: #fff;
+    color: var(--an-team);
+    border-radius: 1em;
+    padding: 0.28em 0.75em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mmogame-anagram .an-side .an-answer {
+    gap: clamp(3px, 0.7cqi, 7px);
+    margin: auto;
+    padding-top: 0.5em;
+}
+
+.mmogame-anagram .an-side .an-answer .an-tile {
+    position: relative;
+    font-size: clamp(20px, min(5.4cqi, 4.7vh), 45px);
+}
+
+.mmogame-anagram .an-side .an-empty {
+    background: #ffffffc9;
+    border-color: var(--an-team);
+}
+
+.mmogame-anagram .an-side-racks {
+    display: grid;
+    gap: var(--an-space);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(min-content, 1fr);
+}
+
+.mmogame-anagram .an-side-racks .an-panel {
+    padding: clamp(6px, 1vmin, 12px);
+    gap: 6px;
+    background: #fff;
+    border-radius: 11px;
+}
+
+.mmogame-anagram .an-side-racks .an-panel:nth-child(3):last-child {
+    grid-column: 1 / -1;
+}
+
+.mmogame-anagram .an-side-racks .an-stats {
+    padding-bottom: 5px;
+    gap: 0.38em;
+    font-size: clamp(14px, min(5.2cqi, 2.35vh), 21px);
+}
+
+.mmogame-anagram .an-side-racks .an-play {
+    gap: clamp(6px, 1.2vh, 12px);
+    justify-content: center;
+}
+
+.mmogame-anagram .an-side-racks .an-bank {
+    gap: clamp(5px, 1.45cqi, 10px);
+}
+
+.mmogame-anagram .an-side-racks .an-tile {
+    font-size: clamp(21px, min(9.4cqi, 4.5vh), 46px);
+}
+
+.mmogame-anagram .an-side-racks .an-actions {
+    margin-top: 0.1em;
+}
+
+.mmogame-anagram .an-side-racks .an-actions button {
+    min-height: 34px;
+    padding: 0.42em 0.58em;
+    font-size: clamp(13px, min(4.6cqi, 2vh), 16px);
+}
+
+.mmogame-anagram .an-side-done :is(.an-answer, .an-side-racks) {
+    display: none;
+}
+
+.mmogame-anagram .an-side-done .an-coop-status,
+.mmogame-anagram .an-team-final .an-feedback {
+    margin: auto;
+    padding: 1em;
+    font-size: clamp(18px, 3.65cqi, 32px);
+    max-width: 30ch;
+    line-height: 1.45;
+}
+
+.mmogame-anagram .an-team-answer {
+    font-weight: 750;
+    margin-top: 0.25em;
+    font-size: clamp(22px, 6.5cqi, 54px);
+    white-space: pre-wrap;
+}
+
+/* Short racks leave more room for touch controls when a team has two players. */
+@media (min-width: 1040px) and (min-height: 660px) {
+    .mmogame-anagram .an-side-racks:not(:has(> :nth-child(3))) .an-stats {
+        font-size: clamp(16px, 6cqi, 23px);
+        padding-block: 0.3em 0.6em;
+    }
+
+    .mmogame-anagram .an-side-racks:not(:has(> :nth-child(3))) .an-avatar {
+        width: clamp(42px, 16cqi, 62px);
+        height: clamp(42px, 16cqi, 62px);
+    }
+
+    .mmogame-anagram .an-side-racks:not(:has(> :nth-child(3))) .an-tile {
+        font-size: clamp(26px, 12.5cqi, 54px);
+    }
+
+    .mmogame-anagram .an-side-racks:not(:has(> :nth-child(3))) .an-play {
+        gap: 1.5em;
+    }
+}
+
+@media (min-width: 551px) and (max-width: 749px), (max-width: 359px) {
+    .mmogame-anagram .an-side-racks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 940px) {
+    .mmogame-anagram .an-side-seats {
+        order: 2;
+        width: 100%;
+        text-align: left;
+    }
+}
+
+@media (max-width: 550px) {
+    .mmogame-anagram .an-dual {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mmogame-anagram.an-mode-splitteamrace .an-title {
+        width: 100%;
+    }
+
+    .mmogame-anagram.an-mode-splitteamrace .an-controls p {
+        right: 0;
+    }
+
+    .mmogame-anagram .an-side .an-answer .an-tile {
+        font-size: 20px;
+        min-height: 35px;
+    }
+}
+
+@container (max-width: 200px) {
+    .mmogame-anagram .an-side-racks .an-stats {
+        gap: 4px;
+        padding-inline: 0;
+        font-size: 13px;
+    }
+
+    .mmogame-anagram .an-side-racks .an-stats .an-avatar {
+        width: 26px;
+        height: 26px;
+    }
+
+    .mmogame-anagram .an-side-racks .an-bank {
+        gap: 4px;
+    }
+
+    .mmogame-anagram .an-side-racks .an-tile {
+        width: 1.55em;
+        font-size: 21px;
+    }
+
+    .mmogame-anagram .an-side-racks .an-actions button {
+        width: 100%;
+        padding-inline: 2px;
+    }
+}
+
+/* Full-width avatar and colour chooser; never changes the game panels. */
+.mmogame-anagram .an-root .an-shell:has(.an-gate) {
+    max-width: none;
+    width: 100%;
+}
+.mmogame-anagram .an-shell:has(.an-gate) .an-bar {
+    gap: 6px 12px;
+}
+.mmogame-anagram .an-shell:has(.an-gate) .an-palettes {
+    flex: 1 0 100%;
+    order: 2;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+}
+.mmogame-anagram .an-shell:has(.an-gate) .an-swatches {
+    width: clamp(42px, 4vw, 72px);
+    height: 26px;
+}
+.mmogame-anagram .an-grid:has(.an-gate) {
+    grid-template-rows: repeat(var(--an-rows), minmax(min-content, 1fr));
+}
+.mmogame-anagram .an-grid .an-gate {
+    padding: clamp(6px, 1vw, 15px);
+    gap: 6px;
+}
+.mmogame-anagram .an-grid .an-gate .an-choices {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(40px, 6.4cqw, 88px)), 1fr));
+    gap: clamp(4px, .7cqw, 10px);
+}
+.mmogame-anagram .an-gate .an-choice {
+    width: 100%;
+    padding: 5%;
+}

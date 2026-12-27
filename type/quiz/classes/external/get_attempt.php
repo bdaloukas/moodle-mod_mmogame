@@ -21,6 +21,7 @@
  * @copyright 2024 Vasilis Daloukas
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mmogametype_quiz\external;
 
 use coding_exception;
@@ -31,6 +32,7 @@ use core_external\restricted_context_exception;
 use dml_exception;
 use invalid_parameter_exception;
 use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\legacy_access;
 use mod_mmogame\local\mmogame;
 use required_capability_exception;
 
@@ -109,43 +111,47 @@ class get_attempt extends external_api {
 
         $ret = [];
 
-        $db = new mmogame_database_moodle();
-        $auser = mmogame::get_auser_from_sessionkey($db, $sessionkey);
-        if ($auser === null) {
-            return self::error('no_user');
-        }
-        $mmogameid = $auser->mmogameid;
+        return legacy_access::with_session_lock(
+            $sessionkey,
+            static function ($auser) use ($nickname, $avatarid, $colorpaletteid, $subcommand, $ret): string {
+                $db = new mmogame_database_moodle();
+                legacy_access::require_actor($auser);
+                $mmogameid = $auser->mmogameid;
 
-        // From this point on, mmogameid/auserid are trusted only from the validated session.
-        $mmogame = mmogame::create($db, $mmogameid);
-        $mmogame->login_user($auser);
+                // From this point on, mmogameid/auserid are trusted only from the validated session.
+                legacy_access::require_type($mmogameid, 'quiz');
+                $mmogame = mmogame::create($db, $mmogameid);
+                $mmogame->login_user($auser);
 
-        // No selection of avatar and colorpalettes yet.
-        $rgrade = $mmogame->get_rgrade($auser->id, true);
-        if ($rgrade === null) {
-            return self::error('no_rgrade');
-        }
+                // No selection of avatar and colorpalettes yet.
+                $rgrade = $mmogame->get_rgrade($auser->id, true);
+                if ($rgrade === null) {
+                    return self::error('no_rgrade');
+                }
 
-        if ($nickname !== '' && $avatarid > 0 && $colorpaletteid > 0) {
-            $rgrade->nickname = mb_substr($nickname, 0, 50);
-            $rgrade->avatarid = $avatarid;
-            $rgrade->colorpaletteid = $colorpaletteid;
-            $mmogame->get_db()->update_record(
-                'mmogame_aa_grades',
-                [
-                    'id' => $rgrade->id, 'nickname' => $rgrade->nickname,
-                    'avatarid' => $rgrade->avatarid, 'colorpaletteid' => $rgrade->colorpaletteid,
-                ]
-            );
-        }
-        if (0 !== $mmogame->get_state()) {
-            $attempt = $mmogame->get_attempt();
-        } else {
-            $attempt = false;
-        }
+                if ($nickname !== '' && $avatarid > 0 && $colorpaletteid > 0) {
+                    $rgrade->nickname = mb_substr($nickname, 0, 50);
+                    $rgrade->avatarid = $avatarid;
+                    $rgrade->colorpaletteid = $colorpaletteid;
+                    $mmogame->get_db()->update_record(
+                        'mmogame_aa_grades',
+                        [
+                            'id' => $rgrade->id, 'nickname' => $rgrade->nickname,
+                            'avatarid' => $rgrade->avatarid, 'colorpaletteid' => $rgrade->colorpaletteid,
+                        ]
+                    );
+                }
+                if (0 !== $mmogame->get_state()) {
+                    $attempt = $mmogame->get_attempt();
+                } else {
+                    $attempt = false;
+                }
 
-        $mmogame->append_json($ret, $attempt !== false ? $attempt : null, $subcommand);
-        return json_encode($ret);
+                $mmogame->append_json($ret, $attempt !== false ? $attempt : null, $subcommand);
+                return json_encode($ret);
+            },
+            self::error('no_user')
+        );
     }
 
     /**

@@ -1,0 +1,262 @@
+# Release validation — 2026122701
+
+## Current release candidate (2026122701) — automated validation complete
+
+Parent 2026122701, Quiz and Snakes 2026122604; six other types 2026122601.
+The consolidated privacy inventory and its independent field-count assertion
+now include the configuration field (218 fields), and the Snakes typed
+response fixture uses only integer conditions to retrieve/update answers.
+The 29 Moodle-CS formatting errors and two language-order warnings from
+2026122606 have been addressed. No assessment, scoring or schema changes.
+
+Validation date: 27 December 2026. Native environment: Moodle 5.3.2+
+(build 20261215), PHP 8.4.15, mysqli 9.1.0, Windows NT 10.0 AMD64,
+PHPUnit 11.5.56, Node.js v26.15.1.
+
+| Check | Observed outcome |
+| --- | --- |
+| Version, exact icon/form bytes, Quiz relocation layout and selected PHP syntax preflight | Passed |
+| Moodle upgrade and isolated PHPUnit / Behat preparation | Successful; core OpenSSL key-export warning during PHPUnit setup did not prevent completion |
+| Focused PHPUnit | 2/2 tests, 1,067 assertions |
+| Full PHPUnit | 437/437 tests, 33,157 assertions; 22m 46.537s |
+| Node | 48/48 checks, native and packaging environment |
+| Moodle-CS | Exit 0; timing and memory summary only; zero reported findings |
+| Anagram Behat smoke | 1/1 scenario, 18/18 steps; 2m 17.33s |
+| Full Behat | 75/78 scenarios passed; 867 steps passed, 46 skipped; 36m 16.80s |
+| ArgueGraph targeted retry | 1/1 scenario, 11/11 steps; 1m 53.36s |
+| PWN targeted retry | 1/1 scenario, 17/17 steps; 1m 10.79s |
+| Distinct Behat coverage across runs | 78/78 scenarios and 913/913 steps passed |
+
+The full Behat run recorded three failed BeforeStep hooks, each with a
+Windows Moodle-core file-cache rename access-denied warning (code 5).
+The Anagram player scenario had already passed the smoke test; the
+interrupted ArgueGraph flexible-session and PWN next-turn scenarios passed
+targeted retries on the same installed build. The Windows runner correctly
+recorded combined exit 1 for the original full invocation, not exit 0.
+The combined evidence is successful coverage, not an uninterrupted
+all-green full-suite run. The exact underlying file-lock/access condition
+on Windows has not been independently diagnosed.
+
+Evidence retained privately by the maintainer: versioned summary, preflight,
+init, focused/full PHPUnit, Moodle-CS, Node, Behat init/smoke/full logs,
+plus retry_arguegraph.txt and retry_pwn.txt. Raw logs are not in the
+public package.
+
+Only documentation was updated after this validation. All executable
+files, tests, media, schema and version metadata in the documentation-only
+package are byte-for-byte identical to the validated build. Alpha maturity,
+manual acceptance and pre-submission media rights checks remain unchanged.
+
+The accompanying Windows runner first checks the two previously unsuccessful
+PHPUnit tests and uses an Anagram smoke scenario before running the full
+Behat suite. If either initial check fails, its full suite is not launched.
+
+## Previous candidate (2026122606)
+
+Parent version 2026122606; Quiz and Snakes remain 2026122604, and the other
+six subplugins remain 2026122601. The default feedback setting remains Yes
+for new activities. Two ArgueGraph test assertions were reformatted in
+response to the six native Moodle-CS findings from 2026122603 (no logical
+change); the associated Windows runner also corrects the summary log's
+redirection of numeric statuses. No additional database or gameplay changes.
+All 48 local Node checks passed. Native Moodle validation remains pending:
+437 PHPUnit tests, 78 Behat scenarios and a clean Moodle-CS run are expected.
+Native run on 27 December 2026: version and PHP syntax preflight passed;
+Moodle and both test initializers exited 0. Native Node v26.15.1: 48/48.
+PHPUnit 437 tests, 32,100 assertions, 1 error (Snakes test fixture comparing
+a text column in a DML condition) and 1 failure (stale consolidated privacy
+inventory), so 435 tests without error/failure. Moodle-CS reported 29
+formatting errors and 2 language-order warnings, all fixable. Behat
+reported all 78 scenarios and 913 steps skipped: BeforeSuite warnings
+about missing cache/temp files, a wait for another test execution, and
+BeforeScenario missing default cache configuration errors. This indicates
+a test environment problem, not completed scenario coverage; the precise
+cause is unverified. Do not run overlapping test processes against the same
+isolated test data. Recreate the isolated Behat environment if needed (only
+after confirming the test database/dataroot are separate from live data).
+The native runner correctly recorded the stage statuses and combined exit 1.
+
+## Previous candidate (2026122605)
+
+Parent version 2026122605; Quiz and Snakes remain 2026122604, and the other
+six subplugins remain 2026122601. New activities default to Yes for
+answer-specific feedback in both the form and the database. Upgrading
+changes the database default without changing existing activity records.
+Activities predating 2026122604 and legacy backups lacking the setting
+retain No. The existing settings backup regression now verifies the new
+default, explicit opt-out and legacy fallback.
+
+48 local Node checks passed. Expected native coverage: 437 PHPUnit tests
+and 78 Behat scenarios. PHP CLI and a native Moodle/Behat environment are
+unavailable here, so native syntax, upgrade, Moodle-CS and acceptance
+checks remain pending.
+
+## Previous candidate (2026122604)
+
+Parent, Quiz and Snakes are version 2026122604. Other six subplugins remain
+2026122601. New activity setting defaults to off and is included in settings
+backup/restore. Upgrade adds one integer configuration field. The Moodle
+display name is Octopus Learning Games; component ID and access routes are
+unchanged. No question-bank feedback is sent ahead of the normal online
+review barrier. Offline Snakes exports the authorised choice explanations
+with its offline deck when enabled.
+
+48 Node checks passed locally (42 existing + 6 feedback checks, including
+source and served AMD files). PHP CLI and a working browser/Moodle test
+installation are unavailable here. Expected: 437 PHPUnit tests and 78 Behat
+scenarios; Moodle-CS and native syntax/upgrade/backup/visual acceptance remain
+pending. Do not treat this candidate as a validated production release.
+
+## Previous candidate (2026122603)
+
+Parent and Quiz are version 2026122603; the other seven subplugins remain 2026122601. The five ArgueGraph pages moved into `type/quiz/` in candidate 2026122602. This candidate completes the presentation layout with the ArgueGraph AMD source/build, Quiz output renderer, four aid SVGs, dedicated CSS and reorganised test fixtures. The common gate and GUID AJAX routes, event classes, game rules, permissions and database schema are unchanged. Existing direct bookmarks to the old root pages need updating. Replace the module directory rather than merging files; keep the old code backup outside the web root.
+
+All 42 local Node.js checks passed: the 37 previous gate/Split checks plus five relocation checks covering Quiz file paths, stylesheet registration, both ArgueGraph AMD versions and GUID transport, and all 12 affected aid references in source and build. The two affected source maps were updated to match the changed source/build URLs. The four moved SVGs and the other media are byte-for-byte identical. Native test logs for 2026122603 were received on 26 December 2026.
+The installed versions and selected PHP syntax checks passed, and the
+Moodle upgrade and isolated PHPUnit/Behat environment initialization
+completed. PHPUnit passed 433/433 tests (32,980 assertions; 3h47m58s).
+Behat reported 78 scenarios: 77 passed, 1 failed, 895 steps passed and
+18 skipped; the Anagram player scenario was interrupted by a Windows
+file-cache rename access-denied error (code 5) in a Moodle BeforeStep hook.
+The underlying cause of the original request error, if any, is not
+established by that log. The interrupted scenario still needs a successful
+run. Moodle-CS reported six fixable formatting violations in the two
+ArgueGraph audit assertions (lines 937–938 and 948–949); those were addressed
+in 2026122606. The PHPUnit initializer emitted an OpenSSL key-export warning
+but completed. Node was missing from PATH on the native machine, so the 42
+checks were run locally in the packaging environment, not on Windows.
+The runner summary did not retain all numeric statuses; the individual
+logs supply the evidence above.
+
+## Previous release baseline (2026122601)
+
+### Scope and reproducible evidence
+
+Baseline validation date: 26 December 2026. Baseline package contains the eight real game
+types and no Contract Check fixture. The public release label and parent
+build are 2026122601; Quiz remains at its independently built version
+2026122600. Maturity remains Alpha.
+
+Native environment: Moodle 5.3.2+ (build 20261215), PHP 8.4.15, mysqli
+9.1.0, Windows NT 10.0 AMD64 and PHPUnit 11.5.56.
+
+| Check | Observed outcome |
+| --- | --- |
+| Installed version / static icon and form preflight | Correct parent version/release and expected icon/form bytes |
+| Upgrade | Parent and all eight subplugins installed/upgraded successfully |
+| PHPUnit | 432/432 tests, 32,929 assertions; 33m 20s |
+| Moodle-CS | Timing/memory summary only; no reported findings |
+| Full Behat | 76/77 scenarios passed; 895 steps total (882 passed, 13 skipped); 40m 17s |
+| Targeted Quiz gate Behat retry | 5/5 scenarios and 69/69 steps passed; 5m 28s |
+| Nine-seat Quiz Split | Passed in the full Behat run and retry |
+| Node JavaScript | 37/37 mock-DOM/routing/render/selection checks passed in packaging environment; not repeated on Windows because Node was absent from PATH |
+| Manual check | Maintainer confirmed the enlarged choice screen worked after purging caches |
+
+The one unsuccessful full-run Behat scenario (Quiz Alone GUID) was
+interrupted in a BeforeStep hook by Moodle core's Windows file-cache rename
+failure (access denied, code 5). It passed in the five-scenario retry.
+Together the runs cover all 77 successful scenarios; this is not a claim
+that a single uninterrupted 77/77 run occurred. The earlier attempt to select
+a feature by path and line matched no scenarios and provided no test evidence.
+
+PHPUnit environment installation completed despite a core OpenSSL key-export
+warning. The Behat environment installation completed. The runner's combined
+summary was incomplete; the actual individual test logs are the evidence.
+The optional real-Chromium choice-layout script has not run in the packaging
+environment because its Chromium binary was unavailable.
+
+The 2026122601 documentation-only package was compared file by file with the tested
+deployment archive. PHP, JavaScript sources and builds, source maps, styles,
+XML, JSON, feature files, test code, GIFT samples, language files, license,
+media and version metadata are retained byte-for-byte. The updated
+documentation and removed historical development documents in 2026122601 did not require a
+database upgrade or a new numerical build. Historical originals are
+preserved in a separate maintainer archive, not in the installation ZIP.
+
+## Avatar and palette chooser
+
+Request sizes for the responsive card-based gates (subject to installed
+catalogue and existing seat limits):
+
+| Seats | Avatars per seat | Shared palettes | Per-seat palettes |
+| ---: | ---: | ---: | ---: |
+| 1 | 48 | 24 | 24 |
+| 2 | 32 | 24 | 24 |
+| 3 | 24 | 24 | 16 |
+| 4 | 20 | 24 | 16 |
+| 5 | 16 | 24 | 12 |
+| 6 | 14 | 24 | 12 |
+| 7–9 | 12 | 24 | 12 |
+
+Anagram, Crossword and Hangman use the shared palette chooser. PWN, Snakes,
+Syllable and WordSearch show the available per-seat palettes plus their
+existing default colour. Quiz uses its own full-window chooser. Hangman
+remains limited to one or two seats in Alone/ADuel and one in Step.
+Other shared and competitive modes use their existing seat constraints.
+Vertical scrolling is available on small displays.
+
+## Supported workflow and exclusions
+
+| Capability | Reviewed scope |
+| --- | --- |
+| Settings-only backup, format 1 | Supported settings for all eight games; no participant history |
+| Participant backup, format 3 | Quiz with Moodle-account admission in a disabled activity: Alone, ADuel, Split (heuristic and IRT), terminal Majority/Unanimity (heuristic); Anagram, Crossword, Hangman, Snakes, Syllable, WordSearch Alone (heuristic and online IRT); bank-free PWN Alone, Step, Marathon, Puzzle, Sprint (heuristic) |
+| Account-linked personal summary export/approved erasure | Reviewed Quiz solo/paired/unused voting registrations and the documented private participant configurations of the other seven games; reject shared, active, ambiguous or unsupported scopes |
+| Whole-context erasure | Reviewed disabled activities, including validated terminal voting and ArgueGraph; no global GUID registry or external copies |
+| Report history format 2 | Explicitly enabled isolated offline ArgueGraph report transport; not full participant/session restoration |
+| IRT | Stored calibration preserved during approved personal erasure; supported saved reports remain subject to prior independent validation; no automatic recalculation |
+| Provider contracts | Eight installed types; installed PHP is trusted code, not sandboxed |
+
+See [type architecture](type_architecture.md) for the detailed contracts and historical implementation boundaries. Unsupported data must fail closed instead of silently being dropped.
+No full GUID participant restoration, shared-station individual erasure,
+complete historical move replay, stable-release certification or classroom
+pilot is claimed. Shared-station data attribution needs a separate policy.
+These tests do not establish GDPR compliance or complete security assurance.
+
+## Running the tests
+
+Use only a separate disposable Moodle site, with its own PHPUnit and Behat
+databases and dataroots. Never initialise tests on a production database.
+After installing/upgrading, purge caches and initialise PHPUnit and Behat
+using Moodle's CLI tools. The experimental collaboration flags are enabled
+only in the isolated test environment where required by these test cases.
+
+From the Moodle project root, with the appropriate PHP, Composer dependencies
+and test configuration already in place:
+
+```sh
+php vendor/bin/phpunit --testsuite mod_mmogame_testsuite,mmogametype_anagram_testsuite,mmogametype_crossword_testsuite,mmogametype_hangman_testsuite,mmogametype_pwn_testsuite,mmogametype_quiz_testsuite,mmogametype_snakes_testsuite,mmogametype_syllable_testsuite,mmogametype_wordsearch_testsuite --display-warnings --display-phpunit-deprecations --display-deprecations
+php vendor/bin/behat --config "/path/to/behatrun/behat/behat.yml" --tags=@mod_mmogame --format=pretty
+php vendor/bin/behat --config "/path/to/behatrun/behat/behat.yml" --tags=@mmogame_quiz_gate --format=pretty
+```
+
+With a Moodle-CS installation, run its PHPCS with `--standard=moodle` and
+the branch appropriate for the Moodle installation against
+`public/mod/mmogame`. From the module directory, optional Node.js
+regressions:
+
+```sh
+node tests/js/quiz_gate_regression.cjs
+node tests/js/split_nine_regression.cjs
+node tests/js/quiz_relocation_regression.cjs
+node tests/js/specific_feedback_regression.cjs
+```
+
+The optional `tests/js/gate_layout_browser.cjs` requires Playwright and
+Chromium (or set `CHROMIUM_PATH` to an installed executable); it uses mocked
+admission responses and does not replace Moodle Behat tests.
+
+## Remaining acceptance and submission checks
+
+- Complete the [manual acceptance checklist](manual_acceptance_el.md),
+  including fresh install, upgrade from previous supported versions,
+  uninstall on disposable data, genuine concurrent game sessions,
+  keyboard/gamepad/mobile accessibility, interruption/recovery and
+  data-handling boundaries across the installed games.
+- Confirm compatibility on additional supported database engines and
+  environments before making claims beyond the tested site.
+- Confirm the redistribution permissions of all media, especially the
+  two MP3 feedback sounds; see [media credits](media_credits.md).
+- Retain Alpha maturity. No full classroom pilot, full real concurrent-game
+  load test, stable-release certification, complete security certification
+  or comprehensive GDPR compliance claim is made.

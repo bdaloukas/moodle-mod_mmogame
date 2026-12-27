@@ -21,7 +21,9 @@
  * @copyright  2024 Vasilis Daloukas
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mod_mmogame\local\qbank;
+
 use coding_exception;
 use dml_exception;
 use mod_mmogame;
@@ -32,7 +34,9 @@ use stdClass;
  * Provides shared question attempt, grade and statistics helpers.
  */
 abstract class mmogame_qbank {
-    /** @var mmogame: the object mmogame that is connected to the question bank. */
+    /**
+     * @var mmogame: the object mmogame that is connected to the question bank.
+     */
     protected mmogame $mmogame;
 
     /**
@@ -64,7 +68,7 @@ abstract class mmogame_qbank {
             $numattempt
         );
 
-        if (0 === count($queries) ) {
+        if (0 === count($queries)) {
             return null;
         }
 
@@ -172,12 +176,12 @@ abstract class mmogame_qbank {
         if ($rec !== null) {
             $a = ['id' => $rec->id];
             $a['countused'] = $rec->countused + 1;
-            if ($iscorrect && 0 === $rec->serialcorrects ) {
+            if ($iscorrect && 0 === $rec->serialcorrects) {
                 $rec->serialcorrects = 1;
                 $addcountmastered = 1;
             } else if ($iscorrect && $rec->serialcorrects > 0) {
                 $rec->serialcorrects = $rec->serialcorrects + 1;
-            } else if (0 === $iscorrect ) {
+            } else if (0 === $iscorrect) {
                 if ($rec->serialcorrects > 0) {
                     $addcountmastered = -1;
                 }

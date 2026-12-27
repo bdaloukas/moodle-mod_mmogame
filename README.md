@@ -1,39 +1,136 @@
-mmoGame module for Moodle
-Copyright (C) 2024 by Vasilis Daloukas (https://scholar.google.com/citations?user=jFFbeLsAAAAJ&hl=el)
+# Octopus Learning Games for Moodle
 
-This program is free software; you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 3 of the License, or
-(at your option) any later version.
+**Component:** `mod_mmogame` · **Release:** `2026122701` · **Maturity:** Alpha
 
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details:
+Octopus Learning Games is a Moodle activity for game-based practice. Teachers
+create educational games from their Moodle question banks, manage play and
+review progress. Students can play individually or, where the selected mode
+supports it, compete or cooperate on a shared screen.
 
-http: www.gnu.org/copyleft/gpl.html
+## Games included
 
-mmoGame module for Moodle
-===============================================================================
-Created by: Vasilis Daloukas (https://scholar.google.com/citations?user=jFFbeLsAAAAJ)
+| Game | Activity | Question source |
+| --- | --- | --- |
+| [Anagram](type/anagram/README.md) | Rearrange letters to find a word | Short answer |
+| [Crossword](type/crossword/README.md) | Complete a crossword using clues | Short answer |
+| [Hangman](type/hangman/README.md) | Guess letters to discover a word | Short answer |
+| [PWN](type/pwn/README.md) | Mental addition using falling number tiles | No question bank required |
+| [Quiz](type/quiz/README.md) | Practise multiple-choice questions with feedback | Multiple choice |
+| [Snakes](type/snakes/README.md) | Answer questions to move around a snakes-and-ladders board | Multiple choice, short answer, true/false |
+| [Syllable](type/syllable/README.md) | Build words from syllables | Short answer, multiple choice |
+| [WordSearch](type/wordsearch/README.md) | Find words in a letter grid | Short answer, multiple choice |
 
-Many ideas and code were taken from other Moodle modules and Moodle itself
+The independent Split mode supports up to nine players per device in Quiz,
+Anagram, Crossword, PWN, Snakes, Syllable and WordSearch. Other modes retain
+their specific seat limits; Hangman supports one or two players in Alone and
+ADuel and one in Step. The avatar and palette chooser adapts to the number of
+players and the available display area. The existing Quiz chooser is retained.
 
-All the svg files are from https://openclipart.org/ & https://freesvg.org/ with Creative Commons 0 license.
+## Answer-specific feedback
 
-This module gets input from questions and plays some games with other player. The games are:
+In the activity settings, set **Show answer-specific feedback** to Yes
+(default: Yes for new activities). Existing saved choices are preserved on
+upgrade; activities created before the setting was introduced retain No. Edit the Moodle
+question and enter the explanation in the feedback field of each incorrect
+answer. Quiz and Snakes show only the submitted incorrect answer's
+explanation; without an explanation the usual review remains unchanged.
+Collaborative Quiz rounds expose feedback after agreement, and ArgueGraph
+after the relevant review barrier. Split uses a server-confirmed seat-specific
+submission before showing feedback. Snakes supports native short-answer
+matching online; offline practice supports choice explanations only.
+Feedback is rendered as plain text, not embedded media. The activity
+setting is included in backups and old backups default to No.
 
-* Quiz
-  * Alone (Demo at https://ocean.upatras.gr/demo_mmogame/mod/mmogame/gate.php?id=1&pin=123401)
-  * ADuel (Demo at https://ocean.upatras.gr/demo_mmogame/mod/mmogame/gate.php?id=2&pin=123402)
+## Requirements and installation
 
-If you like the mmoGame activity module please consider donating at https://www.paypal.com/donate/?hosted_button_id=V24FXGMRSZ37J&Z3JncnB0= to help me have more time to continue working on this project. This module is and will remain free, but your donation allows me to continue the development, and any amount is greatly appreciated.
+- Moodle 5.3 or later as declared in `version.php`. The previous 2026122601 baseline was
+  regression-tested on Moodle 5.3.2+ (build 20261215), PHP 8.4.15 and MySQL
+  via mysqli on Windows. Do not infer testing on other Moodle/PHP/database
+  combinations from the minimum requirement.
+- The eight game-type subplugins are included in this single archive. No
+  separate download, Node.js or client-side build is required to install it.
+- Back up the website and its data before an upgrade. Install the ZIP using
+  **Site administration → Plugins → Install plugins**, or extract the single
+  `mmogame/` directory into `public/mod/` on Moodle 5.3 and complete the
+  upgrade using **Site administration → Notifications**. Do not uninstall a
+  previous live instance of the activity merely to upgrade its files.
+- For an upgrade from 2026122602 or earlier, replace the module directory with the complete new package; do not merge files or leave the old PHP, AMD, asset or test helper paths in place. Keep the previous code backup outside the web root and never uninstall the activity to update its files. Existing direct ArgueGraph bookmarks need to be updated; the normal activity and gate links are unchanged.
+- Purge Moodle caches after installation or upgrade. Reload the player page
+  to pick up the current JavaScript and styles.
+- Prefer a staging installation with synthetic data before deploying an alpha
+  release to a live site. The test-only Contract Check subplugin is not
+  included in this distribution.
 
-* Changelog: CHANGES.md
-* Documentation: http://docs.moodle.org/en/mmoGame_module
-* Browse source code: https://github.com/bdaloukas/moodle-mod_mmogame
-* Discussion: 
-* Bugs and Issues: 
-* Installation: http://docs.moodle.org/en/Installing_contributed_modules_or_plugins
+## Getting started
 
-Supported languages: Engish.
+1. Prepare a question bank category (not needed for PWN). Select appropriate
+   question types and review each game's eligible answer formats.
+2. Add **Octopus Learning Games** to a course. New activities default to
+   **Quiz – Alone**. Select the game, mode, identity protocol and applicable
+   options, then save.
+3. Open the activity as a teacher and start play using its management page.
+   Share the permitted player link. Students choose their avatar and colour
+   palette and start the game.
+4. Use the teacher management page to monitor progress and control the
+   current period. Consult the specific game guide for scoring, controls and
+   shared-screen roles.
+
+Moodle-account admission is recommended for attributable participation.
+GUID/PIN entry must comply with the site's login policy and the activity's
+visibility, group and availability rules. Non-loopback GUID entry requires
+HTTPS and a valid positive PIN. A site with forced login must use an allowed
+authenticated admission method instead of bypassing its policy. Shared
+station seats do not automatically identify individual pupils.
+
+## Data handling and release status
+
+Settings-only Moodle backup/restore is supported across all eight types.
+Participant backup/restore, Privacy API discovery, export and approved
+erasure are intentionally limited to documented, validated configurations.
+Unsupported or ambiguous scopes must not silently discard data. See the
+[current validation and data handling scope](docs/release_validation.md)
+and [architecture and contracts](docs/type_architecture.md) for precise
+boundaries. Retain the original activity and backups until an upgrade or
+restore has been verified.
+
+Quiz Majority, Unanimity and ArgueGraph remain development-only modes;
+their development flags must not be enabled merely to obtain production
+access. [ArgueGraph technical notes](type/quiz/docs/arguegraph.md) describe
+the experimental workflow.
+
+The 2026122701 native regression on Moodle 5.3.2+ passed all 437
+PHPUnit tests (33,157 assertions), all 48 Node checks and Moodle-CS
+with no reported errors or warnings. The main Behat run passed 75 of
+78 scenarios; the three interrupted by a Windows file-cache rename
+failure passed separately in the Anagram smoke run and the two
+targeted ArgueGraph and PWN retries. All 78 distinct Behat scenarios
+therefore passed at least once on the same build. This is not a claim
+of a single uninterrupted 78/78 run. The manual acceptance and media
+permission checks remain pending.
+These checks are evidence of regression coverage,
+not a blanket guarantee of security, accessibility, compatibility or GDPR
+compliance. See the [validation record](docs/release_validation.md) and
+[manual acceptance checklist (Greek)](docs/manual_acceptance_el.md).
+
+### IRT reporting
+
+The Quiz activity IRT report covers the current period of Alone, ADuel or
+Split using a Moodle question bank. Filters narrow that scope; group
+activities require access to all groups. Recalculation requires the manage
+capability and a valid session key, and runs in a delegated transaction.
+Item and person results are separate views. If historical and current
+person-results tables coexist after an upgrade, neither is automatically
+deleted or merged; review their contents before production use.
+
+## Licensing and credits
+
+Copyright (C) Vasilis Daloukas, 2024–2026
+([author profile](https://scholar.google.com/citations?user=jFFbeLsAAAAJ)).
+Code is released under the GNU General Public License, version 3 or later;
+see [LICENSE](LICENSE). Contributions and ideas from Moodle and other Moodle
+modules are acknowledged in the source files.
+
+See [media credits and licence review](docs/media_credits.md) for the visual
+and audio assets. The existing Greek and English language packs are retained.
+
+See [CHANGES.md](CHANGES.md) for recent release history.

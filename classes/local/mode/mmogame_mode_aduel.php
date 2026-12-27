@@ -113,7 +113,7 @@ class mmogame_mode_aduel {
         } else {
             $pairs = [];
         }
-        if ( 0 === count($pairs) ) {
+        if (0 === count($pairs)) {
             // There are no open aduel. Create a new one.
             if ($maxalone > 0) {
                 $count = $db->count_records_select(
@@ -191,14 +191,14 @@ class mmogame_mode_aduel {
         // Select the first that is no started.
         foreach ($recs as $rec) {
             if ($rec->timeclose > $time || 0 === $rec->timeclose) {
-                if (0 === $rec->timestart ) {
+                if (0 === $rec->timestart) {
                     $rec->timestart = time();
                     $rec->timeclose = $rec->timestart + $aduel->timelimit;
                     $db->update_record($table, ['id' => $rec->id, 'timestart' => $rec->timestart, 'timeclose' => $rec->timeclose]);
                 }
                 return $rec;
             }
-            if (0 === $rec->timestart ) {
+            if (0 === $rec->timestart) {
                 $rec->timestart = $time;
                 $rec->timeclose = $time + $aduel->timelimit;
                 $db->update_record($table, ['id' => $rec->id, 'timestart' => $rec->timestart, 'timeclose' => $rec->timeclose]);

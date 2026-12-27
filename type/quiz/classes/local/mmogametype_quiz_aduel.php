@@ -37,16 +37,31 @@ use stdClass;
  * Handles duel quiz attempts, answer submission and tool visibility.
  */
 class mmogametype_quiz_aduel extends mmogametype_quiz_alone {
-    /** @var int $numqueries: number of queries that contain one group of queries. */
+    /**
+     * @var int $numqueries: number of queries that contain one group of queries.
+     */
     protected int $numqueries = 4;
-    /** @var ?stdClass $aduel: ADuel object or false if no object yet. */
+    /**
+     * @var ?stdClass $aduel: ADuel object or false if no object yet.
+     */
     protected ?stdClass $aduel = null;
 
-    /** @var int $maxalone: maximum number of questions that a user can play without an opponent. */
+    /**
+     * @var int $maxalone: maximum number of questions that a user can play without an opponent.
+     */
     protected int $maxalone = 200;
 
+    /**
+     * Identifier of the fifty-fifty tool.
+     */
     public const TOOL_5050 = 'tool1';
+    /**
+     * Identifier of the skip tool.
+     */
     public const TOOL_SKIP = 'tool2';
+    /**
+     * Identifier of the wizard tool.
+     */
     public const TOOL_WIZARD = 'tool3';
     /**
      * Constructor.
@@ -252,7 +267,7 @@ class mmogametype_quiz_aduel extends mmogametype_quiz_alone {
             } else if ($attempt->iscorrect == 0) {
                 // Check the answer of opposite. If is right duplicate other points.
                 if ($opposite->iscorrect) {
-                    if ($opposite->tools === 0) {
+                    if ((int)$opposite->tools === 0) {
                         $opposite->grade *= 2;
                         $this->db->update_record(
                             'mmogame_quiz_attempts',
@@ -294,9 +309,9 @@ class mmogametype_quiz_aduel extends mmogametype_quiz_alone {
         }
 
         if ($subcommand === self::TOOL_5050) {
-            $this->update_tool( $attempt, MMOGAME_QUIZ_TOOL_5050);
+            $this->update_tool($attempt, MMOGAME_QUIZ_TOOL_5050);
         } else if ($subcommand == self::TOOL_WIZARD) {
-            $this->update_tool( $attempt, MMOGAME_QUIZ_TOOL_WIZARD);
+            $this->update_tool($attempt, MMOGAME_QUIZ_TOOL_WIZARD);
         }
 
         $ret['time'] = round(1000 * microtime(true));
@@ -415,6 +430,10 @@ class mmogametype_quiz_aduel extends mmogametype_quiz_alone {
         string $subcommand = ''
     ): ?stdClass {
         $attempt = parent::set_answer_mode($ret, $attemptkey, $answer, $subcommand);
+        if ($attempt === null || $this->aduel === null) {
+            $ret['errorcode'] = 'invalid_attempt';
+            return null;
+        }
 
         $aduel = $this->aduel;
 
@@ -433,7 +452,7 @@ class mmogametype_quiz_aduel extends mmogametype_quiz_alone {
             }
         }
 
-        if ($aduel->auserid1 === $this->auserid) {
+        if ((int)$aduel->auserid1 === $this->get_auserid()) {
             return null;
         }
 
@@ -501,6 +520,8 @@ class mmogametype_quiz_aduel extends mmogametype_quiz_alone {
     }
 
     /**
+     * Record a tool used by the current player and update the attempt.
+     *
      * @param stdClass|null $attempt
      * @param int $tool
      * @return void
@@ -508,7 +529,7 @@ class mmogametype_quiz_aduel extends mmogametype_quiz_alone {
     private function update_tool(?stdClass $attempt, int $tool) {
         $player = ($this->auserid == $this->aduel->auserid2) ? 2 : 1;
 
-        $name = 'tools'.($player == 2 ? 2 : 1);
+        $name = 'tools' . ($player == 2 ? 2 : 1);
         if ($this->aduel->$name & $tool) {
             return;
         }

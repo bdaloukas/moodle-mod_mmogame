@@ -21,16 +21,17 @@
  * @copyright 2024 Vasilis Daloukas
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mmogametype_quiz\external;
 
 use coding_exception;
-use core\context\module;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_value;
 use core_external\restricted_context_exception;
 use invalid_parameter_exception;
 use mod_mmogame\local\database\mmogame_database_moodle;
+use mod_mmogame\local\legacy_access;
 use mod_mmogame\local\mmogame;
 use required_capability_exception;
 
@@ -77,29 +78,25 @@ class get_highscore extends external_api {
             return self::error('invalid_sessionkey');
         }
 
-        $db = new mmogame_database_moodle();
-        $auser = mmogame::get_auser_from_sessionkey($db, $sessionkey);
-        if ($auser === null) {
-            return self::error('no_user');
-        }
+        return legacy_access::with_session_lock(
+            $sessionkey,
+            static function ($auser) use ($count): string {
+                $db = new mmogame_database_moodle();
+                legacy_access::require_actor($auser);
 
-        if ($auser->kind === 'moodle') {
-            // Perform security checks.
-            $cm = get_coursemodule_from_instance('mmogame', $auser->mmogameid);
-            $context = module::instance($cm->id);
-            self::validate_context($context);
-            require_capability('mod/mmogame:play', $context);
-        }
+                $ret = [];
 
-        $ret = [];
+                legacy_access::require_type((int)$auser->mmogameid, 'quiz');
+                $mmogame = mmogame::create($db, (int)$auser->mmogameid);
 
-        $mmogame = mmogame::create($db, (int)$auser->mmogameid);
+                $mmogame->login_user($auser);
 
-        $mmogame->login_user($auser);
+                $mmogame->get_highscore($count, $ret);
 
-        $mmogame->get_highscore($count, $ret);
-
-        return json_encode($ret);
+                return json_encode($ret);
+            },
+            self::error('no_user')
+        );
     }
 
     /**

@@ -69,7 +69,7 @@ define([''], function() {
             this.fontSize = 0;
             this.iconSize = 0;
             this.padding = 0;
-            this.body = document.getElementsByTagName("body")[0];
+            this.body = document.getElementById('mmogame-legacy-root') || document.getElementsByTagName("body")[0];
             this.setColorsString();
 
             // Compute and set font size properties.
@@ -77,6 +77,21 @@ define([''], function() {
             this.minFontSize = size;
             this.maxFontSize = 2 * size;
             this.fontSize = size;
+        }
+
+        /**
+         * Mount a full-window legacy game without removing Moodle-owned page elements.
+         */
+        static mountGameRoot() {
+            const root = document.createElement('div');
+            root.id = 'mmogame-legacy-root';
+            Object.assign(root.style, {
+                position: 'fixed',
+                inset: '0',
+                overflow: 'auto',
+                zIndex: '1040',
+            });
+            document.body.appendChild(root);
         }
 
         // UI element creation methods.
@@ -269,7 +284,7 @@ define([''], function() {
         }
 
         /**
-         * Clear all children of the <body> element.
+         * Clear all children of the current game container.
          */
         clearBodyChildren() {
             this.removeDivMessage();
@@ -808,10 +823,7 @@ define([''], function() {
             if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
                 window.crypto.getRandomValues(bytes);
             } else {
-                const n = bytes.length;
-                for (let i = 0; i < n; i++) {
-                    bytes[i] = Math.floor(Math.random() * 256);
-                }
+                throw new Error('Secure random generation unavailable');
             }
 
             // eslint-disable-next-line no-bitwise

@@ -14,302 +14,273 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-define('MMOGAME_RESTORE_QBANK_MOODLEQUESTION', 1);
-
 /**
- * Structure step to restore one mmogame activity
+ * Restore settings and supported participants as a new disabled activity.
  *
- * @package    mod_mmogame
- * @copyright  2024 Vasilis Daloukas
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package mod_mmogame
+ * @copyright 2024 Vasilis Daloukas
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_mmogame_activity_structure_step extends restore_questions_activity_structure_step {
     /**
-     * Define the structure of the restore workflow.
-     *
-     * @return restore_path_element $structure
+     * @var string|null History payload pending restoration.
+     */
+    private ?string $pendinghistory = null;
+    /**
+     * @var array|null Participant payload pending final Moodle mappings.
+     */
+    private ?array $pendingparticipants = null;
+    /**
+     * @var int ID of the restored activity instance.
+     */
+    private int $newgameid = 0;
+    /**
+     * @var int[] Original category IDs from the archive, not temporary restore IDs.
+     */
+    private array $sourcecategories = [];
+
+    /**
+     * {@inheritdoc}
      */
     protected function define_structure() {
-        $paths = [];
-        $userinfo = $this->get_setting_value('userinfo');
-        $paths[] = new restore_path_element('mmogame_state', '/activity/mmogame/states/state');
-
-        $paths[] = new restore_path_element('mmogame', '/activity/mmogame');
-        if ($userinfo) {
-            $type = new restore_path_element(
-                'mmogame_type',
-                '/activity/mmogame/types/type'
-            );
-            $paths[] = $type;
-            $this->add_subplugin_structure('mmogametype', $type);
-
-            // Common tables.
-            $paths[] = new restore_path_element('mmogame_avatar', '/activity/mmogame/avatars/avatar');
-            $paths[] = new restore_path_element('mmogame_palette', '/activity/mmogame/palettes/palette');
-
-            // Users.
-            $paths[] = new restore_path_element('mmogame_uguid', '/activity/mmogame/uquids/uguid');
-            $paths[] = new restore_path_element('mmogame_auser', '/activity/mmogame/ausers/auser');
-            $paths[] = new restore_path_element('mmogame_auser_moodle', '/activity/mmogame/ausers/auser_moodle');
-
-            // Users tables.
-            $paths[] = new restore_path_element('mmogame_grade', '/activity/mmogame/grades/grade');
-            $paths[] = new restore_path_element('mmogame_stat', '/activity/mmogame/stats/stat');
-            $paths[] = new restore_path_element('mmogame_aduel_pair', '/activity/mmogame/pairs/pair');
-        }
-
-        // Return the paths wrapped into standard activity structure.
-        return $this->prepare_activity_structure($paths);
+        return $this->prepare_activity_structure([
+            new restore_path_element('mmogame', '/activity/mmogame'),
+        ]);
     }
 
     /**
-     * Process an mmogame restore.
+     * Restore the activity record and retain its pending history payload.
      *
-     * @param object $data The data in object form
+     * @param array|object $data Restored activity data.
      * @return void
      */
     protected function process_mmogame($data) {
         global $DB;
-
-        $data = (object)$data;
-        $oldid = $data->id;
-        $data->course = $this->get_courseid();
-
-        if ($data->qbank == MMOGAME_QBANK_MOODLEQUESTION) {
-            $a = explode(',', $data->qbankparams);
-            $new = '';
-            foreach ($a as $id) {
-                if (intval($id) != 0) {
-                    $new .= ($new != '' ? ',' : '') . $this->get_mappingid('question_category', $id);
+        $data = (object)(array)$data;
+        $history = null;
+        $participants = null;
+        if ($this->newgameid !== 0) {
+            throw new moodle_exception('mmogamerestoreconfigurationunsupported', 'mod_mmogame');
+        }
+        try {
+            if ((string)($data->backupformat ?? '') === '3') {
+                if (property_exists($data, 'historypayload')) {
+                    throw new \LogicException('Mixed participant and report formats');
                 }
+                $participants = \mod_mmogame\local\backup\participant_backup::prepare_restore(
+                    $data,
+                    (bool)$this->get_setting_value('userinfo'),
+                    $this->get_courseid()
+                );
+                $data->backupformat = \mod_mmogame\local\backup\settings::FORMAT;
+                unset($data->participantpayload);
+            } else if (property_exists($data, 'participantpayload')) {
+                throw new \LogicException('Unexpected participant payload');
+            } else if ((string)($data->backupformat ?? '') === '2') {
+                $history = \mod_mmogame\local\backup\history_transport::prepare_restore(
+                    $data,
+                    (bool)$this->get_setting_value('userinfo'),
+                    $this->get_courseid()
+                );
+                $data->backupformat = \mod_mmogame\local\backup\settings::FORMAT;
+                unset($data->historypayload);
+            } else if (property_exists($data, 'historypayload')) {
+                throw new \LogicException('Unexpected report payload');
             }
-            $data->qbankparams = $new;
+            $this->sourcecategories = \mod_mmogame\local\backup\settings::categories($data->qbankparams ?? null);
+            $record = \mod_mmogame\local\backup\settings::restore(
+                (object)$data,
+                $this->get_courseid(),
+                fn(int $oldid): int => (int)$this->get_mappingid('question_category', $oldid, 0)
+            );
+        } catch (\LogicException | \JsonException $e) {
+            throw new moodle_exception('mmogamerestoreconfigurationunsupported', 'mod_mmogame');
         }
-
-        // Insert the mmogame record.
-        $newitemid = $DB->insert_record('mmogame', $data);
-
-        $this->set_mapping(
-            'mmogame_qbank',
-            $newitemid,
-            $data->qbank == MMOGAME_QBANK_MOODLEQUESTION ? MMOGAME_RESTORE_QBANK_MOODLEQUESTION : 0
-        );
-
-        // Immediately after inserting "activity" record, call this.
-        $this->apply_activity_instance($newitemid);
+        // Core can delete temporary course-level categories during its final restore steps.
+        // Never persist their IDs as a usable question pool.
+        $record->qbankparams = '';
+        $newid = $DB->insert_record('mmogame', $record);
+        $this->apply_activity_instance($newid);
+        $this->newgameid = (int)$newid;
+        $this->pendinghistory = $history;
+        $this->pendingparticipants = $participants;
     }
 
     /**
-     * Process a type restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_type($data) {
-    }
-
-    /**
-     * Process a auser restore
-     * @param object $data The data in object form
-     * @return void
-     * @throws dml_exception
-     * @throws restore_step_exception
-     */
-    protected function process_mmogame_auser($data) {
-        global $DB;
-
-        $data = (object)$data;
-        $oldid = $data->id;
-
-        if ($data->kind == 'guid') {
-            $data->instanceid = $this->get_mapping('mmogame_uguid', $data->instanceid, $data->instanceid);
-        } else if ($data->kind == 'moodle') {
-            $data->instanceid = $this->get_mappingid('user', $data->instanceid);
-        }
-
-        $rec = $DB->get_record_select(
-            'mmogame_aa_users',
-            'kind=? AND instanceid=?',
-            [$data->kind, $data->instanceid]
-        );
-        if ($rec === false) {
-            $newitemid = $DB->insert_record('mmogame_aa_users', $data);
-        } else {
-            $newitemid = $rec->id;
-        }
-
-        $this->set_mapping('mmogame_auser', $oldid, $newitemid);
-    }
-
-    /**
-     * Process a auser_moodle restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_auser_moodle($data) {
-        $data = (object)$data;
-        $data->kind = 'moodle';
-
-        $this->process_mmogame_auser($data);
-    }
-
-    /**
-     * Process an uguid restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_uguid($data) {
-        global $DB;
-
-        $data = (object)$data;
-        $oldid = $data->id;
-
-        $rec = $DB->get_record_select('mmogame_aa_users_guid', 'guid=?', [$data->guid]);
-        if ($rec === false) {
-            $newitemid = $DB->insert_record('mmogame_aa_users_guid', $data);
-        } else {
-            $newitemid = $rec->id;
-        }
-
-        $this->set_mapping('mmogame_uguid', $oldid, $newitemid);
-    }
-
-    /**
-     * Process an avatar restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_avatar($data) {
-        global $DB;
-
-        $data = (object)$data;
-        $oldid = $data->id;
-
-        $rec = $DB->get_record_select(
-            'mmogame_aa_avatars',
-            'directory=? AND filename=?',
-            [$data->directory, $data->filename]
-        );
-        if ($rec === false) {
-            $newitemid = $DB->insert_record('mmogame_aa_avatars', $data);
-        } else {
-            $newitemid = $rec->id;
-        }
-
-        $this->set_mapping('mmogame_avatar', $oldid, $newitemid);
-    }
-
-    /**
-     * Process a palettte restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_palette($data) {
-        global $DB;
-
-        $data = (object)$data;
-        $oldid = $data->id;
-
-        $rec = $DB->get_record_select(
-            'mmogame_aa_colorpalettes',
-            'colorsort1=? AND colorsort2=? AND colorsort3=? AND colorsort4=? AND colorsort5=?',
-            [$data->colorsort1, $data->colorsort2, $data->colorsort3, $data->colorsort4, $data->colorsort5]
-        );
-        if ($rec === false) {
-            $newitemid = $DB->insert_record('mmogame_aa_colorpalettes', $data);
-        } else {
-            $newitemid = $rec->id;
-        }
-
-        $this->set_mapping('mmogame_palette', $oldid, $newitemid);
-    }
-
-    /**
-     * Process a grade restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_grade($data) {
-        global $DB;
-
-        $data = (object)$data;
-        $oldid = $data->id;
-
-        $data->mmogameid = $this->get_new_parentid('mmogame');
-        $data->auserid = $this->get_mappingid('mmogame_auser', $data->auserid);
-        $data->avatarid = $this->get_mappingid('mmogame_avatar', $data->avatarid);
-        $data->colorpaletteid = $this->get_mappingid('mmogame_colorpalette', $data->colorpaletteid);
-
-        $newitemid = $DB->insert_record('mmogame_aa_grades', $data);
-        $this->set_mapping('mmogame_grade', $oldid, $newitemid);
-    }
-
-    /**
-     * Process a stat restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_stat($data) {
-        global $DB;
-
-        $data = (object)$data;
-
-        $data->mmogameid = $this->get_new_parentid('mmogame');
-        $qbank = $this->get_mappingid('mmogame_qbank', $data->mmogameid);
-
-        if ($data->queryid != null) {
-            $data->queryid = $this->get_mappingid('question', $data->queryid);
-        }
-        $data->auserid = $this->get_mappingid('mmogame_auser', $data->auserid);
-
-        $newitemid = $DB->insert_record('mmogame_aa_stats', $data);
-    }
-
-    /**
-     * Process a aduel_pair restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_aduel_pair($data) {
-        global $DB;
-
-        $data = (object)$data;
-
-        $data->mmogameid = $this->get_new_parentid('mmogame');
-        $data->auserid1 = $this->get_mappingid('mmogame_auser', $data->auserid1);
-        $data->auserid2 = $this->get_mappingid('mmogame_auser', $data->auserid2);
-
-        $newitemid = $DB->insert_record('mmogame_am_aduel_pairs', $data);
-    }
-
-    /**
-     * Process a state restore
-     * @param object $data The data in object form
-     * @return void
-     */
-    protected function process_mmogame_state($data) {
-        global $DB;
-
-        $data = (object)$data;
-
-        $data->mmogameid = $this->get_new_parentid('mmogame');
-        $data->state = 0;       // Set state to wait.
-
-        $newitemid = $DB->insert_record('mmogame_aa_states', $data);
-    }
-
-    /**
-     * Once the database tables have been fully restored, restore the files
+     * {@inheritdoc}
      */
     protected function after_execute() {
-        // Add mmogame related files, no need to match by itemname (just internally handled context).
         $this->add_related_files('mod_mmogame', 'intro', null);
+        if ($this->pendinghistory !== null) {
+            try {
+                if (!\mod_mmogame\local\backup\history_transport::enabled()) {
+                    throw new \LogicException('Report restore no longer enabled');
+                }
+                \mod_mmogame\local\backup\restored_history::store(
+                    (int)$this->task->get_moduleid(),
+                    $this->pendinghistory,
+                    $this->newgameid
+                );
+                $this->pendinghistory = null;
+            } catch (\LogicException | \RuntimeException $e) {
+                throw new moodle_exception('mmogamehistoryrestorefailed', 'mod_mmogame');
+            }
+        }
     }
 
     /**
-     * Not used
+     * A live category must belong to a real accessible Moodle question bank.
      *
-     * @param int $newusageid
+     * @param int $id Record identifier.
+     * @param int $contextid Moodle context identifier.
+     */
+    private function usable_category(int $id, int $contextid): ?\stdClass {
+        global $DB;
+        if ($id <= 0 || $contextid <= 0) {
+            return null;
+        }
+        $category = $DB->get_record('question_categories', ['id' => $id, 'contextid' => $contextid]);
+        if (!$category) {
+            return null;
+        }
+        $context = \core\context::instance_by_id($contextid, IGNORE_MISSING);
+        if (!$context || !\mod_mmogame\local\qbank\question_pool_access::can_use_bank($context)) {
+            return null;
+        }
+        return $category;
+    }
+
+    /**
+     * Test whether Moodle keeps an original external bank on a same-site activity-only restore.
+     * The archive category identity and the original accessible category must match.
+     *
+     * @param int $oldid Source category ID.
+     * @param object $mapping Core category mapping.
+     * @return bool
+     */
+    private function reuses_original_category(int $oldid, object $mapping): bool {
+        $oldcontext = (int)($mapping->info->contextid ?? 0);
+        if (
+            !$this->task->is_samesite() || $oldcontext <= 0 || $this->get_mapping('questionbank', $oldcontext) ||
+            $this->get_mapping('context', $oldcontext)
+        ) {
+            return false;
+        }
+        $original = $this->usable_category($oldid, $oldcontext);
+        $stamp = (string)($mapping->info->stamp ?? '');
+        return $original && $stamp !== '' && (string)$original->stamp === $stamp;
+    }
+
+    /**
+     * Resolve the category after core has moved or removed temporary categories.
+     *
+     * @param int $oldid Identifier from the source backup.
+     */
+    private function final_category(int $oldid): int {
+        $mapping = $this->get_mapping('question_category', $oldid);
+        if (!$mapping || !is_object($mapping->info ?? null) || (int)($mapping->info->id ?? 0) !== $oldid) {
+            throw new \LogicException('Missing category mapping metadata');
+        }
+        if ($this->reuses_original_category($oldid, $mapping)) {
+            return $oldid;
+        }
+        // For copied banks or other-site restores, use only core's final mapping.
+        $newid = (int)($mapping->newitemid ?? 0);
+        $contextid = (int)($mapping->parentitemid ?? 0);
+        if (!$this->usable_category($newid, $contextid)) {
+            throw new \LogicException('Final question category unavailable');
+        }
+        return $newid;
+    }
+
+    /**
+     * Resolve participant references after core has finalised the external-bank policy.
+     * For reused original banks, core question mappings may still point to temporary copies.
+     * Original IDs are allowed only after category, version, fingerprint and native mapping checks.
+     *
+     * @param array $data Participant payload.
+     * @return callable
+     */
+    private function participant_mapper(array $data): callable {
+        $metadata = \mod_mmogame\local\backup\participant_mapping::validate_metadata($data['queries']);
+        $reuse = [];
+        foreach ($metadata as $row) {
+            $categoryid = $row['categoryid'];
+            $mapping = $this->get_mapping('question_category', $categoryid);
+            if (!$mapping || !is_object($mapping->info ?? null) || (int)($mapping->info->id ?? 0) !== $categoryid) {
+                throw new \LogicException('Missing participant category mapping');
+            }
+            if (!$this->reuses_original_category($categoryid, $mapping)) {
+                continue;
+            }
+            $original = \mod_mmogame\local\backup\participant_mapping::describe_query($row['entryid']);
+            if ($original !== $row) {
+                throw new \LogicException('Original participant question changed since backup');
+            }
+            $references = ['question_bank_entry' => [$row['entryid']], 'question' => [$row['questionid']],
+                'question_answer' => $row['answerids']];
+            foreach ($references as $kind => $ids) {
+                foreach ($ids as $id) {
+                    if (!(int)$this->get_mappingid($kind, $id, 0)) {
+                        throw new \LogicException('Missing native mapping for original participant reference');
+                    }
+                    $reuse[$kind][$id] = $id;
+                }
+            }
+        }
+        return function (string $kind, int $oldid) use ($reuse): int {
+            if ($kind === 'question_category') {
+                return $this->final_category($oldid);
+            }
+            return $reuse[$kind][$oldid] ?? (int)$this->get_mappingid($kind, $oldid, 0);
+        };
+    }
+
+    /**
+     * Core calls this after its final category move/cleanup and before dropping mappings.
+     */
+    protected function after_restore() {
+        global $DB;
+        if ($this->newgameid <= 0 || (!$this->sourcecategories && $this->pendingparticipants === null)) {
+            return;
+        }
+        try {
+            $mapped = [];
+            foreach ($this->sourcecategories as $oldid) {
+                $newid = $this->final_category($oldid);
+                if (isset($mapped[$newid])) {
+                    throw new \LogicException('Distinct categories collapsed during restore');
+                }
+                $mapped[$newid] = $newid;
+            }
+            // Commit only after all categories have passed; touch only the fresh instance.
+            $game = $DB->get_record('mmogame', ['id' => $this->newgameid, 'course' => $this->get_courseid()], '*', MUST_EXIST);
+            if ((int)$game->enabled !== 0 || (int)$game->numgame !== 1 || (string)$game->qbankparams !== '') {
+                throw new \LogicException('Unexpected restored activity state');
+            }
+            $DB->set_field('mmogame', 'qbankparams', implode(',', $mapped), ['id' => $this->newgameid]);
+            if ($this->pendingparticipants !== null) {
+                \mod_mmogame\local\backup\participant_backup::restore(
+                    $this->newgameid,
+                    (int)$this->task->get_moduleid(),
+                    $this->pendingparticipants,
+                    $this->participant_mapper($this->pendingparticipants)
+                );
+                $this->pendingparticipants = null;
+            }
+        } catch (\LogicException | \JsonException $e) {
+            $key = $this->pendingparticipants === null ?
+                'mmogamerestoreconfigurationunsupported' : 'mmogameparticipantrestorefailed';
+            throw new moodle_exception($key, 'mod_mmogame');
+        }
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @param int $newusageid Restored question usage identifier; unused by settings-only restore.
      */
     protected function inform_new_usage_id($newusageid) {
+        // No native question usages are restored by these formats.
     }
 }

@@ -1,0 +1,133 @@
+/* ArgueGraph report print layout. Keep the screen tables scrollable. */
+@media print {
+    body:has(.mmogame-arguegraph-report) #page,
+    body:has(.mmogame-arguegraph-report) #page .main-inner,
+    body:has(.mmogame-arguegraph-report) #region-main-box,
+    body:has(.mmogame-arguegraph-report) #region-main {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        overflow: visible !important;
+    }
+    body:has(.mmogame-arguegraph-report) .drawer,
+    body:has(.mmogame-arguegraph-report) .drawer-toggles,
+    body:has(.mmogame-arguegraph-report) .btn,
+    body:has(.mmogame-arguegraph-report) #page-footer {
+        display: none !important;
+    }
+    .mmogame-arguegraph-report .table-responsive {
+        overflow: visible !important;
+    }
+    .mmogame-arguegraph-report table {
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed;
+        font-size: 8pt;
+    }
+    .mmogame-arguegraph-report th,
+    .mmogame-arguegraph-report td {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        padding: 2pt !important;
+    }
+    .mmogame-arguegraph-report tr {
+        break-inside: avoid;
+    }
+    .mmogame-arguegraph-report thead {
+        display: table-header-group;
+    }
+}
+
+/* ArgueGraph-only phase, progress and feedback presentation. */
+.mmogame-collab-arguegraph .mmogame-arg-station {
+    background: #172338;
+    color: #fff;
+    padding: 0.8rem 1rem;
+    border-radius: 0.8rem;
+    font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+    overflow-wrap: anywhere;
+    margin: 0.5rem 0 1rem;
+}
+.mmogame-collab-arguegraph .mmogame-collab-cell {
+    display: flex;
+    flex-direction: column;
+}
+.mmogame-collab-arguegraph .mmogame-collab-game-panel {
+    flex: 1;
+    min-width: 0;
+}
+.mmogame-collab-arguegraph .mmogame-voting-player-head h5 {
+    font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+    font-weight: 700;
+    color: inherit;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.mmogame-collab-arguegraph .mmogame-collab-game-panel .mmogame-voting-question {
+    background: #fff;
+    color: #172338;
+    font-size: clamp(1.2rem, 2vw, 1.8rem);
+}
+.mmogame-collab-arguegraph .mmogame-arg-progress {
+    display: block;
+    width: 100%;
+    height: 0.85rem;
+    accent-color: #365f8c;
+    margin: 0.3rem 0 0.8rem;
+}
+.mmogame-collab-arguegraph .mmogame-arg-progress-text,
+.mmogame-collab-arguegraph .mmogame-arg-attempt {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.mmogame-collab-arguegraph .mmogame-arg-notice,
+.mmogame-collab-arguegraph .mmogame-arg-result {
+    background: #f5f7fa;
+    color: #172338;
+    border-radius: 0.8rem !important;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+.mmogame-collab-arguegraph .mmogame-arg-route {
+    min-width: 0;
+    padding: 0.8rem;
+    background: #e7edf5;
+    border-radius: 0.75rem;
+    overflow-wrap: anywhere;
+}
+.mmogame-collab-arguegraph .mmogame-arg-route-number {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 700;
+}
+.mmogame-collab-arguegraph .mmogame-arg-result-choice {
+    border-radius: 0.6rem;
+    padding: 0.65rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.mmogame-collab-arguegraph .mmogame-arg-correct {
+    background: #d7f3e3;
+    color: #12482c;
+}
+.mmogame-collab-arguegraph .mmogame-arg-incorrect {
+    background: #fbe4e2;
+    color: #7d2420;
+}
+.mmogame-collab-arguegraph .mmogame-arg-unresolved {
+    background: #e6e9ed;
+    color: #263248;
+}
+.mmogame-collab-arguegraph button:not(.mmogame-collab-answer) {
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Retain the shared short-fullscreen question size after separating this stylesheet. */
+@media (max-height: 740px) {
+    .mmogame-collab-arguegraph:fullscreen .mmogame-collab-game-panel .mmogame-voting-question {
+        font-size: clamp(1.25rem, 2.5vw, 2rem);
+    }
+}

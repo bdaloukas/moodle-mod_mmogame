@@ -21,6 +21,7 @@
  * @copyright  2024 Vasilis Daloukas
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace mod_mmogame\plugininfo;
 
 use core\plugininfo\base;
@@ -30,9 +31,11 @@ use core\plugininfo\base;
  */
 class mmogametype extends base {
     /**
-     * Returns always true.
+     * Prevent uninstalling a type with existing activities.
      */
     public function is_uninstall_allowed() {
-        return true;
+        global $DB;
+        return !$DB->get_manager()->table_exists(new \xmldb_table('mmogame')) ||
+            !$DB->record_exists('mmogame', ['type' => $this->name]);
     }
 }
