@@ -34,12 +34,10 @@ final class mmogame_arguegraph_browser {
      */
     public static function require_game(\stdClass $game): void {
         if (
-            !defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV ||
-                !defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV ||
-                mmogame_collaborative_store::protocol($game) !== type_collaboration_provider::ARGUEGRAPH ||
+            mmogame_collaborative_store::protocol($game) !== type_collaboration_provider::ARGUEGRAPH ||
                 $game->kinduser !== 'guid' ||
                 $game->qbank !== 'moodlequestion' || (int)$game->enabled !== 1 || (int)$game->numgame < 1 ||
-                (int)$game->pin <= 0
+                (int)$game->pin < 100000
         ) {
             throw new \LogicException('ArgueGraph is not enabled');
         }

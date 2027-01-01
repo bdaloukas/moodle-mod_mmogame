@@ -47,8 +47,7 @@ final class shared_history_erasure {
                 !defined('MMOGAME_SHARED_HISTORY_ERASURE_SELFTEST') || MMOGAME_SHARED_HISTORY_ERASURE_SELFTEST !== true ||
                 empty($CFG->maintenance_enabled) || $DB->is_transaction_started() || !is_siteadmin() ||
                 !is_array($url) || !in_array(strtolower($url['host'] ?? ''), ['localhost', '127.0.0.1', '[::1]'], true) ||
-                !empty($CFG->reverseproxy) || !empty($CFG->sslproxy) ||
-                (defined('MMOGAME_COLLABORATION_LAN_DEV') && MMOGAME_COLLABORATION_LAN_DEV !== false)
+                !empty($CFG->reverseproxy) || !empty($CFG->sslproxy)
         ) {
             throw new \LogicException('Offline synthetic shared history erasure not enabled');
         }

@@ -1,6 +1,6 @@
 # Octopus Learning Games for Moodle
 
-**Component:** `mod_mmogame` · **Release:** `2026122706` · **Maturity:** Alpha
+**Component:** `mod_mmogame` · **Release:** `2027010101` · **Maturity:** Alpha
 
 Octopus Learning Games is a Moodle activity for game-based practice. Teachers
 create educational games from their Moodle question banks, manage play and
@@ -43,7 +43,7 @@ setting is included in backups and old backups default to No.
 
 ## Requirements and installation
 
-- Release 2026122706 (Alpha) has passed the required GitHub CI checks in
+- Previous release 2026122706 (Alpha) passed the required GitHub CI checks in
   eleven tested Moodle 4.5–5.3 / PHP 8.1–8.4 / database combinations
   using MariaDB 11.4 and PostgreSQL 17. The minimum declared Moodle version
   is 4.5. See the [exact compatibility matrix](docs/release_validation.md).
@@ -104,10 +104,21 @@ and [architecture and contracts](docs/type_architecture.md) for precise
 boundaries. Retain the original activity and backups until an upgrade or
 restore has been verified.
 
-Quiz Majority, Unanimity and ArgueGraph remain development-only modes;
-their development flags must not be enabled merely to obtain production
-access. [ArgueGraph technical notes](type/quiz/docs/arguegraph.md) describe
-the experimental workflow.
+Quiz Majority, Unanimity and ArgueGraph are normal selectable modes in
+2027010101, with no collaboration development configuration required. See
+[ArgueGraph technical notes](type/quiz/docs/arguegraph.md). This production-oriented
+candidate still requires native Moodle and public HTTPS deployment validation.
+Collaborative GUID access requires at least a six-digit PIN, direct HTTPS (or
+loopback HTTP), matching site authority, and no forwarded headers or configured
+reverse/TLS proxy. Moodle account access remains available for Majority and
+Unanimity. ArgueGraph uses GUID stations. Rate limits apply per peer and activity;
+GUID voting permits up to 256 new stations per period. Do not bypass forced-login,
+visibility, group or availability policies. Use fresh high-entropy PINs and protect
+server logs containing entry URLs. For existing collaborative GUID activities
+with shorter PINs, edit the activity and set a new PIN of at least six digits
+before playing; the upgrade does not reset existing PINs or history. The
+bounded file-based rate limiter requires one server or a shared filesystem
+with reliable cross-worker file locking.
 
 The previous 2026122701 native regression on Moodle 5.3.2+ passed all 437
 PHPUnit tests (33,157 assertions), all 48 Node checks and Moodle-CS

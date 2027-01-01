@@ -45,6 +45,7 @@ final class type_registry_test extends \advanced_testcase {
         $this->assertSame(['alone', 'aduel', 'split', 'majority', 'unanimity', 'arguegraph'], array_keys($provider->modes()));
         foreach ($provider->modes() as $name => $mode) {
             $this->assertInstanceOf(mode_definition::class, $mode);
+            $this->assertTrue($mode->selectable);
             $this->assertSame($mode->name, type_registry::mode((object)['type' => 'quiz', 'mode' => $name])->name);
             if ($mode->gameclass !== null) {
                 $this->assertTrue(is_subclass_of($mode->gameclass, \mod_mmogame\local\mmogame::class));
@@ -147,6 +148,16 @@ final class type_registry_test extends \advanced_testcase {
     }
 
     /**
+     * The old specially named Split activity cannot enter the voting browser path.
+     */
+    public function test_no_split_selftest_browser_access(): void {
+        $game = (object)['type' => 'quiz', 'mode' => 'split', 'name' => 'COLLABORATION API SELFTEST',
+            'kinduser' => 'moodle', 'qbank' => 'moodlequestion', 'enabled' => 1, 'numgame' => 1, 'pin' => 123456];
+        $this->expectException(\LogicException::class);
+        \mod_mmogame\local\mode\mmogame_collaborative_store::require_browser_game($game, 'majority');
+    }
+
+    /**
      * A mode name alone does not grant access to the shared collaboration engine.
      */
     public function test_collaboration_protocol_boundary(): void {
@@ -157,7 +168,7 @@ final class type_registry_test extends \advanced_testcase {
         $game->mode = 'arguegraph';
         $this->assertSame(\mod_mmogame\local\type_collaboration_provider::ARGUEGRAPH, $store::protocol($game));
         $game->mode = 'split';
-        $this->assertSame(\mod_mmogame\local\type_collaboration_provider::SPLIT_TEST, $store::protocol($game));
+        $this->assertNull($store::protocol($game));
         $this->assertFalse($store::is_configured_game($game));
         $game->mode = 'alone';
         $this->assertNull($store::protocol($game));

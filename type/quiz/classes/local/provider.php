@@ -75,7 +75,7 @@ final class provider implements
                 8,
                 $name === 'arguegraph' ? 'type/quiz/arguegraph.php' : 'collaboration.php',
                 $name === 'arguegraph' ? 'type/quiz/arguegraph_teacher.php' : null,
-                defined('MMOGAME_COLLABORATION_DEV') && MMOGAME_COLLABORATION_DEV,
+                true,
                 singlechoiceonly: true,
                 alwaysincludedescendants: true,
             );
@@ -84,7 +84,7 @@ final class provider implements
     }
 
     /**
-     * Apply the established pilot and identity restrictions.
+     * Validate supported collaboration identities and question source.
      *
      * @param \stdClass $game Proposed settings.
      * @return array
@@ -95,20 +95,16 @@ final class provider implements
             $errors['selection'] = 'selectioninvalid';
         }
         if (in_array($game->mode, ['majority', 'unanimity', 'arguegraph'], true)) {
-            if (!defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV) {
-                $errors['typemode'] = 'collaborationpilotdisabled';
-            }
-            if (
-                ($game->kinduser !== 'moodle' && ($game->kinduser !== 'guid' ||
-                    !defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV ||
-                    (int)$game->pin <= 0))
-            ) {
+            if (!in_array($game->kinduser, ['moodle', 'guid'], true)) {
                 $errors['kinduser'] = 'collaborationmoodleonly';
             }
             if ($game->qbank !== 'moodlequestion') {
                 $errors['qbank'] = 'collaborationmoodleonly';
             }
-            if ($game->mode === 'arguegraph' && ($game->kinduser !== 'guid' || (int)$game->pin <= 0)) {
+            if ($game->kinduser === 'guid' && (int)$game->pin < 100000) {
+                $errors['pin'] = 'collaborationpinminimum';
+            }
+            if ($game->mode === 'arguegraph' && $game->kinduser !== 'guid') {
                 $errors['kinduser'] = 'arguegraphguidonly';
             }
         }
@@ -633,7 +629,6 @@ final class provider implements
         return match ($game->mode ?? '') {
             'majority', 'unanimity' => self::VOTING,
             'arguegraph' => self::ARGUEGRAPH,
-            'split' => self::SPLIT_TEST,
             default => null,
         };
     }

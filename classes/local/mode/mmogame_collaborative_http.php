@@ -17,7 +17,7 @@
 namespace mod_mmogame\local\mode;
 
 /**
- * Strict transport boundary for the experimental collaborative endpoints.
+ * Strict transport boundary for the collaborative endpoints.
  *
  * @package mod_mmogame
  * @copyright 2026 Vasilis Daloukas

@@ -28,10 +28,9 @@ use stdClass;
  * @package mod_mmogame
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
- * The future controller must authenticate the session, resolve station membership,
- * select a question from the game's bank and supply its actual answer IDs. Never
- * forward arbitrary client IDs to create(), submit() or close_unresolved().
- * No grading, question selection, or client access is performed here.
+ * Controllers authenticate the session and resolve station membership. The store
+ * selects bank questions and serializes state changes. Never forward arbitrary
+ * client actor IDs to create(), submit() or close_unresolved().
  * @copyright 2026 Vasilis Daloukas
  */
 final class mmogame_collaborative_store {
@@ -96,8 +95,8 @@ final class mmogame_collaborative_store {
     private static function game(int $gameid, int $numgame): stdClass {
         global $DB;
         $game = $DB->get_record('mmogame', ['id' => $gameid], '*', MUST_EXIST);
-        if ((int)$game->numgame !== $numgame || self::protocol($game) === null) {
-            throw new \LogicException('Game epoch or type mismatch');
+        if ((int)$game->numgame !== $numgame || $numgame < 1 || (int)$game->enabled !== 1 || self::protocol($game) === null) {
+            throw new \LogicException('Game disabled, epoch or type mismatch');
         }
         return $game;
     }
@@ -196,7 +195,7 @@ final class mmogame_collaborative_store {
     }
 
     /**
-     * Development-only bank-backed rounds. No changes to legacy attempts or gradebook.
+     * Collaborative bank-backed rounds. No changes to legacy attempts or gradebook.
      * First round is created by trusted server setup; subsequent rounds require a terminal predecessor.
      * Callers must authenticate the station before use. A repeated advance returns the same next round.
      *
@@ -305,22 +304,6 @@ final class mmogame_collaborative_store {
     }
 
     /**
-     * Browser development is limited to a deliberately dedicated activity.
-     *
-     * @param stdClass $game Activity record.
-     */
-    public static function require_dev_game(stdClass $game): void {
-        if (
-            !defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV ||
-                $game->name !== 'COLLABORATION API SELFTEST' || self::protocol($game) !== type_collaboration_provider::SPLIT_TEST ||
-                $game->mode !== 'split' || $game->kinduser !== 'moodle' || (int)$game->enabled !== 1 ||
-                (int)$game->numgame < 1
-        ) {
-            throw new \LogicException('Use dedicated development activity only');
-        }
-    }
-
-    /**
      * Resolve an explicit opt-in to a known shared protocol; stored mode names alone are not authorization.
      *
      * @param stdClass $game Activity record.
@@ -339,14 +322,13 @@ final class mmogame_collaborative_store {
         $expected = match ($game->mode ?? '') {
             mmogame_collaborative_round::MAJORITY, mmogame_collaborative_round::UNANIMITY => type_collaboration_provider::VOTING,
             'arguegraph' => type_collaboration_provider::ARGUEGRAPH,
-            'split' => type_collaboration_provider::SPLIT_TEST,
             default => null,
         };
         return $protocol === $expected ? $protocol : null;
     }
 
     /**
-     * Configured collaborative mode, independent of the test activity name.
+     * A supported collaborative mode.
      *
      * @param stdClass $game Activity record.
      * @return bool
@@ -360,27 +342,17 @@ final class mmogame_collaborative_store {
     }
 
     /**
-     * Keep the explicit experimental opt-in until production lifecycle support is complete.
+     * Allow only the declared voting protocol and supported activity configuration.
      *
      * @param stdClass $game Activity record.
      * @param string|null $mode Game mode identifier.
      * @param string $kind Participant identity kind.
      */
     public static function require_browser_game(stdClass $game, ?string $mode = null, string $kind = 'moodle'): void {
-        if ($game->mode === 'arguegraph') {
-            throw new \LogicException('Use ArgueGraph phase-one interface');
-        }
-        if (!self::is_configured_game($game)) {
-            if ($kind !== 'moodle') {
-                throw new \LogicException('Invalid development identity');
-            }
-            self::require_dev_game($game);
-            return;
-        }
         if (
-            !defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV ||
+            self::protocol($game) !== type_collaboration_provider::VOTING ||
                 $game->kinduser !== $kind || !in_array($kind, ['moodle', 'guid'], true) ||
-                ($kind === 'guid' && (!defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV)) ||
+                ($kind === 'guid' && (int)$game->pin < 100000) ||
                 (int)$game->enabled !== 1 || (int)$game->numgame < 1 ||
                 $game->qbank !== 'moodlequestion' || ($mode !== null && $mode !== $game->mode)
         ) {
@@ -389,8 +361,8 @@ final class mmogame_collaborative_store {
     }
 
     /**
-     * Start/resume one prototype session per station, mode, size and epoch.
-     * Caller MUST validate Moodle context/capability or the isolated GUID PIN policy.
+     * Start/resume one session per station, mode, size and epoch.
+     * Caller MUST validate Moodle context/capability or the GUID PIN policy.
      * Never accept actor IDs or a station/group key from the browser.
      *
      * @param int $gameid Activity instance identifier.
@@ -426,11 +398,8 @@ final class mmogame_collaborative_store {
 ): int {
             $game = self::game($gameid, $numgame);
             self::require_browser_game($game, $mode, $kind);
-            if (
-                in_array($game->name, ['COLLABORATION ROSTER SELFTEST', 'COLLABORATION ARGUEGRAPH PHASE1 SELFTEST'], true) ||
-                    $DB->record_exists(self::ARGROSTER, ['mmogameid' => $gameid])
-            ) {
-                throw new \LogicException('ArgueGraph roster fixture cannot start fixed-group gameplay');
+            if ($DB->record_exists(self::ARGROSTER, ['mmogameid' => $gameid])) {
+                throw new \LogicException('ArgueGraph roster cannot start fixed-group gameplay');
             }
             if ($kind === 'guid') {
                 if ($count !== 0) {
@@ -441,34 +410,36 @@ final class mmogame_collaborative_store {
                     return 0;
                 }
             }
-            $configured = self::is_configured_game($game);
-            if ($configured) {
-                // One group per station and epoch, not one group per selected size.
-                $groupkey = self::station_key($kind, $userid);
-                $records = $DB->get_records(self::ROUNDS, ['mmogameid' => $gameid, 'numgame' => $numgame,
-                    'groupkey' => $groupkey], 'roundno DESC');
-                if ($records) {
-                    $latest = reset($records);
-                    $state = self::state($latest);
-                    $existingcount = count($state['players']);
-                    if (
-                        $state['mode'] !== $mode || !isset($state['question']) ||
-                            $existingcount < 2 || $existingcount > 4 || ($count !== 0 && $count !== $existingcount)
-                    ) {
-                        throw new \LogicException('Station size or mode cannot change within a session');
-                    }
-                    return (int)$latest->id;
+            // One group per station and epoch, not one group per selected size.
+            $groupkey = self::station_key($kind, $userid);
+            $records = $DB->get_records(self::ROUNDS, ['mmogameid' => $gameid, 'numgame' => $numgame,
+                'groupkey' => $groupkey], 'roundno DESC');
+            if ($records) {
+                $latest = reset($records);
+                $state = self::state($latest);
+                $existingcount = count($state['players']);
+                if (
+                    $state['mode'] !== $mode || !isset($state['question']) ||
+                        $existingcount < 2 || $existingcount > 4 || ($count !== 0 && $count !== $existingcount)
+                ) {
+                    throw new \LogicException('Station size or mode cannot change within a session');
                 }
-                if ($count === 0) {
-                    // Read-only automatic resume: never create a group on page load.
-                    return 0;
-                }
-            } else {
-                $groupkey = 'browser_u' . $userid . '_' . $mode . '_' . $count;
+                return (int)$latest->id;
+            }
+            if ($count === 0) {
+                // Read-only automatic resume: never create a group on page load.
+                return 0;
+            }
+            if (
+                $kind === 'guid' && $DB->count_records(self::ROUNDS, [
+                    'mmogameid' => $gameid, 'numgame' => $numgame, 'roundno' => 1,
+                ]) >= 256
+            ) {
+                throw new \LogicException('Station limit reached for this session');
             }
             mmogame_collaborative_round::threshold($count, $mode);
             self::key($groupkey);
-            // Do not mix the prototype with the existing gameplay or gradebook.
+            // Do not mix collaborative gameplay with legacy attempts or the gradebook.
             if (
                 $DB->record_exists('mmogame_aa_grades', ['mmogameid' => $gameid]) ||
                     type_registry::get($game->type)->has_activity_data($gameid)
@@ -480,9 +451,9 @@ final class mmogame_collaborative_store {
                 $scope = ['mmogameid' => $gameid, 'kind' => self::actor_kind($kind), 'instanceid' => $userid, 'splitnum' => $slot];
                 $old = $DB->get_record('mmogame_aa_users', $scope);
                 if ($old) {
-                    // Prototype actors have an intentionally expired legacy session key.
+                    // Collaborative actors have an intentionally expired legacy session key.
                     if ((int)$old->sessionexpires !== 0) {
-                        throw new \LogicException('Existing legacy player; use a fresh development activity');
+                        throw new \LogicException('Existing legacy player; use a fresh activity');
                     }
                     $players[] = (int)$old->id;
                 } else {
@@ -568,8 +539,7 @@ final class mmogame_collaborative_store {
     public const ARGROSTER = 'mmogame_am_arg_roster';
 
     /**
-     * Internal ArgueGraph infrastructure only: no web endpoint or student capability is added.
-     * The special existing-mode fixture is allowed exclusively from the CLI selftest.
+     * Internal roster access; HTTP callers must authenticate before invoking the store.
      *
      * @param int $gameid Activity instance identifier.
      * @param int $epoch Game session number.
@@ -577,16 +547,7 @@ final class mmogame_collaborative_store {
     private static function roster_game(int $gameid, int $epoch): stdClass {
         global $DB;
         $game = self::game($gameid, $epoch);
-        $fixture = defined('CLI_SCRIPT') && CLI_SCRIPT && $game->mode === 'majority' &&
-            in_array($game->name, ['COLLABORATION ROSTER SELFTEST', 'COLLABORATION ARGUEGRAPH PHASE1 SELFTEST'], true);
-        if (
-            !defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV ||
-                (!$fixture && $game->mode !== 'arguegraph') || (int)$game->enabled !== 1 || $epoch < 1 ||
-                $game->qbank !== 'moodlequestion' || !in_array($game->kinduser, ['guid', 'moodle'], true) ||
-                ($game->kinduser === 'guid' && (!defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV))
-        ) {
-            throw new \LogicException('ArgueGraph roster is not enabled for this activity');
-        }
+        mmogame_arguegraph_browser::require_game($game);
         if (
             $DB->record_exists(self::ROUNDS, ['mmogameid' => $gameid]) ||
                 $DB->record_exists('mmogame_aa_grades', ['mmogameid' => $gameid]) ||
@@ -885,17 +846,12 @@ final class mmogame_collaborative_store {
     }
 
     /**
-     * Dedicated CLI fixture only, in addition to the future actual ArgueGraph mode.
+     * Require a declared ArgueGraph activity.
      *
      * @param stdClass $game Activity record.
      */
     private static function phase1_game(stdClass $game): void {
-        if (
-            $game->mode !== 'arguegraph' && !(defined('CLI_SCRIPT') && CLI_SCRIPT &&
-                $game->mode === 'majority' && $game->name === 'COLLABORATION ARGUEGRAPH PHASE1 SELFTEST')
-        ) {
-            throw new \LogicException('Not an ArgueGraph phase-one activity');
-        }
+        mmogame_arguegraph_browser::require_game($game);
     }
 
     /**
@@ -2473,12 +2429,7 @@ final class mmogame_collaborative_store {
                 $DB->delete_records(self::ROUNDS, ['id' => $id]);
             }
         };
-        // Existing module deletion may already be inside Moodle's own transaction.
-        // No interactive collaborative endpoint is enabled in this development stage.
-        if ($DB->is_transaction_started()) {
-            $delete();
-        } else {
-            self::locked($gameid, $delete);
-        }
+        // Never bypass the activity lock or release it before the transaction commits.
+        self::locked($gameid, $delete);
     }
 }

@@ -17,7 +17,7 @@
 namespace mod_mmogame\local\mode;
 
 /**
- * Development-only selection from the activity's configured Moodle bank.
+ * Selection from the activity's configured Moodle bank.
  * @package mod_mmogame
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright 2026 Vasilis Daloukas

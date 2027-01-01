@@ -125,4 +125,49 @@ final class mmogame_collaborative_rate_test extends \advanced_testcase {
             }
         }
     }
+
+    /**
+     * Distributed failures cannot bypass the activity limiter.
+     */
+    public function test_nested_activity_limit(): void {
+        $this->resetAfterTest(true);
+        $base = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'mmogame-rate-test-' . bin2hex(random_bytes(12));
+        $activity = $base . DIRECTORY_SEPARATOR . 'activity';
+        $bad = static function () {
+            throw new LogicException('Rejected');
+        };
+        try {
+            for ($i = 0; $i < 40; $i++) {
+                $peer = $base . DIRECTORY_SEPARATOR . 'peer' . $i;
+                try {
+                    Rate::run($peer, 'pin', static fn() => Rate::run($activity, 'pinactivity', $bad, 1000), 1000);
+                    $this->fail('Invalid credentials accepted');
+                } catch (LogicException $e) {
+                    $this->assertSame('Rejected', $e->getMessage());
+                }
+            }
+            $peer = $base . DIRECTORY_SEPARATOR . 'fresh';
+            try {
+                Rate::run($peer, 'pin', static fn() => Rate::run($activity, 'pinactivity', static fn() => 42, 1000), 1000);
+                $this->fail('Activity limit bypassed');
+            } catch (Throttled $e) {
+                $this->assertSame(60, $e->retryafter);
+            }
+            $this->assertSame('', file_get_contents($peer . '/pin.json'));
+            $this->assertSame(42, Rate::run($peer, 'pin', static fn() => Rate::run(
+                $activity, 'pinactivity', static fn() => 42, 1060
+            ), 1060));
+        } finally {
+            foreach (glob($base . '/*') ?: [] as $dir) {
+                foreach (glob($dir . '/*') ?: [] as $file) {
+                    unlink($file);
+                }
+                rmdir($dir);
+            }
+            if (is_dir($base)) {
+                rmdir($base);
+            }
+        }
+    }
+
 }

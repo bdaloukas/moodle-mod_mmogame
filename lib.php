@@ -188,6 +188,12 @@ function mmogame_update_instance(object $mmogame): bool {
             if ($newkind === 'guid' && $newpin <= 0) {
                 throw new moodle_exception('missing_pin', 'mod_mmogame');
             }
+            if (
+                isset($mmogame->pin) && $newtype === 'quiz' && $newkind === 'guid' &&
+                    in_array($newmode, ['majority', 'unanimity', 'arguegraph'], true) && $newpin < 100000
+            ) {
+                throw new moodle_exception('collaborationpinminimum', 'mod_mmogame');
+            }
             if ($old->type !== $newtype) {
                 throw new moodle_exception('gametypechangeunsupported', 'mod_mmogame');
             }

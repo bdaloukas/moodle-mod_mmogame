@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Authenticated, deliberately isolated collaborative browser prototype.
+ * Collaborative voting browser entry point.
  *
  * @package mod_mmogame
  * @copyright 2026 Vasilis Daloukas
@@ -66,17 +66,14 @@ if ($guid) {
         throw new moodle_exception('collaborationaccessdenied', 'mod_mmogame');
     }
 }
-$configured = Store::is_configured_game($game);
 $PAGE->set_url(new moodle_url('/mod/mmogame/collaboration.php', ['id' => $id]));
 $PAGE->set_context($guid ? context_system::instance() : $context);
-$title = $configured ? get_string('collaborationmode_' . $game->mode, 'mod_mmogame') :
-    Strings::label('Majority / Unanimity – development test');
+$title = get_string('collaborationmode_' . $game->mode, 'mod_mmogame');
 $PAGE->set_title($title);
 $PAGE->set_heading(format_string($course->fullname));
 $appearance = Catalog::load();
 $appearance['localization'] = Strings::client();
-// Persistent profiles are enabled only for configured experimental modes.
-$appearance['persistent'] = $configured;
+$appearance['persistent'] = true;
 $appearance['scope'] = hash('sha256', $id . ':' . $game->id . ':' . $game->numgame . ':' . ($guid ? 'guid' : $USER->id));
 if ($guid) {
     $appearance['guid'] = ['pin' => $pin, 'url' => (new moodle_url('/mod/mmogame/collaboration_guid_ajax.php'))->out(false),
@@ -91,13 +88,13 @@ foreach (
 $PAGE->requires->js_call_amd(
     'mod_mmogame/collaboration_dev',
     'init',
-    [$id, 'mmogame-collaboration-dev', $configured ? $game->mode : '']
+    [$id, 'mmogame-collaboration-dev', $game->mode]
 );
 echo $OUTPUT->header();
 echo $OUTPUT->heading($title);
-echo html_writer::tag('p', get_string($guid ? 'collaborationguidnotice' : 'collaborationpilotnotice', 'mod_mmogame'));
+echo html_writer::tag('p', get_string($guid ? 'collaborationguidnotice' : 'collaborationaccountnotice', 'mod_mmogame'));
 // The html_writer escapes the JSON for the HTML attribute. Do not pre-escape it.
-echo html_writer::div(Strings::label('Loading collaborative test interface…'), '', [
+echo html_writer::div(Strings::label('Loading collaborative interface…'), '', [
     'id' => 'mmogame-collaboration-dev',
     'data-appearance' => json_encode($appearance, JSON_THROW_ON_ERROR | JSON_HEX_AMP),
 ]);

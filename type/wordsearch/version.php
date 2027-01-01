@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mmogametype_wordsearch';
-$plugin->version = 2026122706;
+$plugin->version = 2027010101;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '2026122706';
-$plugin->dependencies = ['mod_mmogame' => 2026122706];
+$plugin->release = '2027010101';
+$plugin->dependencies = ['mod_mmogame' => 2027010101];

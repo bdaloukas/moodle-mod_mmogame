@@ -70,12 +70,6 @@ final class arguegraph_integration_test extends \advanced_testcase {
      */
     protected function setUp(): void {
         parent::setUp();
-        if (
-            !defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV ||
-                !defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV
-        ) {
-            $this->markTestSkipped('ArgueGraph requires both collaboration development flags in the PHPUnit configuration.');
-        }
         $this->resetAfterTest(true);
         // The store requires its own transaction so that a rejected mutation really rolls back.
         $this->preventResetByRollback();

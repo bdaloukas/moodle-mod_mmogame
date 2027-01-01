@@ -17,7 +17,7 @@
 namespace mod_mmogame\local\mode;
 
 /**
- * Single-server pilot limiter. LAN peers have separate bounded per-address buckets.
+ * Single-server rate limiter with bounded peer and activity buckets.
  *
  * @package mod_mmogame
  * @copyright 2026 Vasilis Daloukas
@@ -29,6 +29,8 @@ final class mmogame_collaborative_rate {
      */
     public const POLICIES = [
         'traffic' => [300, 10], // All requests, including malformed AJAX envelopes.
+        'pinactivity' => [40, 60], // Failed PINs across all peers for one activity bucket.
+        'recoveryactivity' => [24, 60], // Failed recovery across peers.
         'pin' => [20, 60], // Failed public activity authorizations across page and AJAX routes.
         'recovery' => [8, 60], // Failed recovery commands; does not block ordinary gameplay.
     ];
@@ -50,16 +52,25 @@ final class mmogame_collaborative_rate {
     }
 
     /**
-     * Enforce the network and development prerequisites for rate limiting.
+     * Bounded 4096 activity buckets; invalid IDs cannot create unbounded files.
+     * @param int $cmid Course module identifier.
+     * @return string Rate directory.
+     */
+    private static function activity_directory(int $cmid): string {
+        global $CFG;
+        return rtrim($CFG->dataroot, '/\\') . DIRECTORY_SEPARATOR . 'mmogame_collaboration_limits' .
+            DIRECTORY_SEPARATOR . 'activity' . DIRECTORY_SEPARATOR . substr(hash('sha256', (string)$cmid), 0, 3);
+    }
+
+    /**
+     * Enforce HTTPS and the site login policy before rate limiting.
      *
      * @return void
      */
     private static function check_network(): void {
         global $CFG;
         if (
-            !defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV ||
-                !defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV ||
-                !mmogame_collaborative_network::configured($CFG->wwwroot, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER) ||
+            !mmogame_collaborative_network::configured($CFG->wwwroot, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER) ||
                 !empty($CFG->forcelogin)
         ) {
             throw new \LogicException('GUID access denied');
@@ -84,18 +95,27 @@ final class mmogame_collaborative_rate {
      */
     public static function activity(int $cmid, int $pin): array {
         self::check_network();
-        return self::run(self::directory(), 'pin', static fn() => mmogame_collaborative_guid::activity($cmid, $pin));
+        return self::run(self::directory(), 'pin', static fn() => self::run(
+            self::activity_directory($cmid),
+            'pinactivity',
+            static fn() => mmogame_collaborative_guid::activity($cmid, $pin)
+        ));
     }
 
     /**
      * Run the recovery operation subject to the recovery rate limit.
      *
+     * @param int $cmid Course module identifier.
      * @param callable $operation Recovery operation callback.
      * @return array Operation result or validated data.
      */
-    public static function recovery(callable $operation): array {
+    public static function recovery(int $cmid, callable $operation): array {
         self::check_network();
-        return self::run(self::directory(), 'recovery', $operation);
+        return self::run(self::directory(), 'recovery', static fn() => self::run(
+            self::activity_directory($cmid),
+            'recoveryactivity',
+            $operation
+        ));
     }
 
     /**
@@ -171,6 +191,9 @@ final class mmogame_collaborative_rate {
             }
             try {
                 $result = $operation();
+            } catch (mmogame_collaborative_throttled $e) {
+                // A denial by a nested limiter is not a new failed credential attempt.
+                throw $e;
             } catch (\Throwable $e) {
                 $live[] = $clock ?? time();
                 self::write($file, $live);

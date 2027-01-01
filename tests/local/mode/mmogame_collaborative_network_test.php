@@ -36,99 +36,87 @@ use LogicException;
  */
 final class mmogame_collaborative_network_test extends \basic_testcase {
     /**
-     * Check CIDR, direct TLS, proxy rejection and loopback policy.
+     * Public HTTPS works without development configuration, but transport and authority are fail-closed.
      */
     public function test_network_policy(): void {
-        $root = 'https://192.168.10.2/moodle53';
-        $server = ['HTTPS' => 'on', 'SERVER_ADDR' => '192.168.10.2', 'HTTP_HOST' => '192.168.10.2'];
-        $cidrs = ['192.168.10.0/25', '192.168.11.0/25'];
-        $allow = fn($ip, $s = null, $url = null, $lan = true, $ranges = null, $proxy = false) => Network::allowed(
-            $url ?? $root,
-            $ip,
-            $s ?? $server,
-            $lan,
-            func_num_args() >= 5 ? $ranges : $cidrs,
-            $proxy
-        );
-        $this->assertTrue(count(Network::ranges($cidrs)) === 256, 'bounded address budget');
-        foreach (['192.168.10.1', '192.168.10.127', '192.168.11.9', '::ffff:192.168.10.4'] as $ip) {
-            $this->assertTrue($allow($ip), 'allowed peer');
+        $root = 'https://moodle.example.org/moodle';
+        $server = ['HTTPS' => 'on', 'SERVER_ADDR' => '192.0.2.10', 'HTTP_HOST' => 'moodle.example.org'];
+        foreach (['192.0.2.20', '192.168.10.4', '2001:db8::1', '::ffff:192.0.2.20'] as $peer) {
+            $this->assertTrue(Network::allowed($root, $peer, $server));
+        }
+        foreach (['', 'not-an-ip', '192.168.010.4', '192.0.2.20:80', '2001:db8::1%eth0'] as $peer) {
+            $this->assertFalse(Network::allowed($root, $peer, $server));
         }
         foreach (
-            ['192.168.10.128', '192.168.11.128', '192.168.12.2', '127.0.0.1', '::1', '8.8.8.8', '100.64.0.1', '169.254.1.1',
-            '2001:db8::1', '192.168.010.4', '192.168.10.4:80', ''] as $ip
+            ['HTTP_FORWARDED', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED_PROTO', 'HTTP_X_FORWARDED_HOST',
+                'HTTP_X_REAL_IP', 'HTTP_CLIENT_IP', 'HTTP_TRUE_CLIENT_IP', 'HTTP_CF_CONNECTING_IP'] as $key
         ) {
-            $this->assertTrue(!$allow($ip), 'denied peer');
+            $this->assertFalse(Network::allowed($root, '192.0.2.20', $server + [$key => '192.0.2.21']));
+        }
+        $this->assertFalse(Network::allowed($root, '192.0.2.20', $server, true));
+        foreach (
+            [['HTTPS' => 'off'], ['HTTPS' => ''], ['SERVER_ADDR' => 'invalid'], ['HTTP_HOST' => 'evil.invalid'],
+                ['HTTP_HOST' => 'moodle.example.org:8443']] as $bad
+        ) {
+            $this->assertFalse(Network::allowed($root, '192.0.2.20', $bad + $server));
+        }
+        foreach (['HTTPS', 'HTTP_HOST', 'SERVER_ADDR'] as $key) {
+            $this->assertFalse(Network::allowed($root, '192.0.2.20', array_diff_key($server, [$key => true])));
         }
         foreach (
-            [[], null, '192.168.10.0/24', ['192.168.10.0/23'], ['192.168.10.1/24'], ['192.168.10.0/24', '192.168.11.0/32'],
-            ['192.168.10.0/25', '192.168.10.0/26'], ['192.168.10.0/25', '192.168.10.0/25'], ['8.8.8.0/24'], ['127.0.0.0/24'],
-            ['100.64.0.0/24'], ['169.254.0.0/24'], ['172.32.0.0/24'], ['192.168.10.00/24'], ['192.168.10.0/024'],
-            ['::ffff:192.168.10.0/24'], ['192.168.10.0/24 '], ['named' => '192.168.10.0/24']] as $invalid
+            ['http://moodle.example.org', 'https://user@moodle.example.org', 'https://moodle.example.org/?a=b',
+                'https://moodle.example.org/#x', 'https://moodle-.example.org', 'https://moodle.example.org.evil'] as $url
         ) {
-            $this->assert_rejected(fn()=>Network::ranges($invalid), 'invalid configuration');
-            $this->assertTrue(!$allow('192.168.10.4', $server, $root, true, $invalid), 'invalid configuration fail closed');
+            $this->assertFalse(Network::allowed($url, '192.0.2.20', $server));
         }
-        foreach (['10.1.2.0/24', '172.16.0.0/24', '172.31.255.0/24', '192.168.0.0/24'] as $cidr) {
-            $this->assertTrue(count(Network::ranges([$cidr])) === 256, 'RFC1918 boundary');
-        }
-        $this->assertTrue(count(Network::ranges(['192.168.10.4/32'])) === 1, 'single station');
-        $this->assertTrue(!$allow('192.168.10.4', $server, $root, false), 'default deny');
-        $this->assertTrue(!$allow('192.168.10.4', $server, $root, true, $cidrs, true), 'proxy configuration denied');
-        foreach (
-            ['HTTP_FORWARDED', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED_PROTO', 'HTTP_X_FORWARDED_HOST', 'HTTP_X_REAL_IP',
-            'HTTP_CLIENT_IP', 'HTTP_TRUE_CLIENT_IP', 'HTTP_CF_CONNECTING_IP'] as $key
-        ) {
-            $this->assertTrue(!$allow('192.168.10.4', $server + [$key => '192.168.10.5']), 'forwarding header rejected');
-            $this->assertTrue(!$allow('8.8.8.8', $server + [$key => '192.168.10.5']), 'forged address rejected');
-        }
-        foreach (
-            [['HTTPS' => 'off'], ['HTTPS' => ''], ['SERVER_ADDR' => '192.168.10.3'], ['HTTP_HOST' => 'evil.invalid'],
-            ['HTTP_HOST' => '192.168.10.2:8443']] as $bad
-        ) {
-            $this->assertTrue(!$allow('192.168.10.4', $bad + $server), 'invalid direct TLS or authority');
-        }
-        $this->assertTrue(!$allow('192.168.10.4', array_diff_key($server, ['HTTPS' => true])), 'missing TLS');
-        $this->assertTrue(!$allow('192.168.10.4', array_diff_key($server, ['HTTP_HOST' => true])), 'missing authority');
-        $this->assertTrue(!$allow('192.168.10.4', array_diff_key($server, ['SERVER_ADDR' => true])), 'missing server address');
-        foreach (
-            ['http://192.168.10.2', 'https://example.org', 'https://8.8.8.8', 'https://u@192.168.10.2',
-            'https://192.168.10.2/?a=b', 'https://192.168.10.2/#x'] as $url
-        ) {
-            $this->assertTrue(!$allow('192.168.10.4', $server, $url), 'invalid site URL');
-        }
-        $this->assertTrue($allow(
-            '192.168.10.4',
-            ['HTTP_HOST' => '192.168.10.2:8443'] + $server,
-            'https://192.168.10.2:8443/moodle53'
-        ), 'non-default TLS port');
-        $this->assertTrue($allow('192.168.10.4', ['HTTP_HOST' => '192.168.10.2:443'] + $server), 'explicit default TLS port');
-        $this->assertTrue($allow('192.168.10.4', ['SERVER_ADDR' => '::ffff:192.168.10.2'] + $server), 'mapped server address');
-        foreach (['http://localhost/moodle53', 'http://127.0.0.1', 'https://[::1]'] as $url) {
-            foreach (['127.0.0.1', '::1', '::ffff:127.0.0.1'] as $ip) {
-                $this->assertTrue(Network::allowed($url, $ip), 'legacy loopback');
+        $this->assertTrue(Network::allowed(
+            'https://moodle.example.org:8443/moodle',
+            '192.0.2.20',
+            ['HTTP_HOST' => 'moodle.example.org:8443'] + $server
+        ));
+        $this->assertTrue(Network::allowed($root, '192.0.2.20', ['HTTP_HOST' => 'moodle.example.org:443'] + $server));
+        $this->assertTrue(Network::allowed(
+            'https://192.0.2.10',
+            '198.51.100.1',
+            ['HTTP_HOST' => '192.0.2.10'] + $server
+        ));
+        $this->assertFalse(Network::allowed(
+            'https://192.0.2.11',
+            '198.51.100.1',
+            ['HTTP_HOST' => '192.0.2.11'] + $server
+        ));
+        $this->assertTrue(Network::allowed(
+            'https://[2001:db8::10]',
+            '2001:db8::2',
+            ['HTTP_HOST' => '[2001:db8::10]', 'SERVER_ADDR' => '2001:db8::10'] + $server
+        ));
+        foreach (['http://localhost/moodle', 'http://127.0.0.1', 'https://[::1]'] as $url) {
+            foreach (['127.0.0.1', '::1', '::ffff:127.0.0.1'] as $peer) {
+                $this->assertTrue(Network::allowed($url, $peer));
             }
-            $this->assertTrue(!Network::allowed($url, '192.168.10.4'), 'no LAN against localhost');
-            $this->assertTrue(
-                !Network::allowed($url, '127.0.0.1', ['HTTP_X_FORWARDED_FOR' => '192.168.10.4']),
-                'no proxy even on localhost'
-            );
+            $this->assertFalse(Network::allowed($url, '192.168.10.4'));
+            $this->assertFalse(Network::allowed($url, '127.0.0.1', ['HTTP_X_FORWARDED_FOR' => '192.168.10.4']));
         }
     }
 
     /**
-     * Verify rejection without ending a multi-case regression test.
-     *
-     * @param callable $operation Operation expected to fail.
-     * @param string $label Failure context.
+     * Bucket scheme is fixed and normalises mapped IPv4 and IPv6 prefixes.
      */
-    private function assert_rejected(callable $operation, string $label): void {
-        try {
-            $operation();
-        } catch (LogicException $e) {
-            $this->assertTrue(true, $label);
-            return;
+    public function test_bounded_peer_buckets(): void {
+        $root = 'https://moodle.example.org';
+        $base = '/rate';
+        $bucket = fn($ip) => Network::rate_directory($base, $root, $ip);
+        $this->assertSame($bucket('192.0.2.1'), $bucket('::ffff:192.0.2.1'));
+        $this->assertSame($bucket('2001:db8:1:2::1'), $bucket('2001:db8:1:2:ffff::4'));
+        $this->assertSame($base, Network::rate_directory($base, 'http://localhost', '127.0.0.1'));
+        $dirs = [];
+        for ($i = 0; $i < 5000; $i++) {
+            $dir = $bucket('2001:db8:' . dechex($i) . '::1');
+            $this->assertMatchesRegularExpression('/\A[0-9a-f]{3}\z/D', basename($dir));
+            $dirs[$dir] = true;
         }
-        $this->fail($label . ': expected exception was not thrown');
+        $this->assertLessThanOrEqual(4096, count($dirs));
+        $this->expectException(LogicException::class);
+        $bucket('not-an-ip');
     }
 }

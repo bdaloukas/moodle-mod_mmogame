@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Experimental GUID station AJAX endpoint with request and activity validation.
+ * GUID station AJAX endpoint with request and activity validation.
  *
  * @package mod_mmogame
  * @copyright 2026 Vasilis Daloukas
@@ -46,7 +46,7 @@ try {
     $p = Http::decode($_SERVER, $CFG->wwwroot, $raw);
     [$game] = Rate::activity($p['cmid'], $p['pin']);
     $dispatch = static fn() => Guid::dispatch($game, $p['credential'], $p['action'], $p['args']);
-    $data = $p['action'] === 'arg_recover' ? Rate::recovery($dispatch) : $dispatch();
+    $data = $p['action'] === 'arg_recover' ? Rate::recovery($p['cmid'], $dispatch) : $dispatch();
     echo json_encode(
         ['ok' => true, 'data' => $data],
         JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE

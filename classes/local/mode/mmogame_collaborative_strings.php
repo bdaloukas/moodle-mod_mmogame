@@ -53,13 +53,13 @@ final class mmogame_collaborative_strings {
         'Full screen is unavailable in this browser.' => 'collabui_full_screen_is_unavailable_in_this_bro_c6a7d4ac',
         'Connected gamepad slots: ' => 'collabui_connected_gamepad_slots_2a6d92ed',
         'No gamepads detected.' => 'collabui_no_gamepads_detected_a03c5361',
-        'Experimental GUID mode: PIN-protected browser identity, no Moodle login. Use test data only. ' .
+        'GUID mode: PIN-protected browser identity, no Moodle login. ' .
             'Keep browser storage; clearing it loses access to this station. Scores are not sent to Moodle ' .
             'grades.' =>
-            'collabui_experimental_guid_mode_pin_protected_b_83a2ae67',
-        'Experimental mode: test accounts only. Local slots share one Moodle account. Scores are not ' .
+            'collabui_guid_access_notice',
+        'Shared-screen mode: local slots share one Moodle account. Scores are not ' .
             'sent to the Moodle gradebook.' =>
-            'collabui_experimental_mode_test_accounts_only_l_a694b209',
+            'collabui_account_access_notice',
         'Controls and privacy' => 'collabui_controls_and_privacy_1edc99b4',
         'Player 1: number row 1–9. Player 2: NumPad 1–9 (Num Lock on). Players 1–4: click their own ' .
             'panel or use gamepads with browser indices 0–3 (first four face buttons). Gamepad buttons ' .
@@ -210,9 +210,8 @@ final class mmogame_collaborative_strings {
         'Profiles saved.' => 'collabui_profiles_saved_5e237a58',
         'Save before refreshing or starting. Profiles lock when the teacher starts.' =>
             'collabui_save_before_refreshing_or_starting_pro_6b467b1b',
-        'Loading collaborative test interface…' => 'collabui_loading_collaborative_test_interface_2bf42339',
+        'Loading collaborative interface…' => 'collabui_loading_collaborative_interface',
         'Loading ArgueGraph…' => 'collabui_loading_arguegraph_591ca9a0',
-        'Majority / Unanimity – development test' => 'collabui_majority_unanimity_development_test_1ce58044',
     ];
     /**
      * Mapping of teacher interface labels to language string identifiers.
@@ -277,9 +276,9 @@ final class mmogame_collaborative_strings {
             'collabui_request_not_completed_check_the_number_c1f05b2c',
         'N/A (0 resolved)' => 'collabui_n_a_0_resolved_0f683842',
         'ArgueGraph — teacher control' => 'collabui_arguegraph_teacher_control_6e79ff22',
-        'Experimental individual answers, supervised relocation and collaborative answers. Final scores ' .
-            'and local pair feedback are available only after all pairs finish. Use test participants only.' =>
-            'collabui_experimental_individual_answers_superv_9464e219',
+        'Individual answers, supervised relocation and collaborative answers. Final scores ' .
+            'and local pair feedback are available only after all pairs finish.' =>
+            'collabui_arguegraph_session_notice',
         'Refresh progress' => 'collabui_refresh_progress_3f77e18f',
         'Number of stations (two players each)' => 'collabui_number_of_stations_two_players_each_a64ed6dd',
         'Number of questions' => 'collabui_number_of_questions_f6f94170',

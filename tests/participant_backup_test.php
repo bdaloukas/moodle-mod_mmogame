@@ -708,17 +708,11 @@ final class participant_backup_test extends \advanced_testcase {
      */
     private function populate_voting(array $fixture, bool $terminal = true): int {
         global $DB;
-        if (!defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV) {
-            $this->markTestSkipped('Collaboration development flag required.');
-        }
         [$game, , $user] = $fixture;
         $gid = (int)$game->id;
         $epoch = (int)$game->numgame;
         $DB->set_field('mmogame', 'enabled', 1, ['id' => $gid]);
         $kind = $game->kinduser;
-        if ($kind === 'guid' && (!defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV)) {
-            $this->markTestSkipped('Collaboration GUID development flag required.');
-        }
         $credential = $kind === 'guid' ? bin2hex(random_bytes(32)) : '';
         $id = Store::start_browser_round($gid, $epoch, (int)$user->id, 3, $game->mode, $kind, $credential);
         $station = $kind === 'guid' ? Store::guid_instance($gid, $credential) : (int)$user->id;
@@ -815,9 +809,6 @@ final class participant_backup_test extends \advanced_testcase {
      */
     public function test_voting_participant_roundtrip(): void {
         global $DB;
-        if (!defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV) {
-            $this->markTestSkipped('Collaboration development flag required.');
-        }
         foreach (['majority', 'unanimity'] as $mode) {
             $source = $this->fixture(3, false, 'heuristic', $mode);
             $this->populate_voting($source);
@@ -1194,9 +1185,6 @@ final class participant_backup_test extends \advanced_testcase {
      * Refuse a nonterminal voting round, even when the activity is disabled.
      */
     public function test_voting_unfinished_backup_rejected(): void {
-        if (!defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV) {
-            $this->markTestSkipped('Collaboration development flag required.');
-        }
         $source = $this->fixture(3, false, 'heuristic', 'majority');
         $this->populate_voting($source, false);
         $this->expectException(\LogicException::class);
@@ -1208,9 +1196,6 @@ final class participant_backup_test extends \advanced_testcase {
      */
     public function test_voting_restore_rollback(): void {
         global $DB;
-        if (!defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV) {
-            $this->markTestSkipped('Collaboration development flag required.');
-        }
         $source = $this->fixture(3, false, 'heuristic', 'unanimity');
         $this->populate_voting($source);
         $target = $this->fixture(1, true, 'heuristic', 'unanimity');
@@ -1895,9 +1880,6 @@ final class participant_backup_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
         $voting = in_array($mode, ['majority', 'unanimity'], true);
         $paired = in_array($mode, ['aduel', 'split'], true);
-        if ($voting && (!defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV)) {
-            $this->markTestSkipped('Collaboration development flag required.');
-        }
         $source = $this->fixture(3, false, $selection, $mode);
         if ($voting) {
             $this->populate_voting($source);

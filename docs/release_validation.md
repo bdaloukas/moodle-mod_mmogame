@@ -1,6 +1,36 @@
-# Release validation — 2026122706
+# Release validation — 2027010101
 
-## Current release (2026122706) — required CI checks passed
+## Current candidate (2027010101)
+
+Collaborative Quiz modes are selectable without development constants. Direct public HTTPS GUID admission, bounded peer/activity rate limiting, six-digit minimum PIN and rejection of the old Split test route require renewed native Moodle, browser, deployment and security validation. Previous results below are evidence for the prior build only. Maturity remains Alpha pending acceptance. Report-history transport and individual shared-station data erasure remain limited; no full participant restore or GDPR compliance claim is made.
+
+### Local candidate checks (1 January 2027)
+
+- 351/351 PHP files passed PHP 8.5.14 CLI syntax checking (WebAssembly runtime).
+- 52/52 source/build Node regression checks passed.
+- 58/58 Chromium 158 mocked-admission layout checks passed.
+- Four network and rate-policy test methods passed in an isolated PHP CLI
+  harness (5,471 explicit assertions; this is not native Moodle PHPUnit).
+  These cover HTTPS domain/IP authority, forged forwarding metadata,
+  IPv4/IPv6 address normalisation, bounded buckets, invalid/corrupt state,
+  throttling, expiry and distributed failure limits.
+- Collaboration development configuration references are absent from the
+  packaged code, tests, CI and documentation. All three modes are selectable.
+- Source/build JavaScript notice literals and localization keys were
+  synchronized; the existing AMD identifier is retained for compatibility.
+  Source maps were updated. Official Moodle Grunt freshness, Moodle-CS,
+  Moodle PHPDoc, the 11 native Moodle/PHP/database combinations, native
+  PHPUnit and Behat, real public HTTPS concurrency, security and manual
+  classroom acceptance remain to be checked before live deployment.
+- No database schema change or automatic PIN reset. Existing GUID activities
+  with a PIN shorter than six digits must be edited before play. Public GUID
+  access is restricted to direct TLS; Moodle reverse-proxy/SSL-proxy mode
+  and forwarding headers remain deliberately unsupported. File-lock based
+  throttling requires reliable shared file locking for multiple workers.
+  A rate-limit collision or repeated failed credentials may temporarily deny
+  legitimate access (fail-closed).
+
+## Previous release (2026122706) — required CI checks passed
 
 Validation date: 27 December 2026. Evidence: GitHub Actions archive
 `logs_140906414346.zip`, [run 140906414346](https://github.com/bdaloukas/moodle-mod_mmogame/actions/runs/140906414346),
@@ -35,9 +65,7 @@ The PHPDoc result uses the narrowly scoped Moodlecheck 1.3.2
 SensitiveParameter parser correction in the CI workflow, not an exemption
 from PHPDoc checking. The credential attribute remains intact in plugin
 code; a separate service using the original checker may still report
-the false positive. Experimental collaboration flags are enabled only
-in the isolated automated test configuration, not recommended for
-production. Moodle 5.0 is tested for legacy compatibility only.
+the false positive. The previous automated test configuration enabled experimental collaboration flags; the current candidate removes that prerequisite. Moodle 5.0 is tested for legacy compatibility only.
 
 The submission packaging pass updates five Markdown documents and
 retains all 713 archive members, the original code, builds, source maps,
@@ -453,8 +481,7 @@ These tests do not establish GDPR compliance or complete security assurance.
 Use only a separate disposable Moodle site, with its own PHPUnit and Behat
 databases and dataroots. Never initialise tests on a production database.
 After installing/upgrading, purge caches and initialise PHPUnit and Behat
-using Moodle's CLI tools. The experimental collaboration flags are enabled
-only in the isolated test environment where required by these test cases.
+using Moodle's CLI tools. No collaboration development flags are required.
 
 From the Moodle project root, with the appropriate PHP, Composer dependencies
 and test configuration already in place:

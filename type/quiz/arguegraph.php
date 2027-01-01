@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Browser entry point for an experimental ArgueGraph station.
+ * Browser entry point for an ArgueGraph station.
  *
  * @package mmogametype_quiz
  * @copyright 2026 Vasilis Daloukas

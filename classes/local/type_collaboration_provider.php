@@ -34,11 +34,6 @@ interface type_collaboration_provider {
      */
     public const ARGUEGRAPH = 'arguegraph-v1';
     /**
-     * Isolated historical Split test protocol.
-     */
-    public const SPLIT_TEST = 'split-test-v1';
-
-    /**
      * Declare the compatible shared protocol or null for a type-owned or legacy mode.
      *
      * @param \stdClass $game Stored activity.

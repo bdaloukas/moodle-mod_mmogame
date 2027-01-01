@@ -1,15 +1,18 @@
 # Quiz
 
-Included in Octopus Learning Games **2026122706**; Quiz subplugin version **2026122706**.
+Included in Octopus Learning Games **2027010101**; Quiz subplugin version **2027010101**.
 
 Create a Moodle question bank category of suitable multiple-choice questions,
-add the Octopus Learning Games activity and select Quiz – Alone, ADuel or
-Split. The independent Split gate supports 1–9 players. Quiz – Alone is the
+add the Octopus Learning Games activity and select Quiz – Alone, ADuel,
+Split, Majority, Unanimity or ArgueGraph. The independent Split gate supports 1–9 players. Quiz – Alone is the
 default for new activities. Teachers start the activity and review
 progress through the activity's management page.
 
-Majority, Unanimity and ArgueGraph are experimental, development-only Quiz
-modes. Do not enable development flags to permit production access.
+Majority, Unanimity and ArgueGraph are normal selectable Quiz modes. Majority
+and Unanimity support Moodle accounts or GUID stations; ArgueGraph requires GUID.
+GUID access requires a PIN of at least six digits, direct HTTPS (or loopback),
+and must obey the site login and activity access rules. The production-oriented
+candidate requires renewed native and deployment validation.
 See [ArgueGraph](docs/arguegraph.md) for the review boundaries.
 
 Refer to the [parent guide](../../README.md) and

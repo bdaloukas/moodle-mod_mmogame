@@ -1,7 +1,7 @@
 // This file is part of Moodle - http://moodle.org/
 // Licensed under the GNU GPL v3 or later.
 /**
- * Isolated collaborative station prototype. All decisions and scores come from the server.
+ * Collaborative voting station. All decisions and scores come from the server.
  * @module mod_mmogame/collaboration_dev
  */
 define(['core/ajax', 'mod_mmogame/collaboration_ui'], function(Ajax, UI) {
@@ -422,9 +422,9 @@ define(['core/ajax', 'mod_mmogame/collaboration_ui'], function(Ajax, UI) {
             parent.appendChild(node);
             return node;
         };
-        const guidNotice = 'Experimental GUID mode: PIN-protected browser identity, no Moodle login. Use test data only. ' +
+        const guidNotice = 'GUID mode: PIN-protected browser identity, no Moodle login. ' +
             'Keep browser storage; clearing it loses access to this station. Scores are not sent to Moodle grades.';
-        const accountNotice = 'Experimental mode: test accounts only. Local slots share one Moodle account. ' +
+        const accountNotice = 'Shared-screen mode: local slots share one Moodle account. ' +
             'Scores are not sent to the Moodle gradebook.';
         root.append(UI.displayToolbar(root, t(catalog.guid ? guidNotice : accountNotice), t));
         const setup = el('div', '', root, 'mb-3 d-flex flex-wrap align-items-center gap-2');

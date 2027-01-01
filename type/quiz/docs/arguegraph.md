@@ -1,6 +1,6 @@
 # ArgueGraph — flexible phase one and correct-count matching
 
-**Release 2026122603: development-only Quiz mode.** Use only in an explicitly isolated test environment. The mode is included as part of the full plugin; historical patch installation steps do not apply. See [current release validation](../../../docs/release_validation.md) for data-handling limits. Previously configured fixed-count sessions retain their matching rules.
+**Release 2027010101: regular Quiz mode (production-oriented candidate).** GUID stations require direct HTTPS (or local loopback), a PIN of at least six digits and the site/activity access rules. Renew native and public-HTTPS validation before deployment. The mode is included as part of the full plugin; historical patch installation steps do not apply. See [current release validation](../../../docs/release_validation.md) for data-handling limits. Previously configured fixed-count sessions retain their matching rules.
 
 The ArgueGraph entry points, player AMD module, Quiz report renderer and dedicated stylesheet are located in the Quiz subplugin. The shared engine, GUID service and persistent audit-event identities retain their parent-plugin locations.
 
@@ -23,7 +23,7 @@ the pair model. Original disagreements still do not reveal correctness during co
 Incorrect consensuses can be repeated after 5 further extra consensuses (heuristic) or 5/7 (IRT,
 depending on current difficulty and ability). Fresh questions fill the interval where available;
 if the fresh pool is exhausted, eligible incorrect items may return earlier. At most 10 presentations
-per item and pair are allowed as a development safety bound. Previous incorrect consensuses stay in
+per item and pair are allowed as a safety bound. Previous incorrect consensuses stay in
 the compact optional `previous` history, including when a teacher stops during a repeat. The final
 extra score uses the latest completed consensus per distinct item: an interrupted retry is marked
 unresolved in the item record, but its earlier completed answer still counts in the score.

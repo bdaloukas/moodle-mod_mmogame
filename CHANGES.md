@@ -1,5 +1,12 @@
 # Changes
 
+## 2027010101 — 1 January 2027 (production-oriented collaboration candidate)
+
+- Make Quiz Majority, Unanimity and ArgueGraph normal selectable modes without development configuration; remove collaboration flag checks and the old Split browser-test route.
+- Require direct HTTPS outside loopback for GUID access, with matching host, no proxy-header trust, at least six-digit PIN, bounded peer and activity rate limits, and up to 256 GUID voting stations per period.
+- Retain Moodle capabilities, forced-login, visibility, group, availability, station credential and teacher-command protections. No database or scoring change.
+- Remove configuration-dependent test skips, update CI, language strings and documentation; retain Alpha maturity pending renewed native, browser and public deployment validation.
+
 ## 2026122706 — 27 December 2026 (CI-validated Alpha)
 
 - Record the 2026122705 GitHub Actions functional results: 439 PHPUnit tests and 78 Behat scenarios passed in each of eleven environments, with 52 Node and 58 Chromium checks and no Moodle-CS, ESLint, Stylelint or Gherkin findings.

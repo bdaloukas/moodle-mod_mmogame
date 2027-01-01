@@ -17,7 +17,7 @@
 namespace mod_mmogame\local\mode;
 
 /**
- * Explicit localhost or restricted LAN experimental GUID station transport. No Moodle login or legacy session keys.
+ * GUID station transport over HTTPS or loopback. No Moodle login or legacy session keys.
  *
  * @package mod_mmogame
  * @copyright 2026 Vasilis Daloukas
@@ -25,7 +25,7 @@ namespace mod_mmogame\local\mode;
  */
 final class mmogame_collaborative_guid {
     /**
-     * Explicitly limit the unauthenticated pilot to a local test server.
+     * Identify the loopback-only local HTTP exception.
      *
      * @param string $wwwroot Moodle site base URL.
      * @param string $address Client network address.
@@ -68,7 +68,7 @@ final class mmogame_collaborative_guid {
         if (
             !mmogame_collaborative_network::configured($wwwroot, $address, $server)
             || $forcelogin
-            || $pin <= 0
+            || $pin < 100000
             || (int)$game->pin !== $pin
                 || (int)$game->id !== (int)$cm->instance
                 || (int)$game->course !== (int)$course->id
@@ -97,13 +97,12 @@ final class mmogame_collaborative_guid {
     public static function activity(int $cmid, int $pin): array {
         global $DB, $CFG;
         if (
-            !defined('MMOGAME_COLLABORATION_GUID_DEV') || !MMOGAME_COLLABORATION_GUID_DEV ||
-                !mmogame_collaborative_network::configured(
+            !mmogame_collaborative_network::configured(
                     $CFG->wwwroot,
                     $_SERVER['REMOTE_ADDR'] ?? '',
                     $_SERVER
                 ) || !empty($CFG->forcelogin) ||
-                $cmid <= 0 || $pin <= 0
+                $cmid <= 0 || $pin < 100000
         ) {
             throw new \LogicException('GUID access denied');
         }

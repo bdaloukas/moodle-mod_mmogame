@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Authenticated teacher controls for managing an experimental ArgueGraph session.
+ * Authenticated teacher controls for managing an ArgueGraph session.
  *
  * @package mmogametype_quiz
  * @copyright 2026 Vasilis Daloukas
@@ -175,8 +175,8 @@ $PAGE->requires->css('/mod/mmogame/type/quiz/styles.css');
 echo $OUTPUT->header();
 echo $OUTPUT->heading(Strings::label('ArgueGraph — teacher control'));
 echo html_writer::tag('p', Strings::label(
-    'Experimental individual answers, supervised relocation and collaborative answers. Final scores ' .
-    'and local pair feedback are available only after all pairs finish. Use test participants only.'
+    'Individual answers, supervised relocation and collaborative answers. Final scores ' .
+    'and local pair feedback are available only after all pairs finish.'
 ));
 if ($error !== '') {
     echo $OUTPUT->notification($error, 'notifyproblem');

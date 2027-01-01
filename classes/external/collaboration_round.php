@@ -27,7 +27,7 @@ use mod_mmogame\local\mode\mmogame_collaborative_store as Store;
 use mod_mmogame\local\mode\mmogame_collaborative_round as Round;
 
 /**
- * Development-only authenticated round API. Existing games do not call it.
+ * Authenticated collaborative voting API, separate from legacy gameplay.
  * Round creation and question selection are deliberately server-side only.
  * @package mod_mmogame
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -83,8 +83,7 @@ final class collaboration_round extends external_api {
         global $DB, $USER;
         $p = self::validate_parameters(self::start_parameters(), compact('cmid', 'mode', 'count'));
         if (
-            !defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV ||
-                !isloggedin() || isguestuser() || $p['cmid'] <= 0
+            !isloggedin() || isguestuser() || $p['cmid'] <= 0
         ) {
             throw self::denied();
         }
@@ -165,8 +164,7 @@ final class collaboration_round extends external_api {
      */
     private static function resolve(int $cmid, int $roundid, bool $manage): array {
         global $DB, $USER;
-        // Explicit opt-in during development. Do not enable on production sites.
-        if (!defined('MMOGAME_COLLABORATION_DEV') || !MMOGAME_COLLABORATION_DEV || $cmid <= 0 || $roundid <= 0) {
+        if ($cmid <= 0 || $roundid <= 0) {
             throw self::denied();
         }
         if (!isloggedin() || isguestuser()) {
@@ -201,8 +199,7 @@ final class collaboration_round extends external_api {
             throw self::denied();
         }
         if (
-            Store::is_configured_game($game) && ($state['mode'] !== $game->mode ||
-                (!$manage && $record->groupkey !== 'station_u' . $USER->id))
+            $state['mode'] !== $game->mode || (!$manage && $record->groupkey !== 'station_u' . $USER->id)
         ) {
             throw self::denied();
         }
