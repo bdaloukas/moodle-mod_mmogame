@@ -155,7 +155,10 @@ final class mmogame_collaborative_rate_test extends \advanced_testcase {
             }
             $this->assertSame('', file_get_contents($peer . '/pin.json'));
             $this->assertSame(42, Rate::run($peer, 'pin', static fn() => Rate::run(
-                $activity, 'pinactivity', static fn() => 42, 1060
+                $activity,
+                'pinactivity',
+                static fn() => 42,
+                1060
             ), 1060));
         } finally {
             foreach (glob($base . '/*') ?: [] as $dir) {
@@ -169,5 +172,4 @@ final class mmogame_collaborative_rate_test extends \advanced_testcase {
             }
         }
     }
-
 }

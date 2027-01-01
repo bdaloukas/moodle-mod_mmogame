@@ -98,10 +98,10 @@ final class mmogame_collaborative_guid {
         global $DB, $CFG;
         if (
             !mmogame_collaborative_network::configured(
-                    $CFG->wwwroot,
-                    $_SERVER['REMOTE_ADDR'] ?? '',
-                    $_SERVER
-                ) || !empty($CFG->forcelogin) ||
+                $CFG->wwwroot,
+                $_SERVER['REMOTE_ADDR'] ?? '',
+                $_SERVER
+            ) || !empty($CFG->forcelogin) ||
                 $cmid <= 0 || $pin < 100000
         ) {
             throw new \LogicException('GUID access denied');

@@ -133,20 +133,56 @@ final class collaborative_gameplay_test extends \advanced_testcase {
         // PHPUnit uses a synthetic wwwroot, so exercise the loopback policy with a fixed local URL.
         Guid::check_activity($game, $cm, $course, $section, (int)$game->pin, false, 'http://localhost', '127.0.0.1');
         $https = ['HTTPS' => 'on', 'SERVER_ADDR' => '192.0.2.10', 'HTTP_HOST' => 'moodle.example.org'];
-        Guid::check_activity($game, $cm, $course, $section, (int)$game->pin, false,
-            'https://moodle.example.org', '198.51.100.20', $https);
+        Guid::check_activity(
+            $game,
+            $cm,
+            $course,
+            $section,
+            (int)$game->pin,
+            false,
+            'https://moodle.example.org',
+            '198.51.100.20',
+            $https
+        );
         $check = fn(bool $ok, string $label) => $this->assertTrue($ok, $label);
         $reject = fn(callable $fn, string $label) => $this->rejected($fn, $label, \LogicException::class);
         $call = fn($action, $p, $t = 0)=>Guid::dispatch($game, $tokens[$t], $action, $p);
         $reject(fn()=>Guid::check_activity($game, $cm, $course, $section, 0, false, 'http://localhost', '127.0.0.1'), 'bad PIN');
         $weakpin = clone $game;
         $weakpin->pin = 12345;
-        $reject(fn()=>Guid::check_activity($weakpin, $cm, $course, $section, 12345, false,
-            'https://moodle.example.org', '198.51.100.20', $https), 'short PIN');
-        $reject(fn()=>Guid::check_activity($game, $cm, $course, $section, (int)$game->pin, true,
-            'https://moodle.example.org', '198.51.100.20', $https), 'forced login');
-        $reject(fn()=>Guid::check_activity($game, $cm, $course, $section, (int)$game->pin, false,
-            'http://moodle.example.org', '198.51.100.20', $https), 'cleartext denied');
+        $reject(fn()=>Guid::check_activity(
+            $weakpin,
+            $cm,
+            $course,
+            $section,
+            12345,
+            false,
+            'https://moodle.example.org',
+            '198.51.100.20',
+            $https
+        ), 'short PIN');
+        $reject(fn()=>Guid::check_activity(
+            $game,
+            $cm,
+            $course,
+            $section,
+            (int)$game->pin,
+            true,
+            'https://moodle.example.org',
+            '198.51.100.20',
+            $https
+        ), 'forced login');
+        $reject(fn()=>Guid::check_activity(
+            $game,
+            $cm,
+            $course,
+            $section,
+            (int)$game->pin,
+            false,
+            'http://moodle.example.org',
+            '198.51.100.20',
+            $https
+        ), 'cleartext denied');
         $reject(fn()=>Guid::check_activity(
             $game,
             $cm,
