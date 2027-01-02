@@ -90,6 +90,8 @@ $PAGE->requires->js_call_amd(
     'init',
     [$id, 'mmogame-collaboration-dev', $game->mode]
 );
+\mod_mmogame\local\multiinput::init_page($PAGE);
+
 echo $OUTPUT->header();
 echo $OUTPUT->heading($title);
 echo html_writer::tag('p', get_string($guid ? 'collaborationguidnotice' : 'collaborationaccountnotice', 'mod_mmogame'));

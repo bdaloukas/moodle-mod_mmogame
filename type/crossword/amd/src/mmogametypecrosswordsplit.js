@@ -297,6 +297,10 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax'], function(MmoGameSplit, Ajax) {
                 const panel = element(this.tiles, 'section', 'cw-panel');
                 const seat = {index, panel, board, draft: {}, selected: 0, pad: 0, busy: false};
                 panel.setAttribute('aria-label', t('player') + ' ' + (index + 1));
+                if (this.variant === 'split') {
+                    panel.dataset.mmogameMultiSeat = String(index);
+                    panel.addEventListener('mmogame-multi-key', event => this.keydown(event, index));
+                }
                 panel.addEventListener('pointerdown', () => {
                     this.active = index;
                 });
@@ -753,24 +757,28 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax'], function(MmoGameSplit, Ajax) {
         }
 
         /** Split routing: top-row and numpad clue keys, lowercase and uppercase on a shared keyboard. */
-        keydown(event) {
+        keydown(event, assignedSeat = null) {
             if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing || this.screen !== 2 || this.state !== 1) {
                 return;
             }
             const key = event.key;
-            if (key === 'Enter' && document.activeElement?.tagName === 'BUTTON'
+            if (assignedSeat === null && key === 'Enter' && document.activeElement?.tagName === 'BUTTON'
                     && event.location !== 3 && !event.shiftKey && this.tabFocus) {
                 return;
             }
             if (key === 'Tab') {
-                this.tabFocus = true;
+                if (assignedSeat === null) {
+                    this.tabFocus = true;
+                }
                 return;
             }
-            this.tabFocus = false;
+            if (assignedSeat === null) {
+                this.tabFocus = false;
+            }
             const normal = letters(key);
             const alpha = /^[A-ZΑ-ΡΣ-Ω]$/u.test(normal);
             const second = event.location === 3 || (alpha ? key === key.toUpperCase() : event.shiftKey);
-            const index = this.countAll === 2 ? Number(second) : this.active;
+            const index = assignedSeat ?? (this.countAll === 2 ? Number(second) : this.active);
             const seat = this.splits[index];
             if (!seat || seat.busy || !seat.board.words.length) {
                 return;

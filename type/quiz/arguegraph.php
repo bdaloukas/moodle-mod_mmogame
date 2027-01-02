@@ -55,6 +55,8 @@ $config['epoch'] = (int)$game->numgame;
 $config['url'] = (new moodle_url('/mod/mmogame/collaboration_guid_ajax.php'))->out(false);
 $config['key'] = hash('sha256', $CFG->wwwroot . ':' . $id . ':' . $game->id);
 $PAGE->requires->js_call_amd('mmogametype_quiz/arguegraph_phase1', 'init', ['mmogame-arguegraph']);
+\mod_mmogame\local\multiinput::init_page($PAGE);
+
 $PAGE->requires->css('/mod/mmogame/type/quiz/styles.css');
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('collaborationmode_arguegraph', 'mod_mmogame'));

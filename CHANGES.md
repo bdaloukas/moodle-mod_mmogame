@@ -1,5 +1,49 @@
 # Changes
 
+## 2027010204 — 2 January 2027 (stable release preparation)
+
+- Promote the main plugin and all bundled game types to `MATURITY_STABLE` after the developer reported successful MultiInput operation in 2027010203. The declaration is not a certification or a substitute for the full CI matrix.
+- Increment only the root plugin version/release to 2027010204. The eight bundled game types retain their existing numeric versions, release labels and dependencies; only maturity metadata changes in their version.php files.
+- Keep gameplay, schema, privacy logic, JavaScript builds, assets and the exact MultiInput Windows 1.4.0 archive unchanged. Existing companion installations and local assignments remain compatible.
+- Refresh the README and release/acceptance documentation. Add a Windows GitHub Actions job to compile the packaged companion and run its native self-tests and status-protocol check without installing it. Retain the eleven Moodle configurations and JavaScript/browser job.
+- Complete the renewed GitHub Actions matrix, site-specific acceptance and media redistribution review before wider public distribution.
+
+## 2027010203 — 2 January 2027
+
+- Add Load last assignment (MultiInput 1.4.0), restoring the last completed device-to-seat mapping for the current number of seats after Esc or page reload, without requiring repeated calibration.
+- Use site-scoped device pseudonyms and a live native inventory instead of reusing ephemeral device numbers. Restore the input mode and explicit anonymous-touchpad opt-in; abort if a required identified device is missing or ambiguous.
+- Store only local device pseudonyms and settings in the browser, never student, answer, activity or raw hardware identifiers; preserve manual capture activation. No new database fields, endpoints or browser permissions.
+- Update only the main mod_mmogame component version; all game-type subplugin versions and dependencies remain unchanged.
+
+## 2027010202 — 2 January 2027
+
+- Bundle MultiInput 1.3.0: explicitly allow one merged anonymous pointing source (e.g., a Windows precision touchpad reported with zero device handle) alongside individually identified USB mice. Unidentified input is ignored by default.
+- Confirm companion support before starting the opt-in touchpad session; preserve keyboard-only and ordinary multi-mouse behavior and the extension identity.
+
+## 2027010201 — 2 January 2027
+
+- Bundle MultiInput 1.2.0 with independent absolute and relative mouse report decoding, aggregate mouse-assignment diagnostic counts, and a Windows installer parser self-test.
+- Rename the browser extension to Octopus Learning Games - MultiInput; keep its established extension identity, native host and installation folder.
+- Keep the Moodle string-cache fix and existing keyboard routing.
+
+## 2027010200 — 2 January 2027
+
+- Register MultiInput translations via Moodle strings_for_js and pass only string identifiers and compact download configuration to the AMD initializer. Fix the developer-debugging 1024-byte argument warning on supported game pages.
+- Preserve the bundled MultiInput 1.1.0 Windows companion and existing capture protocol.
+
+## 2027010103
+
+- Bundle the optional Windows MultiInput 1.1.0 source and installer archive with mmoGame.
+- Offer local download on supported game pages and in administration settings; no extension is required for downloading.
+- Check browser extension and native helper versions after manual extension activation, without starting input capture.
+- Keep ordinary controls and previous compatible bridge available; installation and updates are manual.
+
+## 2027010102 — 1 January 2027 (experimental multi-input candidate)
+
+- Add an optional local multi-device adapter for individual Split panels and collaborative voting. Separate Windows companion and Chrome/Edge extension; no server or database changes.
+- Assign independent mice and keyboards to existing seat positions; colored bounded cursors and per-seat keyboard routing. Stop on focus/pointer-lock loss or known device disconnect. Existing ordinary controls remain unchanged outside capture.
+- Synchronize component versions. Native Windows compilation and physical-device acceptance remain pending. See [multi-input documentation](docs/multiinput.md).
+
 ## 2027010101 — 1 January 2027 (production-oriented collaboration candidate)
 
 - Make Quiz Majority, Unanimity and ArgueGraph normal selectable modes without development configuration; remove collaboration flag checks and the old Split browser-test route.

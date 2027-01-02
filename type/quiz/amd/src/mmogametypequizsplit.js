@@ -232,6 +232,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                 }
             );
 
+            sp.parent.dataset.mmogameMultiSeat = String(split);
             const ishorizontal = this.split.width >= this.split.height;
             sp.player = this.createDivGradePercent(sp.parent, this.iconSize + 2 * this.padding, true);
             sp.percent = this.createDivGradePercent(sp.parent, 2 * this.iconSize + 3 * this.padding, false);
@@ -417,6 +418,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
             item.style.position = "absolute";
             item.style.left = sp.answersLeft + "px";
             item.id = "mmogame_quiz_input" + i;
+            item.dataset.mmogameMultiOption = String(i + 1);
 
             // Event listeners for interactions.
             item.addEventListener(
@@ -1485,6 +1487,7 @@ define(['mod_mmogame/mmogamesplit'], function(MmoGameSplit) {
                         'assets/next.svg'
                     );
                     sp.buttonNext.title = this.getStringM('js_next_question');
+                    sp.buttonNext.dataset.mmogameMultiEnter = '1';
                     sp.buttonNext.addEventListener(
                         "click",
                         function() {

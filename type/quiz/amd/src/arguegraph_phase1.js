@@ -305,6 +305,7 @@ define(['mod_mmogame/collaboration_ui'], function(UI) {
                 row.append(col); col.append(panel);
                 const profile = draft ? draft[i] : blank();
                 appearance(panel,profile,i);
+                panel.dataset.mmogameMultiSeat = String(i);
                 if (!q.practice) {
                     panel.append(element('p', t('Initial choice: ') + optionText(q.options, p.initialchoices[i]),
                         'mmogame-voting-item-score'));
@@ -317,6 +318,7 @@ define(['mod_mmogame/collaboration_ui'], function(UI) {
                 q.options.forEach((a,j) => {
                     const b = button((j+1) + '. ' + a.text, () => discuss(i,a), 'btn btn-outline-primary d-block w-100 mb-2 text-start');
                     UI.answer(b);
+                    b.dataset.mmogameMultiOption = String(j + 1);
                     b.disabled = busy || Boolean(fault) || p.submitted[i]; list.append(b);
                 });
             });
@@ -391,6 +393,9 @@ define(['mod_mmogame/collaboration_ui'], function(UI) {
                 col.append(panel); row.append(col);
                 const p = draft ? draft[slot.slot] : blank();
                 appearance(panel,p,slot.slot);
+                if (view.phase === 'initial') {
+                    panel.dataset.mmogameMultiSeat = String(slot.slot);
+                }
                 if (view.phase === 'enrolling') {
                     const wrap = element('label', t('Nickname (not real name)'), 'd-block mb-2');
                     const input = element('input', undefined, 'form-control'); input.type = 'text'; input.maxLength = 50; input.value = p.nickname; input.disabled = busy;
@@ -404,7 +409,12 @@ define(['mod_mmogame/collaboration_ui'], function(UI) {
                         panel.append(question(slot.question.text, 'h5'));
                         const list = answers(panel);
                         slot.question.options.forEach((a,i) => {
-                            const b = button((i+1) + '. ' + a.text, () => vote(slot,a), 'btn btn-outline-primary d-block w-100 mb-2 text-start'); UI.answer(b); b.disabled = busy || Boolean(fault); list.append(b);
+                            const b = button((i+1) + '. ' + a.text, () => vote(slot,a),
+                                'btn btn-outline-primary d-block w-100 mb-2 text-start');
+                            UI.answer(b);
+                            b.dataset.mmogameMultiOption = String(i + 1);
+                            b.disabled = busy || Boolean(fault);
+                            list.append(b);
                         });
                     } else { status(panel,view.flexible ? t('No more questions. Wait for the teacher.') : t('Individual answers complete. Wait for the others.'), 'submitted'); }
                 }

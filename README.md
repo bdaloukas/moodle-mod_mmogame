@@ -1,6 +1,6 @@
 # Octopus Learning Games for Moodle
 
-**Component:** `mod_mmogame` · **Release:** `2027010101` · **Maturity:** Alpha
+**Component:** `mod_mmogame` · **Release:** `2027010204` · **Maturity:** Stable
 
 Octopus Learning Games is a Moodle activity for game-based practice. Teachers
 create educational games from their Moodle question banks, manage play and
@@ -45,7 +45,8 @@ setting is included in backups and old backups default to No.
 
 - Previous release 2026122706 (Alpha) passed the required GitHub CI checks in
   eleven tested Moodle 4.5–5.3 / PHP 8.1–8.4 / database combinations
-  using MariaDB 11.4 and PostgreSQL 17. The minimum declared Moodle version
+  using MariaDB 11.4 and PostgreSQL 17. The full CI matrix must be rerun for
+  the current release before public deployment. The minimum declared Moodle version
   is 4.5. See the [exact compatibility matrix](docs/release_validation.md).
   Not every PHP version is supported by every Moodle branch.
   Moodle 5.0 is included only as a historical compatibility check; use
@@ -59,6 +60,8 @@ setting is included in backups and old backups default to No.
   This prevents silent export of unrelated questions.
 - The eight game-type subplugins are included in this single archive. No
   separate download, Node.js or client-side build is required to install it.
+  Use the Moodle installation ZIP, not the GitHub repository snapshot (which
+  has the repository contents at its root and includes the Actions workflow).
 - Back up the website and its data before an upgrade. Install the ZIP using
   **Site administration → Plugins → Install plugins**, or extract the single
   `mmogame/` directory into `mod/` on Moodle 4.5/5.0 or `public/mod/`
@@ -68,8 +71,8 @@ setting is included in backups and old backups default to No.
 - For an upgrade from 2026122602 or earlier, replace the module directory with the complete new package; do not merge files or leave the old PHP, AMD, asset or test helper paths in place. Keep the previous code backup outside the web root and never uninstall the activity to update its files. Existing direct ArgueGraph bookmarks need to be updated; the normal activity and gate links are unchanged.
 - Purge Moodle caches after installation or upgrade. Reload the player page
   to pick up the current JavaScript and styles.
-- Prefer a staging installation with synthetic data before deploying an alpha
-  release to a live site. The test-only Contract Check subplugin is not
+- Verify the upgrade in a staging installation with synthetic data before
+  deploying to a live site. The test-only Contract Check subplugin is not
   included in this distribution.
 
 ## Getting started
@@ -105,9 +108,9 @@ boundaries. Retain the original activity and backups until an upgrade or
 restore has been verified.
 
 Quiz Majority, Unanimity and ArgueGraph are normal selectable modes in
-2027010101, with no collaboration development configuration required. See
-[ArgueGraph technical notes](type/quiz/docs/arguegraph.md). This production-oriented
-candidate still requires native Moodle and public HTTPS deployment validation.
+this release, with no collaboration development configuration required. See
+[ArgueGraph technical notes](type/quiz/docs/arguegraph.md). The latest changes
+still require native Moodle and public HTTPS deployment validation.
 Collaborative GUID access requires at least a six-digit PIN, direct HTTPS (or
 loopback HTTP), matching site authority, and no forwarded headers or configured
 reverse/TLS proxy. Moodle account access remains available for Majority and
@@ -146,9 +149,15 @@ Native Moodle revalidation of 2026122706 completed in
 [GitHub Actions run 140906414346](https://github.com/bdaloukas/moodle-mod_mmogame/actions/runs/140906414346):
 all eleven Moodle jobs and the separate JavaScript/browser job passed
 their required checks. PHPMD is advisory (845 findings per Moodle job).
-Manual acceptance and asset redistribution permissions remain outstanding.
-The submission archive updates documentation only; the validated code,
-compiled assets, versions and tests are unchanged.
+For 2027010204, the developer reported successful operation of the preceding
+2027010203 MultiInput release on the tested Windows workstation. This stable
+promotion changes release metadata and documentation, not the tested runtime
+code or bundled MultiInput 1.4.0. All eight game-type version numbers and
+dependencies are retained. Local checks on the stable package passed: 353 PHP files, complete Moodle-CS,
+66 Node cases, 58 Chromium gate cases and four MultiInput integration runs.
+The GitHub workflow includes a Windows compilation and native self-test job;
+the new full CI matrix remains to be run. Wider
+manual acceptance and asset redistribution permissions remain outstanding.
 These checks are evidence of regression coverage,
 not a blanket guarantee of security, accessibility, compatibility or GDPR
 compliance. See the [validation record](docs/release_validation.md) and
@@ -176,3 +185,7 @@ See [media credits and licence review](docs/media_credits.md) for the visual
 and audio assets. The existing Greek and English language packs are retained.
 
 See [CHANGES.md](CHANGES.md) for recent release history.
+
+## Optional Windows multi-input
+
+See [independent local input](docs/multiinput.md) for optional multi-mouse and multi-keyboard support with the Windows companion bundled in this release. The tested configuration was reported working by the developer; validate any additional hardware and browser configuration locally. Download it from a supported game page or the Octopus Learning Games administration settings.

@@ -685,6 +685,7 @@ define(['core/ajax', 'mod_mmogame/collaboration_ui'], function(Ajax, UI) {
         };
         const paintSlot = (s, slot) => {
             const box = el('section', '', panels, 'border rounded p-3');
+            box.dataset.mmogameMultiSeat = String(slot.slot);
             const profile = appearances.profiles[slot.slot] || {nickname: '', avatar: 0, palette: 0};
             const head = el('div', '', box, 'd-flex align-items-center gap-2 mb-2 mmogame-voting-player-head');
             addAvatar(head, avatarList.find(a => a.id === profile.avatar), 88);
@@ -709,6 +710,7 @@ define(['core/ajax', 'mod_mmogame/collaboration_ui'], function(Ajax, UI) {
                     (correct ? t(' [correct]') : ''), answers, () => c.vote(slot.slot, index),
                     'btn w-100 text-start mb-2 ' + (selected ? 'btn-primary' : 'btn-outline-secondary'));
                 UI.answer(b);
+                b.dataset.mmogameMultiOption = String(index + 1);
                 // Visual state uses only the same server-authorised flags as the text label.
                 b.classList.toggle('mmogame-voting-selected', selected);
                 b.classList.toggle('mmogame-voting-correct', correct);

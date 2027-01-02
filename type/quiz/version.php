@@ -24,10 +24,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2027010101;
+$plugin->version   = 2027010202;
 $plugin->requires  = 2024100700;
 $plugin->component = 'mmogametype_quiz';
-$plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '2027010101';
+$plugin->maturity = MATURITY_STABLE;
+$plugin->release = '2027010202';
 
-$plugin->dependencies = ['mod_mmogame' => 2027010101];
+$plugin->dependencies = ['mod_mmogame' => 2027010202];

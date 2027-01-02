@@ -1,6 +1,37 @@
-# Release validation — 2027010101
+# Release validation — 2027010204
 
-## Current candidate (2027010101)
+## Current release (2027010204) — stable promotion
+
+The developer confirmed on 2 January 2027 that 2027010203 and its optional
+Windows MultiInput 1.4.0 work on the tested workstation: independent
+keyboards, an identified USB mouse plus opt-in touchpad, and local assignment
+reuse. The stable release is a promotion of that tested package. No runtime
+code, database schema, compiled AMD, native helper, extension, or game
+asset has changed. Only the root version/release advances to 2027010204; all
+eight game-type numerical versions, release labels and dependencies remain
+unchanged. All nine components declare `MATURITY_STABLE` as release metadata.
+
+Local checks rerun successfully on 2027010204: 353/353 PHP syntax checks,
+complete Moodle-CS (no findings), 66/66 Node checks, 58/58 Chromium gate
+layout checks and four Chromium MultiInput source/build English/Greek
+integration runs (simulated native transport and pointer lock). See
+[multi-input validation](multiinput.md) for precise coverage. The hardware
+acceptance is the developer's report for the tested workstation, not an
+independent test on all Windows/browser/device combinations.
+
+The new GitHub Actions Windows job compiles the exact bundled C# source,
+runs the native self-tests (mouse packet parsing, anonymous source isolation
+and pseudonym generation), and verifies the framed native-messaging status
+response, without installing the extension or registering a native host.
+The eleven Moodle/PHP/database jobs and the JavaScript/browser job are
+unchanged. The full matrix, including the new Windows job, must pass on the
+release commit before broad deployment. Full public HTTPS deployment,
+site-specific production acceptance, independent security/accessibility
+review and media redistribution permission checks remain outstanding.
+MATURITY_STABLE is the developer's release designation, not Moodle
+directory approval or certification.
+
+## Historical candidate (2027010101)
 
 Collaborative Quiz modes are selectable without development constants. Direct public HTTPS GUID admission, bounded peer/activity rate limiting, six-digit minimum PIN and rejection of the old Split test route require renewed native Moodle, browser, deployment and security validation. Previous results below are evidence for the prior build only. Maturity remains Alpha pending acceptance. Report-history transport and individual shared-station data erasure remain limited; no full participant restore or GDPR compliance claim is made.
 
@@ -502,11 +533,13 @@ node tests/js/quiz_gate_regression.cjs
 node tests/js/split_nine_regression.cjs
 node tests/js/quiz_relocation_regression.cjs
 node tests/js/specific_feedback_regression.cjs
+node tests/js/multiinput_seat_regression.cjs
 ```
 
-The optional `tests/js/gate_layout_browser.cjs` requires Playwright and
-Chromium (or set `CHROMIUM_PATH` to an installed executable); it uses mocked
-admission responses and does not replace Moodle Behat tests.
+The optional `tests/js/gate_layout_browser.cjs` and
+`tests/js/multiinput_browser.cjs` require Playwright and Chromium (or set
+`CHROMIUM_PATH` to an installed executable). They use mocked admission or
+native transport and do not replace Moodle Behat or physical hardware tests.
 
 ## Remaining acceptance and submission checks
 
@@ -519,6 +552,7 @@ admission responses and does not replace Moodle Behat tests.
   environments before making claims beyond the tested site.
 - Confirm the redistribution permissions of all media, especially the
   two MP3 feedback sounds; see [media credits](media_credits.md).
-- Retain Alpha maturity. No full classroom pilot, full real concurrent-game
+- Require the renewed GitHub Actions matrix and target-site acceptance
+  before broad deployment. No full classroom pilot, full real concurrent-game
   load test, stable-release certification, complete security certification
   or comprehensive GDPR compliance claim is made.

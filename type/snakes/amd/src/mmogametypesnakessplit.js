@@ -389,6 +389,10 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax', 'mmogametype_snakes/board'], fu
             }
             panel.style.setProperty('--accent', owner.accent);
             panel.setAttribute('aria-label', groups.map(g => g.name).join(' · '));
+            if (this.mode === 'split' && players.length === 1) {
+                panel.dataset.mmogameMultiSeat = String(owner.i);
+                panel.addEventListener('mmogame-multi-key', event => this.keyDown(event, owner.i));
+            }
             for (const p of players) {
                 p.panel = panel;
                 p.options = [];
@@ -582,14 +586,34 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax', 'mmogametype_snakes/board'], fu
                 () => this.transmit('next', owner));
         }
 
-        keyDown(e) {
+        keyDown(e, assignedSeat = null) {
             if (e.ctrlKey || e.metaKey || e.altKey || this.help.open || this.phase !== 'playing' ||
                     e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
                 return;
             }
             const key = e.code;
             const right = /^(Numpad|Arrow|ShiftRight)/.test(key);
-            const p = this.players[right && this.countAll > 1 ? 1 : 0];
+            const p = this.players[assignedSeat ?? (right && this.countAll > 1 ? 1 : 0)];
+            if (!p) {
+                return;
+            }
+            // Native keyboards are assigned explicitly; do not move the browser's
+            // common text focus between participants' short-answer fields.
+            if (assignedSeat !== null && p.input && !p.pending && p.board.active && !p.board.locked) {
+                if (e.key === 'Enter' && p.input.value.trim()) {
+                    e.preventDefault();
+                    this.transmit('answer', p, {response: p.input.value.trim()});
+                } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                    e.preventDefault();
+                    p.input.value = Array.from(p.input.value).slice(0, -1).join('');
+                    p.draft = p.input.value;
+                } else if (/^[\p{L}\p{N} ]$/u.test(e.key) && p.input.value.length < p.input.maxLength) {
+                    e.preventDefault();
+                    p.input.value += e.key;
+                    p.draft = p.input.value;
+                }
+                return;
+            }
             const digit = /^(Digit|Numpad)([1-8])$/.exec(key);
             const codes = {KeyW: 8, KeyA: 4, KeyS: 2, KeyD: 6, Enter: 5, ArrowLeft: 4, ArrowRight: 6,
                 ArrowUp: 8, ArrowDown: 2, NumpadEnter: 5, ShiftRight: 5};

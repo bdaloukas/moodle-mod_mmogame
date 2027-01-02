@@ -27,6 +27,17 @@ defined('MOODLE_INTERNAL') || die;
 if ($ADMIN->fulltree) {
     require_once(dirname(__FILE__) . '/lib.php');
 
+    // Offer the same optional source archive on the administration page.
+    $settings->add(new admin_setting_heading(
+        'mod_mmogame/multiinput',
+        get_string('multiinput_title', 'mod_mmogame'),
+        html_writer::link(
+            \mod_mmogame\local\multiinput::download_url(),
+            get_string('multiinput_download', 'mod_mmogame') . ' ' . \mod_mmogame\local\multiinput::VERSION,
+            ['download' => '']
+        ) . html_writer::tag('p', get_string('multiinput_install', 'mod_mmogame'))
+    ));
+
     // General settings.
     $names = core_component::get_plugin_list('mmogametype');
     foreach ($names as $name => $path) {

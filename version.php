@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_mmogame';  // Full name of the plugin (used for diagnostics).
-$plugin->version   = 2027010101;  // The current module version (Date: YYYYMMDDXX).
+$plugin->version   = 2027010204;  // The current module version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100700;
 $plugin->cron      = 0;           // Period for cron to check this module (secs).
-$plugin->release   = '2027010101';
-$plugin->maturity = MATURITY_ALPHA;
+$plugin->release   = '2027010204';
+$plugin->maturity = MATURITY_STABLE;

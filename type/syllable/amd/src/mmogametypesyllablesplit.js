@@ -470,6 +470,10 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax'], function(Split, Ajax) {
 
         playerHeader(card, p) {
             p.card = card;
+            if (this.mode === 'split' && this.phase === 'playing') {
+                card.dataset.mmogameMultiSeat = String(p.i);
+                card.addEventListener('mmogame-multi-key', event => this.keyDown(event, p.i));
+            }
             p.pending = false;
             card.style.setProperty('--accent', p.accent);
             const head = add(card, 'header', 'syl-person');
@@ -762,7 +766,7 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax'], function(Split, Ajax) {
         }
 
         /** 1–9 in keypad geometry for both the number row and the numeric keypad. */
-        keyDown(e) {
+        keyDown(e, assignedSeat = null) {
             if (e.ctrlKey || e.metaKey || e.altKey || this.help.open || this.phase !== 'playing') {
                 return;
             }
@@ -778,7 +782,10 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax'], function(Split, Ajax) {
                 return;
             }
             const right = /^(Numpad|Arrow|ShiftRight|KeyU|KeyO|KeyP)/.test(key);
-            const seat = this.players[right && this.countAll > 1 ? 1 : 0];
+            const seat = this.players[assignedSeat ?? (right && this.countAll > 1 ? 1 : 0)];
+            if (!seat) {
+                return;
+            }
             e.preventDefault();
             if (!e.repeat || (cmd !== 0 && cmd !== 5 && cmd !== 13)) {
                 this.command(seat, cmd);

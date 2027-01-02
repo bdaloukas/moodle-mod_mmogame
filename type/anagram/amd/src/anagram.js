@@ -223,6 +223,10 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax', 'core/str'], function(MmoGameSp
             this.splits.forEach((sp, index) => {
                 sp.panel = this.element(this.grid, 'section', 'an-panel mmogame-split');
                 sp.panel.setAttribute('aria-label', this.shared ? this.labels.player + ' ' + (index + 1) : this.labels.you);
+                if (this.gameMode === 'split') {
+                    sp.panel.dataset.mmogameMultiSeat = String(index);
+                    sp.panel.addEventListener('mmogame-multi-key', event => this.keydown(event, index));
+                }
                 sp.panel.addEventListener('pointerdown', () => {
                     this.focusSlot = index;
                 });
@@ -541,7 +545,7 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax', 'core/str'], function(MmoGameSp
             }
         }
 
-        keydown(event) {
+        keydown(event, assignedSeat = null) {
             if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.repeat || this.screen !== 1 ||
                 this.stopped || this.state !== 1) {
                 return;
@@ -555,7 +559,9 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax', 'core/str'], function(MmoGameSp
                 event.preventDefault();
             }
             let pos = this.focusSlot;
-            if (this.relaying) {
+            if (assignedSeat !== null) {
+                pos = assignedSeat;
+            } else if (this.relaying) {
                 pos = this.activeSeat;
             } else if (numpad && this.splits.length > 1) {
                 pos = 1;
@@ -580,6 +586,7 @@ define(['mod_mmogame/mmogamesplit', 'core/ajax', 'core/str'], function(MmoGameSp
                 event.preventDefault();
                 this.remove(sp, sp.order.length - 1);
             } else if (number) {
+                event.preventDefault();
                 this.pick(sp, sp.pool[Number(digit) - 1]);
             } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                 event.preventDefault();

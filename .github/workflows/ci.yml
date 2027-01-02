@@ -195,6 +195,7 @@ jobs:
           node tests/js/quiz_relocation_regression.cjs
           node tests/js/split_nine_regression.cjs
           node tests/js/specific_feedback_regression.cjs
+          node tests/js/multiinput_seat_regression.cjs
 
       - name: Install Playwright and Chromium
         if: ${{ !cancelled() }}
@@ -204,4 +205,62 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/olg-js/node_modules" >> "$GITHUB_ENV"
 
       - name: Browser layout - avatars, palettes and split screens
-        run: node tests/js/gate_layout_browser.cjs
+        run: |
+          node tests/js/gate_layout_browser.cjs
+          node tests/js/multiinput_browser.cjs
+
+  multiinput-windows:
+    name: Windows MultiInput compilation and native self-tests
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Compile packaged native source and verify status protocol
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archives = @(Get-ChildItem 'assets/multiinput' -Filter 'mmoGame_MultiInput_Windows_*.zip')
+          if ($archives.Count -ne 1) { throw 'Expected exactly one packaged MultiInput version.' }
+          $stage = Join-Path $env:RUNNER_TEMP 'olg-multiinput-check'
+          Expand-Archive -LiteralPath $archives[0].FullName -DestinationPath $stage
+          $manifest = Get-Content (Join-Path $stage 'extension/manifest.json') -Raw | ConvertFrom-Json
+          $expected = $manifest.version
+          if ($archives[0].Name -ne "mmoGame_MultiInput_Windows_${expected}.zip") {
+            throw 'MultiInput archive and manifest versions differ.'
+          }
+          $csc = @(
+            (Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
+            (Join-Path $env:WINDIR 'Microsoft.NET/Framework/v4.0.30319/csc.exe')
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $csc) { throw 'Windows .NET Framework C# compiler not found.' }
+          $exe = Join-Path $stage 'MultiInput.exe'
+          & $csc /nologo /target:exe /optimize+ /platform:anycpu /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/out:$exe" (Join-Path $stage 'native/MultiInput.cs')
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exe)) { throw 'Native compilation failed.' }
+          & $exe --selftest
+          if ($LASTEXITCODE -ne 0) { throw 'Native self-tests failed.' }
+
+          # Probe the same binary as nativeMessaging, without installing or capturing input.
+          $env:OLG_NATIVE_EXE = $exe
+          $env:OLG_NATIVE_VERSION = $expected
+          @'
+          import json, os, struct, subprocess
+
+          payload = json.dumps({"type": "status"}).encode("utf-8")
+          result = subprocess.run(
+              [os.environ["OLG_NATIVE_EXE"]],
+              input=struct.pack("<I", len(payload)) + payload,
+              capture_output=True, timeout=15, check=True,
+          )
+          assert len(result.stdout) >= 4, "Missing native status frame"
+          size, = struct.unpack_from("<I", result.stdout)
+          assert size == len(result.stdout) - 4, "Invalid native status frame length"
+          assert json.loads(result.stdout[4:]) == {
+              "type": "status", "version": os.environ["OLG_NATIVE_VERSION"]
+          }, "Unexpected native status response"
+          print("PASS native status protocol")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Native status protocol check failed.' }

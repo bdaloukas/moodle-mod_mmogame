@@ -131,6 +131,13 @@ $modulejson = json_encode($module, $flags);
 $mountquizroot = json_encode($rgame->type === 'quiz', $flags);
 $argsjson = json_encode([(int)$rgame->id, (int)$rgame->pin, (string)$rgame->kinduser, (string)$user, $modeparams], $flags);
 $PAGE->requires->js_call_amd($module);
+if (
+    in_array($rgame->type, ['quiz', 'anagram', 'crossword', 'pwn', 'snakes', 'syllable', 'wordsearch'], true) &&
+        $rgame->mode === 'split'
+) {
+    \mod_mmogame\local\multiinput::init_page($PAGE);
+}
+
 $PAGE->requires->js_init_code("
     require([$modulejson], function(Game) {
         if ($mountquizroot && typeof Game.mountGameRoot === 'function') {
