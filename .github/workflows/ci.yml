@@ -264,3 +264,82 @@ jobs:
           print("PASS native status protocol")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'Native status protocol check failed.' }
+
+  package-moodle:
+    name: Package Moodle installation ZIP
+    needs: [moodle, javascript, multiinput-windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the tested commit
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build and verify installation ZIP
+        id: package
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/olg-package
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          version_file = Path('version.php').read_text(encoding='utf-8')
+          match = re.search(r'\$plugin->version\s*=\s*(\d{10});', version_file)
+          if not match:
+              raise SystemExit('Cannot determine numeric Moodle plugin version.')
+          version = match.group(1)
+          if not re.search(r"\$plugin->release\s*=\s*'" + version + r"';", version_file):
+              raise SystemExit('The root version and release labels differ.')
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode('utf-8').split('\0')
+          files = sorted(name for name in tracked if name and not name.split('/')[0].startswith('.'))
+          if 'version.php' not in files or 'CITATION.cff' not in files:
+              raise SystemExit('Required installation files are missing.')
+          expected_types = {'anagram', 'crossword', 'hangman', 'pwn', 'quiz', 'snakes', 'syllable', 'wordsearch'}
+          found_types = {Path(name).parts[1] for name in files
+                         if re.fullmatch(r'type/[^/]+/version\.php', name)}
+          if found_types != expected_types:
+              raise SystemExit('Unexpected bundled game type set: ' + str(sorted(found_types)))
+          companions = [name for name in files if re.fullmatch(
+              r'assets/multiinput/mmoGame_MultiInput_Windows_[^/]+\.zip', name)]
+          if len(companions) != 1:
+              raise SystemExit('Expected exactly one MultiInput archive.')
+          output = Path(os.environ['OUTPUT_DIR'])
+          output.mkdir(parents=True, exist_ok=True)
+          archive = output / f'mod_mmogame_{version}.zip'
+          with ZipFile(archive, 'w', compression=ZIP_DEFLATED, compresslevel=9) as package:
+              for name in files:
+                  path = Path(name)
+                  if not path.is_file() or path.is_symlink() or '..' in path.parts:
+                      raise SystemExit('Unexpected non-file or unsafe path: ' + name)
+                  package.write(path, 'mmogame/' + name)
+          with ZipFile(archive) as package:
+              if package.testzip() is not None or set(package.namelist()) != {
+                      'mmogame/' + name for name in files}:
+                  raise SystemExit('Installation archive verification failed.')
+              for name in files:
+                  if package.read('mmogame/' + name) != Path(name).read_bytes():
+                      raise SystemExit('Archive differs from checked-out source: ' + name)
+          checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              print(f'artifact=mod_mmogame_{version}', file=out)
+              print(f'zip={archive}', file=out)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              print(f'### Verified Moodle installation package\n\n- File: `{archive.name}`\n'
+                    f'- SHA-256: `{checksum}`\n- Files: {len(files)}', file=summary)
+          print(archive.name, checksum)
+          PY
+
+      - name: Upload verified Moodle installation ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.package.outputs.artifact }}
+          path: ${{ steps.package.outputs.zip }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

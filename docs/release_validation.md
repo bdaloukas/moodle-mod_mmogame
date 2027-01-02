@@ -1,6 +1,21 @@
-# Release validation — 2027010204
+# Release validation — 2027010205
 
-## Current release (2027010204) — stable promotion
+## Current release (2027010205) — documentation and CI corrections
+
+GitHub Actions run [144069919298](https://github.com/bdaloukas/moodle-mod_mmogame/actions/runs/144069919298) for 2027010204 (logs_144069919298.zip, 2 January 2027) completed:
+
+- All 11 Moodle/PHP/database combinations: 443/443 PHPUnit tests and 38,201 assertions each (4,873 test executions and 420,211 assertions total); 78/78 Behat scenarios and 913 steps each (858 scenarios and 10,043 steps total).
+- JavaScript/browser job: 66 Node regression cases, 58 gate layout checks and four MultiInput integration runs.
+- Windows job: successful native compilation, self-tests and native status protocol.
+- The 11 Moodle jobs nevertheless failed due to strict coding standards (22 language ordering/comment warnings in each of the two language files) and AMD ESLint (keyboard complexity, nested ternary, receive complexity and comment capitalisation). No native functional-test failure was reported. This run was not a successful full CI run.
+
+2027010205 corrects these warnings: sort existing strings without changing their contents; split the native event receiver and virtual keyboard handling into bounded functions, preserve validation and routing, remove the nested ternary, and regenerate the AMD build and map. Required lint limits are unchanged. The updated GitHub workflow publishes a verified Moodle installation archive only after all the pre-existing CI jobs succeed.
+
+Local checks rerun on 2027010205: 353/353 PHP syntax, complete Moodle-CS, all 66 Node regression cases, 58 Chromium gate cases and four MultiInput integration runs. The Moodle 4.5 and 5.2 Grunt toolchains produced identical updated AMD files and maps; explicit strict ESLint checking of the reported rules passed without warnings. Both language files retain every key/value and have no out-of-order keys. The new packaging step was exercised locally on a staged Git snapshot and verified every installation ZIP member against that snapshot. This does not claim that the new GitHub Actions run has already passed.
+
+This release also adds bilingual game guides, scholarly citation metadata and citation sections in the root and MultiInput documentation. All game-type versions, dependencies, game logic, schema, native source, extension and installer remain unchanged. The renewed full GitHub CI run is still required.
+
+## Previous release (2027010204) — stable promotion
 
 The developer confirmed on 2 January 2027 that 2027010203 and its optional
 Windows MultiInput 1.4.0 work on the tested workstation: independent
@@ -23,9 +38,7 @@ The new GitHub Actions Windows job compiles the exact bundled C# source,
 runs the native self-tests (mouse packet parsing, anonymous source isolation
 and pseudonym generation), and verifies the framed native-messaging status
 response, without installing the extension or registering a native host.
-The eleven Moodle/PHP/database jobs and the JavaScript/browser job are
-unchanged. The full matrix, including the new Windows job, must pass on the
-release commit before broad deployment. Full public HTTPS deployment,
+The 2027010204 Windows compilation and status job subsequently passed; the historical full matrix results and remaining warnings are reported in the current-release section. The corrected 2027010205 full matrix must pass before broad deployment. Full public HTTPS deployment,
 site-specific production acceptance, independent security/accessibility
 review and media redistribution permission checks remain outstanding.
 MATURITY_STABLE is the developer's release designation, not Moodle

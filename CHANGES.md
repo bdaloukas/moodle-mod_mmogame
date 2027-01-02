@@ -1,5 +1,13 @@
 # Changes
 
+## 2027010205 — 2 January 2027 (documentation and CI corrections)
+
+- Add English and Greek README files for all eight game types. English is the default GitHub view; the original Greek guides retain their content. Add reciprocal language links and links to the central scholarly citations.
+- Add a Citing Octopus Learning Games section and CITATION.cff, with both research publications and the shared-screen article as the preferred citation. Add the publications to the MultiInput documentation and the README inside the optional Windows download.
+- Resolve the 2027010204 GitHub CI language-string ordering warnings by alphabetising the existing MultiInput strings without changing their values. Refactor native-event handling into smaller functions, remove the nested ternary and correct the comment; regenerate the matching AMD build and source map. No gameplay rules or protocol changes.
+- Add a gated GitHub Actions packaging job that uploads the verified Moodle installation ZIP only after the eleven Moodle, JavaScript/browser and Windows companion jobs succeed.
+- Increment only the main release version. All eight game-type version numbers, releases and dependencies remain unchanged. The MultiInput 1.4.0 archive contains a README-only change; the native host, browser extension and installer are byte-for-byte unchanged. No database or API changes.
+
 ## 2027010204 — 2 January 2027 (stable release preparation)
 
 - Promote the main plugin and all bundled game types to `MATURITY_STABLE` after the developer reported successful MultiInput operation in 2027010203. The declaration is not a certification or a substitute for the full CI matrix.

@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: If you use Octopus Learning Games in your research, please cite one or both publications listed in the README, as
+  appropriate.
+type: software
+title: Octopus Learning Games for Moodle
+authors:
+- family-names: Daloukas
+  given-names: Vasilis
+version: '2027010205'
+date-released: '2027-01-02'
+license: GPL-3.0-or-later
+repository-code: https://github.com/bdaloukas/moodle-mod_mmogame
+preferred-citation:
+  type: article
+  title: 'Sharing screens during individualised digital game-based practice: Delayed performance and pupil experience in primary
+    classrooms'
+  authors:
+  - family-names: Daloukas
+    given-names: V.
+  - family-names: Karatrantou
+    given-names: A.
+  - family-names: Koutromanos
+    given-names: G.
+  - family-names: Panagiotakopoulos
+    given-names: C.
+  journal: International Journal on Integrating Technology in Education
+  year: 2026
+  volume: 15
+  issue: 4
+  start: 1
+  end: 18
+  doi: 10.5121/ijite.2026.15401
+references:
+- type: article
+  title: 'Practice package design in computer-assisted learning: Intrinsic interest and delayed retention'
+  authors:
+  - family-names: Daloukas
+    given-names: V.
+  - family-names: Karatrantou
+    given-names: A.
+  - family-names: Koutromanos
+    given-names: G.
+  - family-names: Panagiotakopoulos
+    given-names: C.
+  journal: International Journal on Integrating Technology in Education
+  year: 2026
+  volume: 15
+  issue: 3
+  start: 15
+  end: 28
+  doi: 10.5121/ijite.2026.15302

@@ -1,73 +1,79 @@
-# Συλλαβές (Syllable)
+# Syllable
 
-> Διανέμεται με το πλήρες Octopus Learning Games **2027010204** (Stable), με έκδοση υποπρόσθετου **2027010202** και στόχο συμβατότητας Moodle 4.5–5.3. Για εγκατάσταση, αναβάθμιση και εκκαθάριση cache βλ. [οδηγίες του mmoGame](../../README.md). Για αντίγραφα ασφαλείας, Privacy API και όρια αποδοχής βλ. [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+**English** | [Ελληνικά](README.el.md)
 
-## Πρώτη δραστηριότητα
+> Included in Octopus Learning Games **2027010205** (Stable), subplugin version **2027010202**, targeting Moodle 4.5–5.3. See the [installation guide](../../README.md) and [validation record](../../docs/release_validation.md).
 
-1. Στην τράπεζα ερωτήσεων του μαθήματος δημιούργησε μια κατηγορία. Από την **Εισαγωγή** διάλεξε μορφή **GIFT** και χρησιμοποίησε το [syllable_demo_el.txt](docs/syllable_demo_el.txt) ή το [syllable_demo_en.txt](docs/syllable_demo_en.txt). Κάθε αρχείο έχει 12 ορισμούς με έτοιμο χωρισμό. Για ξεχωριστούς γύρους ανά γλώσσα χρησιμοποίησε διαφορετικές κατηγορίες.
-2. Πρόσθεσε δραστηριότητα mmoGame. Για την πρώτη δοκιμή διάλεξε **Συλλαβές – Alone**, τράπεζα ερωτήσεων Moodle, τη νέα κατηγορία και τέσσερις λέξεις. Επίλεξε τρόπο εισόδου και άφησε τη δραστηριότητα ενεργοποιημένη.
-3. Αποθήκευσε και άνοιξε τη δραστηριότητα ως εκπαιδευτικός. Στην **Προεπισκόπηση λέξεων και συλλαβισμού** έλεγξε τους ορισμούς, τα πλακίδια και την πηγή του χωρισμού. Η προεπισκόπηση εμφανίζει μόνο υλικό από κατηγορίες στις οποίες έχεις δικαίωμα χρήσης.
-4. Πάτησε **Σε εξέλιξη** και έπειτα **Άνοιγμα παιχνιδιού**. Οι παίκτες διαλέγουν εικονίδια και χρώματα και πατούν **Παιχνίδι**.
-5. Ως εκπαιδευτικός μπορείς να ορίσεις **Αναμονή**, **Σε εξέλιξη** ή **Εμφάνιση αποτελεσμάτων**. Ανανέωσε τη σελίδα για τα συγκεντρωτικά στοιχεία. Με **Επόμενη παρτίδα** ξεκινάς νέα αρίθμηση γύρων και πόντων, αρχικά σε αναμονή αν η παρτίδα είναι καινούργια. Η **Προηγούμενη παρτίδα** επαναφέρει την προηγούμενη περίοδο.
+## First activity
 
-## Σύνταξη ερωτήσεων και συλλαβισμός
+1. Create a course question-bank category and import [Greek](docs/syllable_demo_el.txt) or [English](docs/syllable_demo_en.txt) GIFT samples. Each provides 12 clues with explicit syllable boundaries. Use separate categories for each language if desired.
+2. Add Octopus Learning Games, select Syllable – Alone, the Moodle question bank and category, four words and an admission method. Enable and save.
+3. On the teacher page, preview words and syllabification: inspect clues, tiles and segmentation source. Only material you are authorised to use is shown.
+4. Select In progress, open the game, choose avatars and colours and play.
+5. Teachers can pause, resume, show results or move between periods. Refresh the teacher page for aggregate results.
 
-Ο ορισμός προέρχεται από την εκφώνηση σε απλό κείμενο, έως 500 χαρακτήρες. Χρησιμοποίησε σύντομη απάντηση ή ερώτηση πολλαπλής επιλογής με μία επιλογή επιτρεπτή. Το παιχνίδι χρησιμοποιεί την πρώτη κατάλληλη απάντηση με βαθμό 100% και κρατά μία ερώτηση ανά διαφορετική λέξη μετά τη μετατροπή σε άτονα κεφαλαία.
+## Question authoring and syllabification
 
-| Σωστή απάντηση στην τράπεζα | Πλακίδια με τη σειρά της λύσης | Πηγή |
-| --- | --- | --- |
-| μπανάνα | ΜΠΑ · ΝΑ · ΝΑ | Αυτόματος χωρισμός |
-| ΜΑΤΙΑ | ΜΑ · ΤΙΑ | Αυτόματος χωρισμός |
-| μα-μά | ΜΑ · ΜΑ | Χωρισμός εκπαιδευτικού |
-| Μαΐου | ΜΑ · Ϊ · ΟΥ | Αυτόματος χωρισμός |
-| ΚΑ-ΡΑ-ΒΙ | ΚΑ · ΡΑ · ΒΙ | Χωρισμός εκπαιδευτικού |
-| BA-NA-NA | BA · NA · NA | Χωρισμός εκπαιδευτικού |
+Use short-answer or single-answer multiple-choice questions. The clue is the plain-text question text, up to 500 characters. The first suitable 100%-credit answer is used, retaining one question per distinct word after conversion to uppercase with accents removed.
 
-- **Αυτόματος, με προτεραιότητα στον δοσμένο χωρισμό**. Ο αλγόριθμος χρησιμοποιεί τον αρχικό τονισμό για να εντοπίσει τα όρια. Μετά αφαιρεί τους τόνους. Η προφορά, η συνίζηση και οι αγγλικές εξαιρέσεις περιορίζουν την ακρίβειά του. Έλεγξε το αποτέλεσμα στην προεπισκόπηση. Για συγκεκριμένο χωρισμό γράψε τις συλλαβές με παύλες ή μεσαίες τελείες χωρίς κενά.
-- **Μόνο λέξεις με δοσμένο χωρισμό**. Το παιχνίδι δέχεται μόνο απαντήσεις που έχεις ήδη χωρίσει. Η επιλογή ενδείκνυται για ασκήσεις όπου αξιολογείται ο συγκεκριμένος σχολικός συλλαβισμός.
-- Κάθε απάντηση περιέχει μία λέξη με 2–32 γράμματα του μονοτονικού ελληνικού ή του αγγλικού αλφαβήτου, σε 2–8 συλλαβές. Κάθε συλλαβή έχει φωνήεν και έως 10 γράμματα. Κενά τμήματα, αριθμοί, μεικτά αλφάβητα και απαντήσεις με μπαλαντέρ αποκλείονται.
-- Αν χρησιμοποιείς τις ίδιες ερωτήσεις και σε κανονικό κουίζ, η παύλα αποτελεί μέρος της αποθηκευμένης απάντησης. Προτίμησε ειδική κατηγορία για απαντήσεις με δοσμένο χωρισμό. Το Syllable διαβάζει τις ερωτήσεις χωρίς να αλλάζει το κείμενό τους.
+| Correct answer in the bank | Tiles in solution order | Source |
+|---|---|---|
+| μπανάνα | ΜΠΑ · ΝΑ · ΝΑ | Automatic |
+| ΜΑΤΙΑ | ΜΑ · ΤΙΑ | Automatic |
+| μα-μά | ΜΑ · ΜΑ | Teacher-provided |
+| Μαΐου | ΜΑ · Ϊ · ΟΥ | Automatic |
+| ΚΑ-ΡΑ-ΒΙ | ΚΑ · ΡΑ · ΒΙ | Teacher-provided |
+| BA-NA-NA | BA · NA · NA | Teacher-provided |
 
-## Τρόποι παιχνιδιού
+- **Automatic with explicit boundaries preferred.** The algorithm uses original stress information, then removes accents. Pronunciation, synizesis and English exceptions limit accuracy. Check the preview and use hyphens or middle dots without spaces to prescribe boundaries.
+- **Explicit boundaries only.** Only previously segmented answers are accepted, appropriate for specific school syllabification rules.
+- Each answer is one word with 2–32 letters in monotonic Greek or English, with 2–8 syllables. Each syllable contains a vowel and at most 10 letters. Empty segments, numbers, mixed alphabets and wildcard answers are excluded.
+- If the same question is used in a normal quiz, hyphens remain part of its stored answer. Prefer a dedicated category for segmented words; Syllable does not modify question text.
 
-| Τρόπος | Θέσεις ανά οθόνη | Κανόνας |
-| --- | --- | --- |
-| Alone | 1 | Κάθε μαθητής λύνει τις λέξεις με τον ρυθμό του. |
-| ADuel | 1 | Δύο παίκτες λύνουν διαδοχικά τον ίδιο γύρο. Κάθε λέξη που βρήκε μόνο ο ένας δίνει σε αυτόν έναν επιπλέον πόντο. |
-| Split | 1–9 | Κάθε θέση έχει δικούς της γύρους και σκορ στην ίδια οθόνη. |
-| SplitRace | 2–8 | Όλοι ξεκινούν με τις ίδιες λέξεις και την ίδια διάταξη πλακιδίων. Αγωνίζονται ατομικά. |
-| Cooperative | 2–8 | Οι παίκτες μοιράζονται πλακίδια και σκορ. Ο αριθμός δίπλα στον ορισμό δείχνει ποιος τον αναλαμβάνει. |
-| SplitRelay | 2–8 | Ένας παίκτης κάθε φορά επιλέγει άλυτο ορισμό. Μετά τη λύση ή την αποκάλυψη συνεχίζει ο επόμενος. Στο λάθος συνεχίζει ο ίδιος. |
-| SplitTeamRace | 4–8 | Οι μονές θέσεις αγωνίζονται με τις ζυγές. Κάθε ομάδα παίρνει τις ίδιες λέξεις και μοιράζει τους ορισμούς στα μέλη της. |
+## Modes
 
-Ο εκπαιδευτικός επιλέγει 1–8 λέξεις ανά γύρο, με προεπιλογή τις 4. Σε Cooperative και SplitRelay χρειάζεται τουλάχιστον μία λέξη ανά θέση. Στο SplitTeamRace χρειάζεται τουλάχιστον μία λέξη ανά μέλος της μεγαλύτερης ομάδας. Ο αριθμός λέξεων προσαρμόζεται αυτόματα στο ελάχιστο και στο διαθέσιμο υλικό. Αν οι διαθέσιμες λέξεις δεν καλύπτουν το ελάχιστο, εμφανίζεται προειδοποίηση.
+| Mode | Seats | Rule |
+|---|---:|---|
+| Alone | 1 | Individual word practice at pupil's pace. |
+| ADuel | 1 | Two asynchronous players solve the same round; each exclusive correct word earns an extra point. |
+| Split | 1–9 | Independent rounds and scores on one screen. |
+| SplitRace | 2–8 | Identical words and tiles, individual competition. |
+| Cooperative | 2–8 | Shared tiles and score, with clue assigned to the numbered seat. |
+| SplitRelay | 2–8 | One player selects an unsolved clue; success or reveal passes the turn, error retains it. |
+| SplitTeamRace | 4–8 | Odd seats versus even seats; identical team words and assigned clues. |
 
-Στους δύο αγώνες κερδίζει η πλευρά με τις περισσότερες σωστές λέξεις. Η σειρά τερματισμού λύνει την ισοβαθμία. Οι λύσεις εμφανίζονται στην ανασκόπηση αφού τερματίσουν όλοι. Στους κοινούς γύρους ο σταθμός προχωρά μαζί στον επόμενο γύρο και η αρχική ανάθεση ρόλων εναλλάσσεται.
+Select 1–8 words per round (default four). Cooperative and SplitRelay need at least one per seat, SplitTeamRace one per member of the larger team. Word count adapts to the minimum and available material; a shortage produces a warning.
 
-## Χειρισμός και βαθμολογία
+In both races, most correct words wins, with finishing order breaking ties. Solutions are revealed after all finish. Shared stations advance together and rotate initial assignments.
 
-Διάλεξε ορισμό και πάτησε διαδοχικά τις συλλαβές με ποντίκι ή αφή. Ο αριθμός πάνω σε κάθε επαναλαμβανόμενη συλλαβή δείχνει τις διαθέσιμες χρήσεις για όλες τις άλυτες λέξεις του πίνακα. Η **Αναίρεση** αφαιρεί την τελευταία επιλογή και ο **Καθαρισμός** αδειάζει όλη την τρέχουσα απάντηση. Η συμπλήρωση του τελευταίου κενού υποβάλλει αυτόματα τη λέξη.
+## Controls and scoring
 
-- Η σωστή σειρά δίνει έναν πόντο. Το λάθος καταγράφεται και επιστρέφει όλα τα πλακίδια για νέα προσπάθεια.
-- Με **Δείξε τη λέξη** και επιβεβαίωση κλείνεις τον ορισμό με μηδέν πόντους. Σε αγώνα η λύση παραμένει κρυφή έως το τέλος.
-- Μετά την ολοκλήρωση όλων των ορισμών πάτησε **Επόμενος γύρος**. Οι πόντοι συσσωρεύονται στην ίδια παρτίδα.
+Choose a clue and select syllables in sequence by touch or mouse. Numbers on repeated syllables indicate uses remaining across unsolved words. Undo removes the last choice; Clear empties the answer. Filling the last slot submits automatically.
 
-| Ενέργεια | Πρώτη θέση | Δεύτερη θέση | Χειριστήριο |
-| --- | --- | --- | --- |
-| Μετακίνηση | W A S D | Βέλη | Μοχλός ή σταυρός |
-| Επιλογή ή επιβεβαίωση | Enter | Δεξί Shift ή Num Enter | A |
-| Αναίρεση ή ακύρωση | Esc ή 0 | Num 0 | B |
-| Προηγούμενος / επόμενος ορισμός | Q / E | U / O | LB / RB |
-| Αίτημα αποκάλυψης | R | P | X |
+- Correct sequence earns one point. Wrong sequences are recorded and return tiles for another attempt.
+- Confirm Show word to close a clue for zero points. In races solutions remain hidden until the round ends.
+- Next round after finishing all clues advances play. Points accumulate in the same session.
 
-Η πάνω σειρά αριθμών αντιστοιχεί στην πρώτη θέση και το αριθμητικό πληκτρολόγιο στη δεύτερη. Με 8, 2, 4, 6 κινείσαι πάνω, κάτω, αριστερά, δεξιά, με 1, 3, 7, 9 διαγώνια και με 5 επιλέγεις. Λειτουργούν οι ίδιες φυσικές θέσεις πλήκτρων και στην ελληνική διάταξη. Για περισσότερες από δύο θέσεις χρησιμοποίησε ποντίκι, αφή ή χειριστήρια που αναγνωρίζει ο browser. Κάθε χειριστήριο αντιστοιχεί σε μία θέση. Στην είσοδο το Start ξεκινά το παιχνίδι.
+| Action | Seat 1 | Seat 2 | Gamepad |
+|---|---|---|---|
+| Move | W A S D | Arrows | Stick / D-pad |
+| Select / confirm | Enter | Right Shift / Num Enter | A |
+| Undo / cancel | Esc / 0 | Num 0 | B |
+| Previous / next clue | Q / E | U / O | LB / RB |
+| Reveal request | R | P | X |
 
-## Πρόοδος και όρια
+Top number row controls seat 1, keypad seat 2 (8 up, 2 down, 4 left, 6 right, 1/3/7/9 diagonals, 5 select). Physical keys also work in Greek layout. For additional seats use mouse, touch or browser-recognised controllers, one per seat. Start begins play at entry.
 
-Η είσοδος χρησιμοποιεί τις κοινές συνεδρίες του mmoGame με λογαριασμό Moodle ή PIN/GUID. Για το ADuel χρησιμοποίησε δύο ξεχωριστούς λογαριασμούς ή δύο διαφορετικά προφίλ browser με διαφορετικά GUID. Η πρόσβαση με PIN/GUID υπόκειται στους κανόνες του κύριου πρόσθετου για ορατότητα, περιορισμούς πρόσβασης και HTTPS.
+## Progress and limits
 
-Ο διακομιστής ελέγχει τη θέση, τον γύρο, τον ορισμό, τη σειρά και τις διαθέσιμες χρήσεις κάθε συλλαβής. Με την ίδια ταυτότητα και θέση συνεχίζεις τον αποθηκευμένο γύρο. Οι ημιτελείς επιλογές πλακιδίων είναι τοπικές. Αλλαγή ερωτήσεων στη μέση ενός γύρου μπορεί να οδηγήσει σε ανανέωσή του. Μετά την καταγραφή προσπαθειών χρειάζεται νέα δραστηριότητα για αλλαγή τρόπου παιχνιδιού, ταυτοποίησης ή πλήθους θέσεων στους κοινούς γύρους.
+Admission uses the shared Moodle-account or PIN/GUID sessions. Use separate accounts or profiles with different GUIDs for ADuel. Parent visibility, access restriction and HTTPS rules apply.
 
-Υποστηρίζονται αντίγραφα ρυθμίσεων και η διαγραφή ολόκληρης δραστηριότητας με τους ελέγχους του mmoGame. Η αποκατάσταση ιστορικού υποστηρίζεται μόνο στις ρητά τεκμηριωμένες διαμορφώσεις ατομικού παιχνιδιού. Η ατομική διαγραφή ιστορικού σε κοινή θέση δεν υποστηρίζεται. Το σκορ της θέσης δεν αποδεικνύει ατομική ταυτότητα μαθητή.
+The server checks seat, round, clue, sequence and remaining syllable uses. Resume with the same identity and seat; incomplete selections are local. Changes to questions during a round can refresh it. After attempts are recorded, use a new activity to change mode, identification or seat count in shared rounds.
 
-Για ελέγχους χρησιμοποίησε την αντίστοιχη σουίτα PHPUnit/Behat στο απομονωμένο περιβάλλον που περιγράφεται στην [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+Settings backup and whole-activity deletion follow parent checks. History restoration is supported only in explicitly documented individual configurations. Individual erasure of shared-seat history is unsupported; a seat score does not establish a pupil's identity.
+
+See the [validation record](../../docs/release_validation.md) for isolated PHPUnit/Behat testing.
+
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.

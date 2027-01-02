@@ -1,51 +1,55 @@
-# PWN — νοερές προσθέσεις
+# PWN — mental addition
 
-> Διανέμεται με το πλήρες Octopus Learning Games **2027010204** (Stable), με έκδοση υποπρόσθετου **2027010202** και στόχο συμβατότητας Moodle 4.5–5.3. Για εγκατάσταση, αναβάθμιση και εκκαθάριση cache βλ. [οδηγίες του mmoGame](../../README.md). Για αντίγραφα ασφαλείας, Privacy API και όρια αποδοχής βλ. [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+**English** | [Ελληνικά](README.el.md)
 
-Το PWN είναι παιχνίδι νοερών προσθέσεων. Κάθε αριθμός εμφανίζεται στην αντίστοιχη από τις εννέα στήλες. Διάλεξε πού θα πέσει. Αν το άθροισμα διαδοχικών αριθμών από την κορυφή μιας στήλης γίνει ίσο με τον στόχο, τα πλακίδια αυτά φεύγουν. Κάθε πλακίδιο που φεύγει δίνει έναν πόντο.
+> Included in Octopus Learning Games **2027010205** (Stable), subplugin version **2027010202**, targeting Moodle 4.5–5.3. See the [installation guide](../../README.md) and [validation record](../../docs/release_validation.md).
 
-Με στόχο 9, αν η στήλη έχει από κάτω προς τα πάνω 8, 2, 3 και ρίξεις 4, φεύγουν τα 2, 3, 4. Κερδίζεις τρεις πόντους και μένει το 8. Το 9 μόνο του δίνει έναν πόντο. Αν η στήλη έχει ήδη το μέγιστο επιτρεπόμενο ύψος, η επόμενη τοποθέτηση εκεί κλείνει το ταμπλό πριν υπολογιστεί το άθροισμα.
+PWN practises mental addition. Select one of nine columns for the falling number. If consecutive numbers from the column's top sum to the target, those tiles disappear; each removed tile earns one point.
 
-## Πρώτη δοκιμή σε τάξη
+With target 9, a column containing 8, 2, 3 from bottom to top loses 2, 3, 4 when you drop 4: three points, with 8 remaining. A single 9 earns one point. If the column is already at maximum height, dropping into it ends the board before checking the sum.
 
-1. Πρόσθεσε δραστηριότητα mmoGame και διάλεξε PWN – Step. Η φόρμα επιλέγει αυτόματα «Χωρίς τράπεζα ερωτήσεων». Ενεργοποίησε τη δραστηριότητα. Για την πρώτη δοκιμή χρησιμοποίησε σύνδεση Moodle.
-2. Διατήρησε άθροισμα 9 και επίλεξε τη σταθερή σειρά PWN 2025. Αποθήκευσε και ξεκίνησε την παρτίδα από τη σελίδα του εκπαιδευτικού.
-3. Άνοιξε τον σύνδεσμο παιχνιδιού, διάλεξε εικονίδιο και πάτησε «Παιχνίδι». Ο πρώτος αριθμός είναι 2. Διάλεξε τη στήλη 4 και πάτησε πτώση. Με το επόμενο 7 πάτησε «Βοήθεια». Θα φωτιστεί η στήλη 4. Ρίξε εκεί το 7. Τα δύο πλακίδια φεύγουν και το σκορ γίνεται 2.
-4. Για δύο παιδιά σε έναν υπολογιστή δοκίμασε το Split με δύο θέσεις. Για κοινό ρυθμό και ίδιους αριθμούς διάλεξε το SplitRace. Για συζήτηση στην ίδια οθόνη χρησιμοποίησε το Majority με τρία παιδιά.
-5. Στη σελίδα εκπαιδευτικού μπορείς να παγώσεις το παιχνίδι, να το συνεχίσεις, να εμφανίσεις αποτελέσματα ή να μεταβείς σε άλλη παρτίδα. Ανανέωσε τη σελίδα για τα σύνολα. Οι παίκτες ελέγχουν την κατάσταση περίπου κάθε τέσσερα δευτερόλεπτα και σε κάθε κίνηση.
+## First classroom trial
 
-## Τρόποι παιχνιδιού
+1. Add Octopus Learning Games and select PWN – Step. The form automatically selects no question bank. Enable the activity and use Moodle accounts for the first trial.
+2. Keep target 9 and select the fixed PWN 2025 sequence. Save and start from the teacher page.
+3. Open the game, choose an avatar and play. The first number is 2. Drop it into column 4. On the next 7, select Help; column 4 is highlighted. Drop there to remove both tiles and score 2.
+4. Try Split for two pupils on one computer, SplitRace for synchronised pace and identical numbers, or Majority for three pupils discussing on one screen.
+5. The teacher can pause, resume, show results or move to another session. Refresh the teacher page for totals. Players check state about every four seconds and on each move.
 
-Οι θέσεις αφορούν μία οθόνη. Οι παίκτες μιας κοινής οθόνης χρησιμοποιούν τις θέσεις του ίδιου σταθμού. Στα ADuel και ClassChallenge συμμετέχουν διαφορετικές ταυτότητες της ίδιας δραστηριότητας και παρτίδας.
+## Modes
 
-| Mode | Θέσεις | Κανόνας |
-| --- | ---: | --- |
-| ADuel | 1 | Δύο παίκτες παίζουν σε διαφορετικό χρόνο. Ο επόμενος διαθέσιμος αντίπαλος λαμβάνει την ίδια σειρά με ολοκληρωμένο γύρο άλλου παίκτη. Με ίσο σκορ προηγείται όποιος απέφυγε την υπερχείλιση. Διαφορετικά καταγράφεται ισοπαλία. |
-| Alone | 1 | Κλασική αυτόματη πτώση. Συνέχισε μέχρι να γεμίσει μια στήλη ή να φθάσεις στο όριο κινήσεων. |
-| ClassChallenge | 1 | Κοινή σειρά αριθμών για όλη την τάξη. Μία προσπάθεια ανά ταυτότητα και παρτίδα. Η ανανέωση επαναφέρει την ίδια προσπάθεια. |
-| Cooperative | 2–8 | Ξεχωριστά ταμπλό με κοινό στόχο. Το άθροισμα των πόντων αποδίδεται σε κάθε μέλος. Όσοι έχουν ενεργό ταμπλό συνεχίζουν. |
-| Majority | 2–8 | Μία στήλη πρέπει να πάρει πάνω από τις μισές ψήφους. Σε αδιέξοδο επαναλαμβάνεται η ψηφοφορία για τον ίδιο αριθμό. Για δύο θέσεις χρειάζονται και οι δύο ψήφοι. |
-| Marathon | 1 | Κάθε πέντε κινήσεις ο χρόνος μειώνεται κατά 0,2 δευτερόλεπτα έως τα 0,8. |
-| Puzzle | 1 | Άδειασε πέντε αρχικές στοίβες με ακριβώς πέντε τοποθετήσεις. Κάθε αρχική διάταξη έχει τουλάχιστον μία λύση. |
-| Split | 1–9 | Χωριστά ταμπλό, ανεξάρτητη πτώση και ανεξάρτητη επανεκκίνηση κάθε παίκτη. Το πλήθος θέσεων επιλέγεται και στην είσοδο. |
-| SplitCoop | 2–4 | Κοινό ταμπλό με χωριστές περιοχές. Όλοι τοποθετούν από ένα πλακίδιο. Οι περιοχές εναλλάσσονται και η προεπισκόπηση ακολουθεί τον παίκτη. |
-| SplitRace | 2–8 | Ίδια σειρά σε χωριστά ταμπλό. Όλοι ολοκληρώνουν την τρέχουσα κίνηση πριν κριθεί το αποτέλεσμα. |
-| SplitRelay | 2–8 | Μία ομάδα, ένα ταμπλό. Ο ενεργός παίκτης αλλάζει μετά από κάθε αριθμό. |
-| SplitSurvival | 2–8 | Επιταχυνόμενη πτώση. Κερδίζει ο τελευταίος ενεργός παίκτης. Στον ταυτόχρονο αποκλεισμό μετρά το σκορ. |
-| SplitTeamRace | 4–8 | Οι μονές θέσεις αποτελούν την Α ομάδα, οι ζυγές τη Β. Ένας παίκτης ανά ομάδα εναλλάσσεται σε κάθε κίνηση. Οι ομάδες παίρνουν τους ίδιους αριθμούς. |
-| Sprint | 1 | Φθάσε στον στόχο με όσο γίνεται λιγότερες κινήσεις. Φυλάσσεται η καλύτερη επιτυχημένη επίδοση της παρτίδας. |
-| Step | 1 | Χωρίς χρονική πίεση. Η βοήθεια φωτίζει κάθε στήλη που δίνει άμεσα πόντους. |
-| Unanimity | 2–8 | Όλες οι θέσεις πρέπει να επιλέξουν την ίδια στήλη. Η διαφωνία οδηγεί σε νέα ψηφοφορία χωρίς χρέωση κίνησης. |
+Seats refer to one device and a shared station. ADuel and ClassChallenge use distinct identities in the same activity and session.
 
-## Χειρισμός και ρυθμίσεις
+| Mode | Seats | Rule |
+|---|---:|---|
+| ADuel | 1 | Asynchronous opponents use the same sequence from a completed round; tied scores favour the player who avoided overflow, otherwise a draw. |
+| Alone | 1 | Classic automatic drop until overflow or move limit. |
+| ClassChallenge | 1 | Common class sequence; one attempt per identity and session, restored on refresh. |
+| Cooperative | 2–8 | Separate boards, shared objective. Each member receives the total points; active boards continue. |
+| Majority | 2–8 | A column needs more than half the votes. Vote again on a deadlock; two seats require both votes. |
+| Marathon | 1 | Every fifth move reduces drop time by 0.2 s, down to 0.8 s. |
+| Puzzle | 1 | Clear five initial stacks in exactly five placements; every starting layout has a solution. |
+| Split | 1–9 | Independent boards, drop times and restarts. Seat count can be chosen at entry. |
+| SplitCoop | 2–4 | Shared board, separate regions. Each player places a tile; regions rotate and preview follows the player. |
+| SplitRace | 2–8 | Same sequence on separate boards; all finish the current move before the result is assessed. |
+| SplitRelay | 2–8 | One team board; the active player rotates after every number. |
+| SplitSurvival | 2–8 | Increasing speed; last active player wins, with score deciding simultaneous eliminations. |
+| SplitTeamRace | 4–8 | Odd seats form team A, even seats team B. One rotating member per team plays each move; teams get identical numbers. |
+| Sprint | 1 | Reach the target with the fewest moves; best successful result in a session is saved. |
+| Step | 1 | No time pressure; help highlights every immediately scoring column. |
+| Unanimity | 2–8 | Every seat must choose the same column; disagreement prompts a new vote without charging a move. |
 
-- Με ποντίκι ή αφή επίλεξε στήλη και πάτησε το κουμπί πτώσης. Τα πλαϊνά βέλη κινούν το πλακίδιο κατά μία στήλη. Τα διακεκομμένα περιγράμματα δείχνουν τη θέση προσγείωσης. Στην ψηφοφορία κάθε θέση επιλέγει με τα δικά της βέλη και επιβεβαιώνει με «Ψήφισε».
-- Ο πρώτος παίκτης χρησιμοποιεί A, D, S ή την επάνω σειρά ψηφίων για στόχευση. Ο δεύτερος χρησιμοποιεί ←, →, ↓ ή το αριθμητικό πληκτρολόγιο. Στο ατομικό παιχνίδι λειτουργούν και τα δύο σύνολα. Στη σκυταλοδρομία τα πλήκτρα ακολουθούν τον ενεργό παίκτη και στον ομαδικό αγώνα την αντίστοιχη ομάδα.
-- Για περισσότερες από δύο θέσεις χρησιμοποίησε αφή, ποντίκι ή gamepads. Με χειριστήριο χρησιμοποίησε τον μοχλό ή τον σταυρό, το A ή την κίνηση προς τα κάτω για πτώση και Start για έναρξη. Με δύο θέσεις ανά χειριστήριο χρησιμοποιούνται οι δύο μοχλοί και τα δύο επάνω πλαϊνά πλήκτρα. Η αντιστοίχιση εξαρτάται από τη συσκευή και την υποστήριξη του Gamepad API από τον browser.
-- Η προεπιλογή είναι άθροισμα 9, ύψος 10, χρόνος 3 δευτερόλεπτα ανά άδεια στήλη, τυχαία σειρά και κρυφή προεπισκόπηση. Επίλεξε άθροισμα 5 έως 20, ύψος 6, 8, 10 ή 12 και χρόνο από 1,5 έως 9 δευτερόλεπτα. Πέφτουν αριθμοί από 1 έως το μικρότερο μεταξύ 9 και στόχου.
-- Στα ADuel και ClassChallenge η αυτόματη επιλογή δίνει 30 κινήσεις. Το Puzzle έχει πάντα πέντε. Το Marathon και το SplitSurvival συνεχίζονται μέχρι τον αποκλεισμό. Στους άλλους τρόπους μπορείς να ορίσεις όριο. Ο προεπιλεγμένος στόχος όπου υπάρχει είναι 20 πόντοι.
-- Τα Majority, Puzzle, Step και Unanimity περιμένουν την επιλογή των παιδιών. Η ψηφοφορία στην ίδια οθόνη δεν είναι μυστική. Μετά την επιβεβαίωση κρύβεται η επιλογή κάθε θέσης και στο τέλος εμφανίζονται τα αθροίσματα ανά στήλη.
+## Controls and settings
 
-Δεν μεταφέρονται αυτόματα τα δεδομένα του παλαιού αυτόνομου PWN. Οι υποστηριζόμενες διαδικασίες μεταφοράς δεδομένων περιγράφονται στην τεκμηρίωση ελέγχων.
+- Click or touch a column and select Drop. Side arrows move the tile one column; dashed outlines show landing position. During voting each seat uses its own arrows and confirms with Vote.
+- Player 1 uses A, D, S or the top number row; player 2 uses left, right, down or the numeric keypad. Both sets work in solo play. Relay keys follow the active player and team race keys the corresponding team.
+- For more than two seats use mouse, touch or gamepads. With a gamepad use the stick/D-pad, A or down to drop and Start to begin. Two seats per controller use its two sticks and top side buttons; mapping depends on device and browser Gamepad API support.
+- Defaults: target 9, height 10, time 3 seconds per empty column, random sequence, hidden preview. Targets 5–20, heights 6/8/10/12, times 1.5–9 seconds are selectable. Values range from 1 to the smaller of 9 and target.
+- Automatic ADuel and ClassChallenge length is 30 moves. Puzzle always has five. Marathon and SplitSurvival continue until elimination. Other modes may use a limit. Default point target where used is 20.
+- Majority, Puzzle, Step and Unanimity wait for a choice. Shared-screen voting is not secret; submitted choices are hidden, and column vote counts appear at the end.
 
-Για ελέγχους χρησιμοποίησε την αντίστοιχη σουίτα PHPUnit/Behat στο απομονωμένο περιβάλλον που περιγράφεται στην [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+Data from the previous standalone PWN is not automatically migrated. See [validation and data handling](../../docs/release_validation.md) for supported transfer procedures and isolated PHPUnit/Behat tests.
+
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.

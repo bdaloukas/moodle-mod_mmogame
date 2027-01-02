@@ -399,6 +399,16 @@ define([], function() {
             if (!panel.dispatchEvent(event)) {
                 return;
             }
+            focusKeyboard(seat, panel, data);
+        }
+
+        /**
+         * Navigate focus only within the assigned panel.
+         * @param {number} seat Participant.
+         * @param {HTMLElement} panel Assigned panel.
+         * @param {Object} data Validated native event.
+         */
+        function focusKeyboard(seat, panel, data) {
             // A virtual focus fallback is local to the panel, not the browser's global focus.
             const controls = Array.from(panel.querySelectorAll(
                 'button:not([disabled]), [role="button"], [data-mmogame-multi-option]'))
@@ -412,8 +422,12 @@ define([], function() {
             const back = ['ArrowLeft', 'ArrowUp'].includes(data.key);
             if (forward || back) {
                 focus[seat]?.classList.remove('mmogame-multi-focus');
-                const i = pos < 0 ? (back ? controls.length - 1 : 0) :
-                    (pos + (forward ? 1 : -1) + controls.length) % controls.length;
+                let i;
+                if (pos < 0) {
+                    i = back ? controls.length - 1 : 0;
+                } else {
+                    i = (pos + (forward ? 1 : -1) + controls.length) % controls.length;
+                }
                 focus[seat] = controls[i];
                 focus[seat].classList.add('mmogame-multi-focus');
             } else if (pos >= 0 && (data.key === 'Enter' || data.key === ' ')) {
@@ -451,6 +465,217 @@ define([], function() {
         }
 
         /**
+         * Announce the bridge without taking control.
+         * @param {Object} data Bridge announcement.
+         */
+        function receiveBridge(data) {
+            bridge = true;
+            extensionVersion = validVersion(data.extensionVersion) ? data.extensionVersion : '';
+            nativeVersion = '';
+            compatibilityState = extensionVersion ? 'checking' : 'unknown';
+            showToolbar();
+            ui.open = true;
+            updateCompatibility();
+        }
+
+        /**
+         * Update version information without taking control.
+         * @param {Object} data Companion status.
+         */
+        function receiveStatus(data) {
+            extensionVersion = validVersion(data.extensionVersion) ? data.extensionVersion : '';
+            nativeVersion = validVersion(data.nativeVersion) ? data.nativeVersion : '';
+            if (!extensionVersion || !nativeVersion) {
+                compatibilityState = 'unknown';
+            } else if (recommended && (versionNumber(extensionVersion) < versionNumber(recommended) ||
+                    versionNumber(nativeVersion) < versionNumber(recommended))) {
+                compatibilityState = 'updateavailable';
+            } else {
+                compatibilityState = 'verified';
+            }
+            updateCompatibility();
+        }
+
+        /**
+         * Complete the current native handshake, either restoring or calibrating.
+         * @param {Object} data Native handshake.
+         */
+        function receiveReady(data) {
+            if (touchpadCapture && data.touchpad !== true) {
+                stop('touchpadunsupported');
+                return;
+            }
+            nativeReady = true;
+            clearTimeout(timer);
+            if (pendingRestore) {
+                if (!restoreAssignment(pendingRestore, data.inventory)) {
+                    stop('restoremissing');
+                }
+                return;
+            }
+            phase = 'assigning';
+            nextAssignment();
+        }
+
+        /**
+         * Whether current focus and pointer lock permit native events.
+         * @returns {boolean} Whether input is captured.
+         */
+        function capturing() {
+            return nativeReady && !doc.hidden && doc.hasFocus() &&
+                doc.pointerLockElement === doc.documentElement;
+        }
+
+        /**
+         * Display aggregate diagnostics only during mouse calibration.
+         * @param {Object} data Mouse diagnostics.
+         */
+        function receiveMouseInfo(data) {
+            const fields = ['packets', 'devices', 'presses', 'unidentified', 'absolute', 'errors'];
+            if (fields.every(field => Number.isInteger(data[field]) && data[field] >= 0 && data[field] <= 999999)) {
+                diagnostic.textContent = fields.reduce((value, field) =>
+                    value.replace('{' + field + '}', String(data[field])), text('mouseinfo'));
+                if (touchpadCapture && Number.isInteger(data.touchpad) && data.touchpad >= 0 && data.touchpad <= 999999) {
+                    diagnostic.textContent += ' · ' + text('touchpadinfo').replace('{touchpad}', String(data.touchpad));
+                }
+            }
+        }
+
+        /**
+         * Validate bounded native mouse deltas and button transitions.
+         * @param {Object} data Native mouse event.
+         * @returns {boolean} Whether mouse event is valid.
+         */
+        function validMouse(data) {
+            return Number.isFinite(data.dx) && Number.isFinite(data.dy) &&
+                Math.abs(data.dx) <= 32767 && Math.abs(data.dy) <= 32767 &&
+                [-1, 0, 1, 2].includes(data.button);
+        }
+
+        /**
+         * Release a virtual click only on the originally pressed panel control.
+         * @param {number} seat Participant.
+         * @param {Object} c Virtual cursor.
+         */
+        function releaseMouse(seat, c) {
+            const target = hit(seat, c.x, c.y);
+            const pressed = c.pressed;
+            c.pressed = null;
+            if (target && pressed && pressed.isConnected &&
+                    (target === pressed || pressed.contains(target)) &&
+                    !target.closest('[disabled], .disabled, a[href], input, textarea, select')) {
+                // A zero detail also supports WordSearch's accessible click-start/click-end path.
+                target.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true,
+                    clientX: c.x, clientY: c.y, button: 0, detail: 0}));
+            }
+        }
+
+        /**
+         * Move and click the virtual pointer within its own panel.
+         * @param {number} seat Participant.
+         * @param {Object} data Validated mouse event.
+         */
+        function moveMouse(seat, data) {
+            const c = cursors[seat];
+            const panel = panels(doc)[seat];
+            const b = panel && bounds(panel);
+            if (!b || !c || c.x === null) {
+                return;
+            }
+            c.x = Math.max(b.left, Math.min(b.right, c.x + data.dx));
+            c.y = Math.max(b.top, Math.min(b.bottom, c.y + data.dy));
+            if (data.button === 1) {
+                c.pressed = hit(seat, c.x, c.y);
+            } else if (data.button === -1) {
+                releaseMouse(seat, c);
+            }
+        }
+
+        /**
+         * Calibrate or route a native mouse; calibration never clicks gameplay.
+         * @param {Object} data Native mouse event.
+         */
+        function receiveMouse(data) {
+            if (data.device === touchpadIndex && !touchpadCapture) {
+                return;
+            }
+            if (!validMouse(data)) {
+                return;
+            }
+            if (phase === 'assigning' && data.button === 1 && expected.length && !mice.has(data.device)) {
+                const seat = expected.shift();
+                mice.set(data.device, seat);
+                if (stableToken(data.token)) {
+                    mouseTokens.set(seat, data.token);
+                }
+                cursors[seat].node.hidden = false;
+                nextAssignment();
+                return;
+            }
+            if (!assigned() || !mice.has(data.device)) {
+                return;
+            }
+            const seat = mice.get(data.device);
+            if (mouseTokens.has(seat) && mouseTokens.get(seat) !== data.token) {
+                return;
+            }
+            moveMouse(seat, data);
+        }
+
+        /**
+         * Accept only the supported native keyboard events.
+         * @param {Object} data Native keyboard event.
+         * @returns {boolean} Whether keyboard event is valid.
+         */
+        function validKeyboard(data) {
+            const validKey = /^(?:[0-9A-Za-zΑ-Ωα-ωΊ-ώ ]|Enter|Tab|Backspace|Delete|Arrow(?:Up|Down|Left|Right))$/u;
+            const validCode = /^(?:Digit[0-9]|Numpad[0-9]|Key[A-Z]|Enter|NumpadEnter|Tab|Space|Backspace|Delete)$/;
+            const arrowCode = /^Arrow(?:Up|Down|Left|Right)$/;
+            return typeof data.key === 'string' && typeof data.code === 'string' &&
+                validKey.test(data.key) && (validCode.test(data.code) || arrowCode.test(data.code));
+        }
+
+        /**
+         * Calibrate or route a native keyboard to its assigned seat.
+         * @param {Object} data Native keyboard event.
+         */
+        function receiveKeyboard(data) {
+            if (!validKeyboard(data)) {
+                return;
+            }
+            if (phase === 'assigning' && data.key === 'Enter' && keys.length && !keyboards.has(data.device)) {
+                const seat = keys.shift();
+                keyboards.set(data.device, seat);
+                if (stableToken(data.token)) {
+                    keyboardTokens.set(seat, data.token);
+                }
+                nextAssignment();
+                return;
+            }
+            if (assigned() && keyboards.has(data.device)) {
+                const seat = keyboards.get(data.device);
+                if (!keyboardTokens.has(seat) || keyboardTokens.get(seat) === data.token) {
+                    keyboard(seat, data);
+                }
+            }
+        }
+
+        /**
+         * Route only bounded native game events after a valid capture handshake.
+         * @param {Object} data Native frame.
+         */
+        function receiveInput(data) {
+            if (!capturing() || !Number.isInteger(data.device) || data.device < 0 || data.device > 255) {
+                return;
+            }
+            if (data.type === 'mouse' && mode !== 'keyboards') {
+                receiveMouse(data);
+            } else if (data.type === 'key' && mode !== 'mice') {
+                receiveKeyboard(data);
+            }
+        }
+
+        /**
          * Consume only bounded, session-local messages. No raw device path,
          * typed text stream, credentials or raw hardware identifier is retained.
          * @param {CustomEvent} event Bridge message.
@@ -466,27 +691,11 @@ define([], function() {
                 return;
             }
             if (data.type === 'bridge') {
-                bridge = true;
-                extensionVersion = validVersion(data.extensionVersion) ? data.extensionVersion : '';
-                nativeVersion = '';
-                compatibilityState = extensionVersion ? 'checking' : 'unknown';
-                showToolbar();
-                ui.open = true;
-                updateCompatibility();
+                receiveBridge(data);
                 return;
             }
             if (data.type === 'status' && bridge) {
-                extensionVersion = validVersion(data.extensionVersion) ? data.extensionVersion : '';
-                nativeVersion = validVersion(data.nativeVersion) ? data.nativeVersion : '';
-                if (!extensionVersion || !nativeVersion) {
-                    compatibilityState = 'unknown';
-                } else if (recommended && (versionNumber(extensionVersion) < versionNumber(recommended) ||
-                        versionNumber(nativeVersion) < versionNumber(recommended))) {
-                    compatibilityState = 'updateavailable';
-                } else {
-                    compatibilityState = 'verified';
-                }
-                updateCompatibility();
+                receiveStatus(data);
                 return;
             }
             if (!enabled()) {
@@ -497,111 +706,15 @@ define([], function() {
                 return;
             }
             if (data.type === 'ready' && !nativeReady && phase === 'connecting') {
-                if (touchpadCapture && data.touchpad !== true) {
-                    stop('touchpadunsupported');
-                    return;
-                }
-                nativeReady = true;
-                clearTimeout(timer);
-                if (pendingRestore) {
-                    if (!restoreAssignment(pendingRestore, data.inventory)) {
-                        stop('restoremissing');
-                    }
-                    return;
-                }
-                phase = 'assigning';
-                nextAssignment();
+                receiveReady(data);
                 return;
             }
-            if (data.type === 'mouseinfo' && nativeReady && phase === 'assigning' && expected.length &&
-                    mode !== 'keyboards' && !doc.hidden && doc.hasFocus() &&
-                    doc.pointerLockElement === doc.documentElement) {
-                const fields = ['packets', 'devices', 'presses', 'unidentified', 'absolute', 'errors'];
-                if (fields.every(field => Number.isInteger(data[field]) && data[field] >= 0 && data[field] <= 999999)) {
-                    diagnostic.textContent = fields.reduce((value, field) =>
-                        value.replace('{' + field + '}', String(data[field])), text('mouseinfo'));
-                    if (touchpadCapture && Number.isInteger(data.touchpad) && data.touchpad >= 0 && data.touchpad <= 999999) {
-                        diagnostic.textContent += ' · ' + text('touchpadinfo').replace('{touchpad}', String(data.touchpad));
-                    }
-                }
+            if (data.type === 'mouseinfo' && capturing() && phase === 'assigning' &&
+                    expected.length && mode !== 'keyboards') {
+                receiveMouseInfo(data);
                 return;
             }
-            if (!nativeReady || doc.hidden || !doc.hasFocus() || doc.pointerLockElement !== doc.documentElement ||
-                    !Number.isInteger(data.device) || data.device < 0 || data.device > 255) {
-                return;
-            }
-            if (data.type === 'mouse' && mode !== 'keyboards') {
-                if (data.device === touchpadIndex && !touchpadCapture) {
-                    return;
-                }
-                if (!Number.isFinite(data.dx) || !Number.isFinite(data.dy) ||
-                        Math.abs(data.dx) > 32767 || Math.abs(data.dy) > 32767 ||
-                        ![-1, 0, 1, 2].includes(data.button)) {
-                    return;
-                }
-                if (phase === 'assigning' && data.button === 1 && expected.length && !mice.has(data.device)) {
-                    const seat = expected.shift();
-                    mice.set(data.device, seat);
-                    if (stableToken(data.token)) {
-                        mouseTokens.set(seat, data.token);
-                    }
-                    cursors[seat].node.hidden = false;
-                    nextAssignment();
-                    return;
-                }
-                if (!assigned() || !mice.has(data.device)) {
-                    return;
-                }
-                const seat = mice.get(data.device);
-                if (mouseTokens.has(seat) && mouseTokens.get(seat) !== data.token) {
-                    return;
-                }
-                const c = cursors[seat];
-                const panel = panels(doc)[seat];
-                const b = panel && bounds(panel);
-                if (!b || !c || c.x === null) {
-                    return;
-                }
-                c.x = Math.max(b.left, Math.min(b.right, c.x + data.dx));
-                c.y = Math.max(b.top, Math.min(b.bottom, c.y + data.dy));
-                if (data.button === 1) {
-                    c.pressed = hit(seat, c.x, c.y);
-                } else if (data.button === -1) {
-                    const target = hit(seat, c.x, c.y);
-                    const pressed = c.pressed;
-                    c.pressed = null;
-                    if (target && pressed && pressed.isConnected &&
-                            (target === pressed || pressed.contains(target)) &&
-                            !target.closest('[disabled], .disabled, a[href], input, textarea, select')) {
-                        // detail=0 also supports WordSearch's accessible click-start/click-end path.
-                        target.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true,
-                            clientX: c.x, clientY: c.y, button: 0, detail: 0}));
-                    }
-                }
-            } else if (data.type === 'key' && mode !== 'mice') {
-                const validKey = /^(?:[0-9A-Za-zΑ-Ωα-ωΊ-ώ ]|Enter|Tab|Backspace|Delete|Arrow(?:Up|Down|Left|Right))$/u;
-                const validCode = /^(?:Digit[0-9]|Numpad[0-9]|Key[A-Z]|Enter|NumpadEnter|Tab|Space|Backspace|Delete)$/;
-                const arrowCode = /^Arrow(?:Up|Down|Left|Right)$/;
-                if (typeof data.key !== 'string' || typeof data.code !== 'string' ||
-                        !validKey.test(data.key) || (!validCode.test(data.code) && !arrowCode.test(data.code))) {
-                    return;
-                }
-                if (phase === 'assigning' && data.key === 'Enter' && keys.length && !keyboards.has(data.device)) {
-                    const seat = keys.shift();
-                    keyboards.set(data.device, seat);
-                    if (stableToken(data.token)) {
-                        keyboardTokens.set(seat, data.token);
-                    }
-                    nextAssignment();
-                    return;
-                }
-                if (assigned() && keyboards.has(data.device)) {
-                    const seat = keyboards.get(data.device);
-                    if (!keyboardTokens.has(seat) || keyboardTokens.get(seat) === data.token) {
-                        keyboard(seat, data);
-                    }
-                }
-            }
+            receiveInput(data);
         }
 
         /**

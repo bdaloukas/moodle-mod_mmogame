@@ -1,73 +1,79 @@
-# Κρυπτόλεξο (WordSearch)
+# WordSearch
 
-> Διανέμεται με το πλήρες Octopus Learning Games **2027010204** (Stable), με έκδοση υποπρόσθετου **2027010202** και στόχο συμβατότητας Moodle 4.5–5.3. Για εγκατάσταση, αναβάθμιση και εκκαθάριση cache βλ. [οδηγίες του mmoGame](../../README.md). Για αντίγραφα ασφαλείας, Privacy API και όρια αποδοχής βλ. [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+**English** | [Ελληνικά](README.el.md)
 
-## Επιλογή παιχνιδιού
+> Included in Octopus Learning Games **2027010205** (Stable), subplugin version **2027010202**, targeting Moodle 4.5–5.3. See the [installation guide](../../README.md) and [validation record](../../docs/release_validation.md).
 
-| Mode | Παίκτες ανά συσκευή | Πώς παίζεται |
-| --- | --- | --- |
-| Alone | 1 | Ο μαθητής λύνει το δικό του πλέγμα και προχωρά με τον ρυθμό του. |
-| ADuel | 1 | Δύο διαφορετικοί παίκτες λύνουν διαδοχικά το ίδιο κρυπτόλεξο. Παίρνουν μπόνους για τις λέξεις που βρήκε μόνο ο ένας. |
-| SplitRace | 2–8 | Όλοι ξεκινούν με πανομοιότυπα πλέγματα στην ίδια οθόνη. Κάθε θέση έχει δικό της σκορ. |
-| Cooperative | 2–8 | Η ομάδα έχει ένα πλέγμα και κοινό σκορ. Κάθε μαθητής αναλαμβάνει συγκεκριμένους ορισμούς. |
-| SplitRelay | 2–8 | Η ομάδα έχει ένα πλέγμα. Παίζει ένας μαθητής κάθε φορά, μέχρι να βρει ή να αποκαλύψει μία λέξη. |
-| SplitTeamRace | 4–8 | Δύο ομάδες αγωνίζονται σε δύο πανομοιότυπα πλέγματα στην ίδια οθόνη. Μέσα σε κάθε ομάδα οι ορισμοί μοιράζονται στα μέλη της. |
-| Split | 1–9 | Η αρχική λειτουργία. Οι παίκτες έχουν ανεξάρτητα πλέγματα στην ίδια οθόνη. Ο καθένας προχωρά στο επόμενο πλέγμα όταν τελειώσει. |
+## Choose a mode
 
-Για τον αγώνα ανάμεσα σε δύο μαθητές στον ίδιο υπολογιστή επίλεξε **SplitRace** με δύο θέσεις. Για να λύσουν το ίδιο κρυπτόλεξο μαζί, επίλεξε **Cooperative**. Για να παίξουν σε διαφορετικές χρονικές στιγμές, επίλεξε **ADuel**.
+| Mode | Players per device | How to play |
+|---|---:|---|
+| Alone | 1 | Solve a personal grid at your own pace. |
+| ADuel | 1 | Two separate players solve the same grid at different times; bonus points for words solved exclusively by one of them. |
+| SplitRace | 2–8 | Identical starting grids on one screen with individual scores. |
+| Cooperative | 2–8 | One group grid and shared score; each pupil is assigned clues. |
+| SplitRelay | 2–8 | One team grid; one pupil plays until finding or revealing a word, then the turn passes. |
+| SplitTeamRace | 4–8 | Two teams race on identical grids on one screen, sharing clues within teams. |
+| Split | 1–9 | Independent grids on one screen; each player advances after finishing. |
 
-## Πρώτη δραστηριότητα
+For a two-pupil race on a computer choose SplitRace with two seats. Choose Cooperative to solve a word search together, or ADuel to play at different times.
 
-1. Δημιούργησε μια κατηγορία στην τράπεζα ερωτήσεων του μαθήματος. Εισήγαγε σε μορφή **GIFT** το [ελληνικό παράδειγμα με οκτώ λέξεις](docs/wordsearch_demo_el.txt). Μπορείς επίσης να χρησιμοποιήσεις δικές σου ερωτήσεις.
-2. Πρόσθεσε νέα δραστηριότητα mmoGame. Επίλεξε, για παράδειγμα, **Κρυπτόλεξο – Cooperative**, τράπεζα ερωτήσεων Moodle, κατηγορία και τρόπο εισόδου. Άφησε τη δραστηριότητα ενεργοποιημένη. Ξεκίνησε με δύο θέσεις και τέσσερις λέξεις.
-3. Αποθήκευσε και άνοιξε τη δραστηριότητα ως εκπαιδευτικός. Έλεγξε το πλήθος κατάλληλων λέξεων και επίλεξε **Σε εξέλιξη** και **Άνοιγμα παιχνιδιού**. Οι μαθητές με λογαριασμό Moodle μπορούν να μπουν και από το μάθημα.
-4. Οι μαθητές επιλέγουν εικονίδια και χρώματα και πατούν **Παιχνίδι**. Στο Cooperative ο αριθμός δίπλα στον ορισμό δείχνει τη θέση που τον αναλαμβάνει. Επίλεξε με το ποντίκι την κάρτα της θέσης ή τον αντίστοιχο αριθμό δίπλα στον ορισμό και έπειτα τα άκρα της λέξης.
-5. Ως εκπαιδευτικός μπορείς να ορίσεις **Αναμονή**, **Σε εξέλιξη**, **Εμφάνιση αποτελεσμάτων**, **Επόμενη παρτίδα** ή **Προηγούμενη παρτίδα**. Μια καινούργια παρτίδα ξεκινά σε αναμονή. Ο έλεγχος κατάστασης γίνεται στην επόμενη ενέργεια ή ανά πέντε δευτερόλεπτα. Ανανέωσε τη σελίδα του εκπαιδευτικού για ενημέρωση των συγκεντρωτικών στοιχείων.
+## First activity
 
-Για διαφορετικό mode, αλλαγή ταυτοποίησης ή αλλαγή του πλήθους θέσεων στους κοινούς γύρους μετά την καταγραφή προσπαθειών, δημιούργησε νέα δραστηριότητα. Στο Split ο εκπαιδευτικός ορίζει το αρχικό πλήθος παικτών και οι μαθητές μπορούν να το αλλάξουν στην είσοδο. Στα υπόλοιπα modes το πλήθος θέσεων καθορίζεται από τη δραστηριότητα.
+1. Create a course question-bank category; import the [Greek eight-word example](docs/wordsearch_demo_el.txt) in GIFT format or use your own questions.
+2. Add Octopus Learning Games, select WordSearch – Cooperative, the Moodle question bank, category and admission method. Enable it and start with two seats and four words.
+3. Save and open as the teacher. Check the eligible word count, select In progress and open the game. Pupils with Moodle accounts can enter from the course.
+4. Players choose avatars/colours and play. In Cooperative, the number beside a clue identifies its assigned seat. Select the seat card or the number beside the clue, then the endpoints of the word.
+5. The teacher can set Waiting, In progress, Show results, Next session or Previous session. A new session starts in Waiting; player state is checked after the next action or every five seconds. Refresh the teacher page for aggregate results.
 
-## Λέξεις και πλέγμα
+After attempts have been recorded, create a new activity to change mode, admission policy or seat count in shared rounds. In Split the teacher sets the initial count, which pupils can change at entry; other modes determine it from activity settings.
 
-- Ο ορισμός προέρχεται από την εκφώνηση. Χρησιμοποίησε ερωτήσεις σύντομης απάντησης ή πολλαπλής επιλογής με μία σωστή επιλογή. Λαμβάνεται η πρώτη κατάλληλη απάντηση με πλήρη βαθμό. Προτίμησε αυτοτελείς ορισμούς απλού κειμένου.
-- Κάθε απάντηση πρέπει να δίνει 3–16 ελληνικά ή 3–16 λατινικά γράμματα μετά την αφαίρεση τόνων, διαλυτικών, κενών, παυλών και αποστρόφων. Το τελικό ς γίνεται Σ. Οι αριθμοί και οι χαρακτήρες μπαλαντέρ αποκλείονται. Η ίδια λέξη ή η αντίστροφή της μετράει μία φορά.
-- Επιλέγονται 1–8 λέξεις, με αρχική τιμή 4. Για Cooperative και SplitRelay χρειάζεται τουλάχιστον μία διαθέσιμη λέξη ανά θέση. Στο SplitTeamRace χρειάζονται τόσες λέξεις όσα τα μέλη της μεγαλύτερης ομάδας. Η ρύθμιση αυξάνεται αυτόματα μέχρι το ελάχιστο. Αν η τράπεζα δεν επαρκεί, ο εκπαιδευτικός βλέπει σχετική ειδοποίηση.
-- Το πλέγμα είναι από 8×8 έως 16×16. Υπάρχουν τρεις επιλογές τοποθέτησης. Οι δύο κατευθύνσεις είναι δεξιά και κάτω, η τρίτη προσθέτει τη διαγώνιο κάτω δεξιά και η επιλογή οκτώ επιτρέπει όλες τις κατευθύνσεις. Η προεπιλογή είναι τρεις κατευθύνσεις.
-- Η επιλογή ερωτήσεων υποστηρίζει Heuristic και IRT. Στους κοινούς γύρους εναλλάσσεται η θέση της οποίας η επιλογή ερωτήσεων καθορίζει το πλέγμα. Νέες ρυθμίσεις λέξεων και κατευθύνσεων ισχύουν για τα νέα πλέγματα. Στο ADuel ο δεύτερος παίκτης παίρνει το αρχικό πλέγμα της συγκεκριμένης μονομαχίας.
+## Words and grid
 
-## Βαθμολογία και γύροι
+- The question text provides the clue; use short-answer or single-answer multiple-choice questions. The first suitable full-credit answer is used. Prefer self-contained plain-text clues.
+- Answers require 3–16 Greek or 3–16 Latin letters after removing accents, diaereses, spaces, hyphens and apostrophes. Final sigma becomes Σ. Numbers and wildcard characters are excluded. A word and its reverse count once.
+- Select 1–8 words (default 4). Cooperative and SplitRelay need one eligible word per seat, SplitTeamRace one per member of the larger team. The setting is automatically raised to the minimum; insufficient material triggers a warning.
+- Grids range from 8×8 to 16×16. Two directions permit right/down; three add down-right diagonals (default); eight permit all directions.
+- Heuristic and IRT selection are supported. In shared rounds, the seat determining the grid rotates. New word/direction settings apply to new grids; the second ADuel player gets the original challenge grid.
 
-Επίλεξε τα δύο άκρα με οποιαδήποτε σειρά ή σύρε πάνω στη λέξη. Η σωστή λέξη δίνει **+1** μία φορά. Μια άστοχη ευθεία καταγράφεται στο πλέγμα και επιτρέπει νέα προσπάθεια χωρίς ποινή. Το εικονίδιο με το μάτι ζητά επιβεβαίωση. Η αποκάλυψη δίνει **0** και καταγράφεται ως μη επιτυχής απάντηση. Η πρόοδος των ορισμών περιλαμβάνει τις αποκαλύψεις. Το πλήθος λέξεων που βρέθηκαν περιλαμβάνει μόνο τις σωστές επιλογές.
+## Scores and rounds
 
-**ADuel.** Ο πρώτος παίκτης ολοκληρώνει ένα πλέγμα και μπορεί να συνεχίσει αμέσως. Το σύστημα αντιστοιχίζει την παλαιότερη διαθέσιμη ολοκληρωμένη προσπάθεια άλλου παίκτη της ίδιας δραστηριότητας και παρτίδας. Ο δεύτερος ξεκινά με καθαρό πλέγμα. Όταν τελειώσει, κάθε παίκτης παίρνει **+1 επιπλέον** για κάθε λέξη που βρήκε αποκλειστικά ο ίδιος. Αν οι δύο βρουν 3 και 2 λέξεις με μία κοινή, το αποτέλεσμα είναι 5–3. Σε ίσο σκορ υπάρχει ισοπαλία. Το αποτέλεσμα της τελευταίας ολοκληρωμένης μονομαχίας εμφανίζεται ακόμη και αν ο πρώτος παίκτης έχει ήδη προχωρήσει.
+Select both endpoints in either order or drag across a word. A found word gives **+1** once. An incorrect line is recorded and allows retry without penalty. Confirm reveal using the eye icon; this gives 0 and is recorded as unsuccessful. Reveals count towards clue progress but not the found-word count.
 
-**SplitRace και SplitTeamRace.** Κερδίζει η θέση ή η ομάδα με τις περισσότερες σωστές λέξεις. Σε ισοβαθμία προηγείται εκείνη της οποίας ο τερματισμός καταγράφηκε πρώτος στον διακομιστή. Η αποκάλυψη κλείνει τον ορισμό με μηδέν πόντους και η λύση προβάλλεται όταν ολοκληρωθεί ο γύρος για όλους. Στον ομαδικό αγώνα οι μονές θέσεις 1, 3, 5, 7 ανήκουν στην ομάδα Α και οι ζυγές 2, 4, 6, 8 στην ομάδα Β. Με πέντε παίκτες η κατανομή είναι 3 προς 2.
+**ADuel.** The first player can continue immediately after finishing. The oldest eligible completed attempt of another identity in the same activity/session is matched. The second player gets a clean grid. After both finish, each gets an extra point for each word found only by them. If they find 3 and 2 words with one shared, the result is 5–3. Equal scores draw. The last completed duel appears even after advancing.
 
-**Cooperative και SplitTeamRace.** Κάθε μέλος μπορεί να βρει ή να αποκαλύψει μόνο τις λέξεις που του έχουν ανατεθεί. Η ανάθεση εναλλάσσεται σε κάθε γύρο. Το ομαδικό σκορ είναι το άθροισμα των ατομικών συνεισφορών.
+**SplitRace and SplitTeamRace.** Most correct words wins; ties use server-recorded finish order. Reveal closes a clue for zero, and its solution appears after all finish. Odd seats 1/3/5/7 are team A, even 2/4/6/8 team B (five players means 3 versus 2).
 
-**SplitRelay.** Ο ενεργός παίκτης επιλέγει οποιαδήποτε άλυτη λέξη. Με εύρεση ή επιβεβαιωμένη αποκάλυψη παίζει ο επόμενος. Με άστοχη επιλογή συνεχίζει ο ίδιος. Η αρχική θέση αλλάζει σε κάθε γύρο.
+**Cooperative and SplitTeamRace.** Members find or reveal only their assigned words. Assignments rotate each round and team score sums individual contributions.
 
-Όταν όλοι ολοκληρώσουν τους ορισμούς τους, το κουμπί **Επόμενος γύρος** αλλάζει ταυτόχρονα τα πλέγματα του σταθμού. Στα Alone, ADuel και Split η μετάβαση γίνεται ατομικά. Οι πόντοι διατηρούνται μέχρι την αλλαγή παρτίδας.
+**SplitRelay.** The active player chooses any unsolved word; success or confirmed reveal passes the turn. Incorrect selection keeps the same turn. The starting seat rotates each round.
 
-## Χειρισμός
+When all complete their clues, Next round advances the whole station. Alone, ADuel and Split advance individually. Points accumulate until the session changes.
 
-| Ενέργεια | Πρώτη θέση | Δεύτερη θέση | Χειριστήριο |
-| --- | --- | --- | --- |
-| Μετακίνηση | W A S D | Βέλη | Μοχλός ή σταυρός |
-| Επιλογή άκρου, επιβεβαίωση ή επόμενο πλέγμα | Enter | Δεξί Shift ή Num Enter | A |
-| Ακύρωση | Esc ή 0 | Num 0 | B |
-| Προηγούμενος / επόμενος ορισμός | Q / E | U / O | LB / RB |
-| Αίτημα αποκάλυψης | R | P | X |
+## Controls
 
-Η πάνω σειρά αριθμών ανήκει στην πρώτη θέση και το αριθμητικό πληκτρολόγιο στη δεύτερη. Η διάταξη ακολουθεί το αριθμητικό πληκτρολόγιο με 8 επάνω, 2 κάτω, 4 αριστερά, 6 δεξιά, 1/3/7/9 διαγώνια και 5 επιλογή. Χρησιμοποιούνται οι φυσικές θέσεις πλήκτρων και στην ελληνική διάταξη. Με μία θέση λειτουργούν και οι δύο ομάδες πλήκτρων.
+| Action | Seat 1 | Seat 2 | Gamepad |
+|---|---|---|---|
+| Move | W A S D | Arrows | Stick or D-pad |
+| Endpoint, confirm or next grid | Enter | Right Shift / Num Enter | A |
+| Cancel | Esc / 0 | Num 0 | B |
+| Previous/next clue | Q / E | U / O | LB / RB |
+| Request reveal | R | P | X |
 
-Για τις υπόλοιπες θέσεις χρησιμοποίησε ποντίκι, αφή ή χειριστήρια που αναγνωρίζει ο browser. Κάθε χειριστήριο αντιστοιχεί σε μία θέση. Στην είσοδο ο σταυρός επιλέγει εικονίδιο και το Start ξεκινά το παιχνίδι για όλη τη συσκευή. Σε διάταξη 5–8 ανεξάρτητων πλεγμάτων και πλάτος τουλάχιστον 940 px κάθε θέση εμφανίζει έναν ορισμό κάθε φορά, με βέλη για περιήγηση. Σε στενή οθόνη τα πλέγματα εμφανίζονται κατακόρυφα.
+The top number row belongs to seat 1 and the keypad to seat 2 (8 up, 2 down, 4 left, 6 right, 1/3/7/9 diagonals, 5 select). Physical key positions also work on the Greek layout. With one seat, both sets work.
 
-## Πρόοδος και δεδομένα
+Other seats use mouse, touch or browser-recognised gamepads, one controller per seat. At entry, D-pad selects the avatar and Start begins play for the device. For 5–8 independent grids at width at least 940 px, each seat shows one clue at a time with navigation arrows; narrow screens stack the grids vertically.
 
-Οι θέσεις βασίζονται στις συνεδρίες του QuizSplit. Ο διακομιστής επαληθεύει τα διαπιστευτήρια της συσκευής, τη θέση, το πλέγμα, την έκδοση της κίνησης και τα δικαιώματα του παίκτη για τον ορισμό ή τη σειρά του. Οι άλυτες λέξεις φτάνουν στον browser με ορισμό και μήκος. Με την ίδια ταυτότητα και στην ίδια θέση μπορείς να επιστρέψεις στο αποθηκευμένο πλέγμα. Αν αποσυρθεί ή αντικατασταθεί μια ερώτηση του πλέγματος, ο διακομιστής το ανανεώνει όταν υπάρχει κατάλληλο υλικό.
+## Progress and data
 
-Για PIN/GUID ισχύουν οι κανόνες του mmoGame για ορατό μάθημα, ενότητα και δραστηριότητα χωρίς περιορισμούς ομάδων ή διαθεσιμότητας. Εκτός τοπικού βρόχου χρειάζεται HTTPS και ο ιστότοπος πρέπει να επιτρέπει πρόσβαση χωρίς υποχρεωτική σύνδεση. Για δοκιμή του ADuel χρησιμοποίησε δύο ξεχωριστούς λογαριασμούς ή δύο διαφορετικά προφίλ browser με διαφορετικά GUID.
+Seats use QuizSplit sessions. The server verifies device credentials, seat, grid, move version and clue/turn authorisation. Unsolved words arrive with clue and length. Resume with the same identity and seat. Withdrawn or replaced questions cause a new grid when eligible material exists.
 
-Υποστηρίζονται αντίγραφα ρυθμίσεων και οι έλεγχοι διαγραφής ολόκληρης δραστηριότητας του mmoGame. Η έκδοση υποστηρίζει μεταφορά ιστορικού μόνο για απενεργοποιημένη δραστηριότητα Alone με λογαριασμούς Moodle και επιλογή Heuristic ή IRT. Διατηρούνται τα πλέγματα και η καταγεγραμμένη πρόοδος, αλλά δημιουργούνται νέα κλειδιά. Απαιτούνται έγκυρες αντιστοιχίσεις των εκδόσεων ερωτήσεων και συμφωνία των βαθμών και μετρητών με τα πλέγματα. Αλλαγμένα ή μη αντιστοιχίσιμα ερωτήματα και ασύμβατα ιστορικά απορρίπτονται συνολικά.  Η μεταφορά άλλων modes, GUID και η ατομική διαγραφή παραμένουν εκτός του υποστηριζόμενου πεδίου. Το σκορ αφορά τη θέση στην παρτίδα.
+PIN/GUID uses the parent visibility rules: visible course, section and activity, no group/availability restrictions, HTTPS outside loopback and no enforced login. Test ADuel with separate Moodle accounts or browser profiles with distinct GUIDs.
 
-Για ελέγχους χρησιμοποίησε την αντίστοιχη σουίτα PHPUnit/Behat στο απομονωμένο περιβάλλον που περιγράφεται στην [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+Settings backup and whole-activity deletion checks are supported. Participant-history transfer is supported only for disabled Alone activities using Moodle accounts and Heuristic or IRT. Grids and recorded progress are retained, with new keys. Valid question-version mapping and consistent scores/counters are required; incompatible history is rejected as a whole. Other modes, GUID and individual erasure remain outside this scope. Scores belong to seats in the session.
+
+See the [validation record](../../docs/release_validation.md) for isolated PHPUnit/Behat testing.
+
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.

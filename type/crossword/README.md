@@ -1,81 +1,87 @@
-# Σταυρόλεξο (Crossword)
+# Crossword
 
-> Διανέμεται με το πλήρες Octopus Learning Games **2027010204** (Stable), με έκδοση υποπρόσθετου **2027010202** και στόχο συμβατότητας Moodle 4.5–5.3. Για εγκατάσταση, αναβάθμιση και εκκαθάριση cache βλ. [οδηγίες του mmoGame](../../README.md). Για αντίγραφα ασφαλείας, Privacy API και όρια αποδοχής βλ. [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+**English** | [Ελληνικά](README.el.md)
 
-## Επιλογή παιχνιδιού
+> Included in Octopus Learning Games **2027010205** (Stable), subplugin version **2027010202**, targeting Moodle 4.5–5.3. See the [installation guide](../../README.md) and [validation record](../../docs/release_validation.md) for installation, upgrades, backup, Privacy API and acceptance limits.
 
-| Mode | Παίκτες | Στόχος και εξέλιξη |
+## Choose a mode
+
+| Mode | Players | Objective and progression |
 |---|---|---|
-| Alone | 1 ανά συσκευή | Κάθε παίκτης λύνει το δικό του σταυρόλεξο και επιλέγει πότε θα αρχίσει το επόμενο. |
-| ADuel | 2 με διαφορετικές ταυτότητες, 1 ανά συσκευή | Οι αντίπαλοι λύνουν το ίδιο πλέγμα σε διαφορετικό χρόνο. Κάθε λέξη που έλυσε μόνο ένας δίνει σε αυτόν έναν επιπλέον βαθμό. |
-| SplitRace | 2–8 στην ίδια οθόνη | Κοινή εκκίνηση με πανομοιότυπα πλέγματα. Κερδίζει όποιος έλυσε περισσότερες λέξεις. Σε ισοβαθμία προηγείται όποιος τερμάτισε πρώτος. |
-| Cooperative | 2 στην ίδια οθόνη | Ένα κοινό πλέγμα. Ο πρώτος αναλαμβάνει τις οριζόντιες λέξεις και ο δεύτερος τις κάθετες. Οι συνεισφορές τους αθροίζονται. |
-| Split | 1–9 στην ίδια οθόνη | Ανεξάρτητα πλέγματα. Κάθε παίκτης συνεχίζει με δικό του ρυθμό. |
+| Alone | 1 per device | Each player solves a personal crossword and decides when to start the next. |
+| ADuel | 2 identities, 1 per device | Opponents solve the same grid at different times. Each word solved by only one opponent gives that opponent an extra point. |
+| SplitRace | 2–8 on one screen | Identical grids start together. Most solved words wins; ties are broken by finishing order. |
+| Cooperative | 2 on one screen | One shared grid: the first player solves across clues, the second down clues. Their contributions are added together. |
+| Split | 1–9 on one screen | Independent grids and individual pace. |
 
-## Πρώτη δραστηριότητα
+## First activity
 
-1. Δημιούργησε μια κατηγορία στην τράπεζα ερωτήσεων του Moodle. Για γρήγορη δοκιμή επίλεξε **Εισαγωγή → Μορφή GIFT** και ανέβασε το [crossword_el.gift.txt](docs/crossword_el.gift.txt). Περιέχει 16 ερωτήσεις στα ελληνικά.
-2. Πρόσθεσε δραστηριότητα **Octopus Learning Games**, επίλεξε **Σταυρόλεξο** με το επιθυμητό mode και όρισε την κατηγορία ερωτήσεων. Επίλεξε σύνδεση Moodle ή GUID, μέθοδο επιλογής ερωτήσεων (ευρετική ή IRT) και **Στόχο λέξεων ανά πλέγμα**. Η προεπιλογή είναι 4 λέξεις.
-3. Στο SplitRace όρισε το πλήθος παικτών για κάθε οθόνη. Στο Split μπορείς να ορίσεις αρχικό πλήθος και η ομάδα μπορεί να το αλλάξει κατά την είσοδο. Στα άλλα modes το πλήθος ορίζεται αυτόματα. Ενεργοποίησε και αποθήκευσε τη δραστηριότητα.
-4. Έλεγξε στη σελίδα του εκπαιδευτικού πόσες λέξεις είναι κατάλληλες. Άνοιξε τον σύνδεσμο των παικτών και επίλεξε **Σε εξέλιξη** για να ξεκινήσει το παιχνίδι. Οι παίκτες επιλέγουν χρώματα και διαφορετικό avatar για κάθε θέση.
-5. Με **Αναμονή** σταματά προσωρινά η υποβολή απαντήσεων. Με **Εμφάνιση αποτελεσμάτων** εμφανίζεται η βαθμολογία. Με **Σε εξέλιξη** συνεχίζεται η τρέχουσα περίοδος. Η οθόνη ενημερώνεται αυτόματα.
-6. Χρησιμοποίησε **Επόμενη περίοδος** για χωριστή καταγραφή σκορ, πλεγμάτων και στατιστικών. Με **Προηγούμενη περίοδος** επιστρέφεις στην αποθηκευμένη κατάσταση της προηγούμενης περιόδου. Αφού αρχίσει το παιχνίδι, δημιούργησε νέα δραστηριότητα για αλλαγή mode, μεθόδου σύνδεσης ή πλήθους θέσεων στο SplitRace.
+1. Create a Moodle question-bank category. For a quick trial, import the 16 Greek questions in [crossword_el.gift.txt](docs/crossword_el.gift.txt) using GIFT format.
+2. Add Octopus Learning Games, select Crossword and a mode, the category, Moodle-account or GUID access, Heuristic or IRT selection and the target number of words per grid (default 4).
+3. In SplitRace set the players per device. In Split set an initial number that pupils can change at entry. Other modes determine it automatically. Enable and save the activity.
+4. Check the eligible word count on the teacher page, open the player link and start play. Players select colours and a distinct avatar for each seat.
+5. Waiting pauses submissions; show results displays scores; in progress resumes the same period. Player screens update automatically.
+6. Next period records scores, grids and statistics separately; previous period restores its saved state. After play begins, create a new activity to change mode, admission policy or SplitRace seat count.
 
-## Κανόνες και βαθμολογία
+## Rules and scoring
 
-Κάθε σωστή λέξη δίνει **έναν βαθμό** μία φορά στο συγκεκριμένο πλέγμα. Το λάθος επιτρέπει νέα προσπάθεια. Με **Λύση** και επιβεβαίωση συμπληρώνεται η λέξη χωρίς βαθμό. Τα γνωστά γράμματα στις διασταυρώσεις κλειδώνουν. Ο γύρος ολοκληρώνεται όταν όλες οι λέξεις έχουν λυθεί ή αποκαλυφθεί.
+Each correctly solved word awards **one point**, once per grid. A wrong answer allows a retry. Confirming reveal fills the word without awarding a point. Crossing letters already known are locked. A round ends when every word is solved or revealed.
 
 ### ADuel
 
-Για δοκιμή χρησιμοποίησε δύο λογαριασμούς Moodle ή δύο χωριστά προφίλ φυλλομετρητή για GUID. Ο πρώτος παίκτης ολοκληρώνει ένα πλέγμα. Ο επόμενος διαθέσιμος αντίπαλος λαμβάνει την παλαιότερη συμβατή εκκρεμή πρόκληση της περιόδου, με τα ίδια κελιά και τους ίδιους ορισμούς. Οι απαντήσεις του πρώτου παραμένουν κρυφές. Αν δεν υπάρχει ολοκληρωμένη πρόκληση, ο παίκτης δημιουργεί νέα.
+Use separate Moodle accounts or browser profiles for GUID identities. The first player completes a grid. The next eligible opponent receives the oldest compatible completed challenge from the same period, with identical cells and clues. The first player's answers remain hidden. If there is no completed challenge, a new one is created.
 
-Μόλις ολοκληρώσει και ο δεύτερος, το παιχνίδι υπολογίζει το μπόνους για καθέναν μία φορά. Για παράδειγμα, αν οι δύο παίκτες βρουν από κοινού μία λέξη, ο πρώτος άλλες δύο και ο δεύτερος άλλη μία, το τελικό σκορ είναι **5–3**. Ο πρώτος μπορεί να συνεχίσει με νέο πλέγμα όσο περιμένει. Το τελευταίο αποτέλεσμα και η συνολική βαθμολογία ενημερώνονται και αν έχει ήδη προχωρήσει.
+After both finish, bonuses are calculated once. For example, when both solve one common word, the first also solves two and the second one, the final score is **5–3**. The first can play another grid while waiting; the last result and overall score update even after moving on.
 
 ### SplitRace
 
-Όλες οι θέσεις της ίδιας οθόνης ξεκινούν μαζί και λύνουν ανεξάρτητα αντίγραφα. Τη σειρά τερματισμού καθορίζει η σειρά με την οποία ο διακομιστής δέχεται την τελευταία υποβολή κάθε παίκτη. Τα γράμματα κάθε ολοκληρωμένου πλέγματος κρύβονται ώσπου να τερματίσουν όλοι. Έπειτα εμφανίζεται η τελική θέση και οποιοσδήποτε παίκτης μπορεί να ξεκινήσει τον επόμενο γύρο για όλους. Η θέση στον γύρο διαφέρει από τη συνολική κατάταξη της περιόδου. Κατά τη διάρκεια του αγώνα οι γειτονικές θέσεις είναι ορατές στην κοινή οθόνη.
+All seats start simultaneously with independent copies. The server's receipt order for the last submission determines finishing order. A finished grid's letters are hidden until everyone finishes. The final round rank is displayed and any player can start the next round for everyone. Round rank differs from period ranking. Neighbouring screens remain visible during play.
 
 ### Cooperative
 
-Οι δύο παίκτες γράφουν ταυτόχρονα σε ένα πλέγμα με χωριστά πεδία εισαγωγής. Αν προτείνουν διαφορετικά γράμματα σε μία διασταύρωση, το κελί δείχνει και τα δύο ώσπου να κλειδώσει η λέξη. Κάθε παίκτης ελέγχει ή αποκαλύπτει μόνο τις λέξεις της κατεύθυνσής του. Όποιος τελειώσει πρώτος περιμένει τον συμπαίκτη του. Το κοινό σκορ μετρά κάθε λέξη μία φορά. Η οθόνη του εκπαιδευτικού εμφανίζει ανά ομάδα τη συνεισφορά κάθε κατεύθυνσης και το άθροισμα της περιόδου.
+Players type simultaneously in separate input fields on one grid. A crossing shows both proposed letters if they differ until one word is locked. Players check or reveal only their assigned direction. The first to finish waits for the partner. Each word counts once towards the shared score; the teacher sees contributions from each direction and the period total.
 
-## Ορισμοί και λύσεις
+## Clues and solutions
 
-- Χρησιμοποίησε έτοιμες ερωτήσεις τύπου **Σύντομη απάντηση** (`shortanswer`). Γράψε τον ορισμό στο κείμενο της ερώτησης. Εμφανίζεται ως απλό κείμενο έως 1.000 χαρακτήρες. Οι εικόνες και η μορφοποίηση HTML παραλείπονται.
-- Όρισε μία σαφή λύση με βαθμό 100%. Αν υπάρχουν πολλές, το παιχνίδι επιλέγει την πρώτη κατάλληλη διαφορετική λύση με βάση το αναγνωριστικό της απάντησης. Κάθε ορισμός έχει μία συγκεκριμένη λύση στο πλέγμα.
-- Κάθε λύση πρέπει να έχει 2–15 γράμματα, ελληνικά ή λατινικά A–Z. Αγνοούνται πεζά και κεφαλαία, τόνοι, διαλυτικά, κενά, ενωτικά και απόστροφοι. Οι λύσεις με αριθμούς, αστερίσκους ή ανάμειξη των δύο αλφαβήτων απορρίπτονται.
-- Χρειάζονται τουλάχιστον δύο διαφορετικές λύσεις που έχουν κοινό γράμμα. Ο στόχος ορίζεται από 2 έως 8 λέξεις. Το παιχνίδι σχηματίζει ένα ενιαίο πλέγμα έως 15 × 15 κελιά και μπορεί να χρησιμοποιήσει λιγότερες λέξεις όταν οι διαθέσιμες λύσεις δεν ταιριάζουν.
+- Use short-answer questions (`shortanswer`). The question text becomes a plain-text clue (up to 1,000 characters); images and HTML formatting are omitted.
+- Set one clear 100%-credit solution. If there are multiple full-credit answers, the first eligible distinct answer by answer ID is selected; each clue has a single grid solution.
+- Solutions contain 2–15 Greek or Latin A–Z letters. Case, accents, diaereses, spaces, hyphens and apostrophes are ignored. Numbers, wildcard characters and mixed alphabets are rejected.
+- At least two distinct intersecting solutions are needed. The target is 2–8 words, maximum grid 15 × 15 cells. Fewer words may be used if the available solutions do not fit.
 
-## Χειρισμός
+## Controls
 
-Επίλεξε μια λέξη στο πλέγμα ή με τα βέλη του ορισμού. Στα ατομικά πλέγματα, δεύτερο πάτημα σε διασταύρωση αλλάζει κατεύθυνση. Πάτησε τον ορισμό για μεγέθυνση. Συμπλήρωσε τα άδεια γράμματα και πάτησε **Έλεγχος**. Κάθε θέση έχει πληκτρολόγιο αφής. Με έναν παίκτη όλα τα πλήκτρα λειτουργούν για την ίδια θέση.
+Select a word in the grid or use the clue arrows. A second click on an intersection switches direction in individual grids. Click the clue to enlarge it, complete letters and select Check. Each seat has a touch keyboard; with one player all keys operate that seat.
 
-| Ενέργεια με δύο παίκτες | Παίκτης 1 | Παίκτης 2 |
+| Two-player action | Player 1 | Player 2 |
 |---|---|---|
-| Γράμματα | Πεζά | Κεφαλαία |
-| Αριθμός ορισμού | Επάνω σειρά αριθμών | Αριθμητικό πληκτρολόγιο |
-| Μετακίνηση σε άλλο ορισμό | Βέλη | Shift και βέλη |
-| Σβήσιμο | Backspace | Shift και Backspace |
-| Έλεγχος ή επόμενο πλέγμα | Enter | Shift και Enter ή Enter του αριθμητικού πληκτρολογίου |
+| Letters | Lowercase | Uppercase |
+| Clue number | Top number row | Numeric keypad |
+| Change clue | Arrows | Shift + arrows |
+| Delete | Backspace | Shift + Backspace |
+| Check or next grid | Enter | Shift + Enter or keypad Enter |
 
-Με περισσότερους από δύο παίκτες το φυσικό πληκτρολόγιο ελέγχει τη θέση που πατήθηκε τελευταία. Τα χειριστήρια αντιστοιχούν στις θέσεις με τη σειρά που τα αναγνωρίζει ο φυλλομετρητής.
+With more than two players, the physical keyboard controls the last clicked seat. Gamepads are mapped to seats in browser detection order.
 
-| Χειριστήριο τυπικής αντιστοίχισης | Ενέργεια |
+| Standard gamepad | Action |
 |---|---|
-| Σταυρός ή αριστερός μοχλός | Επιλογή avatar ή γράμματος |
-| Start | Έναρξη για την οθόνη |
-| A / B | Καταχώριση γράμματος / σβήσιμο |
-| X | Έλεγχος λέξης |
-| Y και ξανά Y | Αποκάλυψη της λύσης με επιβεβαίωση |
-| LB / RB | Προηγούμενος / επόμενος ορισμός |
-| A μετά την ολοκλήρωση | Επόμενο πλέγμα |
+| D-pad / left stick | Select avatar or letter |
+| Start | Start for the screen |
+| A / B | Enter / delete letter |
+| X | Check |
+| Y, then Y | Confirm reveal |
+| LB / RB | Previous / next clue |
+| A after completion | Next grid |
 
-## Πρόοδος και αποθήκευση
+## Progress and storage
 
-- Για την προσαρμοστική επιλογή λαμβάνεται υπόψη μόνο η πρώτη ολοκληρωμένη υποβολή ανά λέξη. Αποκάλυψη πριν από έλεγχο μετρά ως αποτυχία. Η διόρθωση μετά από λάθος δίνει τον βαθμό παιχνιδιού χωρίς δεύτερη καταγραφή στην IRT. Στο Cooperative η καταγραφή αφορά τη θέση που χειρίζεται τη συγκεκριμένη κατεύθυνση.
-- Ο διακομιστής ελέγχει τη θέση, την περίοδο και την έκδοση του πλέγματος. Αποθηκεύονται η διάταξη, τα αποτελέσματα, το πλήθος λαθών και οι βαθμοί. Τα γράμματα που πληκτρολογήθηκαν χωρίς υποβολή χάνονται με ανανέωση της σελίδας.
-- Για συνέχιση χρησιμοποίησε την ίδια ταυτότητα και την ίδια θέση. Για GUID χρειάζεται ο ίδιος φυλλομετρητής με τα δεδομένα του. Το avatar είναι εικόνα αναγνώρισης. Σε κοινό υπολογιστή ξεκίνησε νέα περίοδο πριν αλλάξει η ομάδα μαθητών.
-- Αν αλλάξει ή αφαιρεθεί μια ερώτηση του πλέγματος, η επαναφόρτωση δημιουργεί νέο πλέγμα με τις διαθέσιμες λέξεις. Οι ήδη κερδισμένοι βαθμοί παραμένουν. Στο SplitRace και το Cooperative η αλλαγή γίνεται μαζί για όλες τις θέσεις της οθόνης.
-- Το αντίγραφο ασφαλείας μεταφέρει τις ρυθμίσεις της δραστηριότητας. Η επαναφορά δημιουργεί ανενεργή δραστηριότητα με νέο PIN. Το ιστορικό συμμετεχόντων μεταφέρεται μόνο στις ρητά υποστηριζόμενες διαμορφώσεις που περιγράφονται στην τεκμηρίωση ελέγχων. Το υποπρόσθετο δεν αποδίδει αυτόματα τις θέσεις σε φυσικά πρόσωπα για ατομική εξαγωγή ή διαγραφή.
+- Adaptive selection uses only the first completed submission per word. Reveal before a check counts as failure. A later correction earns the game point without a second IRT observation. In Cooperative, the assigned direction's seat is recorded.
+- The server checks the seat, period and grid version, storing layout, results, errors and scores. Unsubmitted typed letters are lost on refresh.
+- Resume with the same identity and seat; for GUID use the same browser and its stored data. An avatar is a visual identifier, not personal identification. Start a new period before changing pupils on a shared computer.
+- If a grid question is changed or removed, refresh creates a new grid from available words and preserves earned points. SplitRace and Cooperative update all seats together.
+- Settings-only backup is supported; restore creates a disabled activity with a new PIN. Participant history is transferred only in explicitly supported configurations described in the validation record. Shared seats do not automatically identify individuals for export or erasure.
 
-Για ελέγχους χρησιμοποίησε την αντίστοιχη σουίτα PHPUnit/Behat στο απομονωμένο περιβάλλον που περιγράφεται στην [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+Use the corresponding PHPUnit/Behat suites in the isolated test environment described in the [validation record](../../docs/release_validation.md).
+
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.

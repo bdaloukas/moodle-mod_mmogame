@@ -1,92 +1,96 @@
-# Φιδάκι (Snakes)
+# Snakes
 
-> Διανέμεται με το πλήρες Octopus Learning Games **2027010204** (Stable), με έκδοση υποπρόσθετου **2027010202** και στόχο συμβατότητας Moodle 4.5–5.3. Για εγκατάσταση, αναβάθμιση και εκκαθάριση cache βλ. [οδηγίες του mmoGame](../../README.md). Για αντίγραφα ασφαλείας, Privacy API και όρια αποδοχής βλ. [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+**English** | [Ελληνικά](README.el.md)
 
-## Πρώτη δοκιμή
+> Included in Octopus Learning Games **2027010205** (Stable), subplugin version **2027010202**, targeting Moodle 4.5–5.3. See the [installation guide](../../README.md) and [validation record](../../docs/release_validation.md).
 
-1. Δημιούργησε μια κατηγορία στην τράπεζα ερωτήσεων του μαθήματος. Επίλεξε **Εισαγωγή → GIFT** και εισήγαγε το [ελληνικό](docs/snakes_demo_el.txt) ή το [αγγλικό](docs/snakes_demo_en.txt) δείγμα. Κάθε αρχείο έχει 12 ερωτήσεις. Χρησιμοποίησε ξεχωριστές κατηγορίες για να επιλέγεις γλώσσα.
-2. Πρόσθεσε δραστηριότητα mmoGame. Για την πρώτη δοκιμή επίλεξε **Φιδάκι – Alone**, λογαριασμό Moodle, την κατηγορία που δημιούργησες, πράσινο ταμπλό 6×6 και όριο 10 ερωτήσεων. Ενεργοποίησε και αποθήκευσε τη δραστηριότητα.
-3. Στη σελίδα του εκπαιδευτικού άνοιξε την **Προεπισκόπηση ταμπλό** και την **Προεπισκόπηση ερωτήσεων και λύσεων**. Πάτησε **Σε εξέλιξη** και **Άνοιγμα παιχνιδιού**. Ο παίκτης επιλέγει εικονίδιο και πατά **Παιχνίδι**.
+## First trial
 
-## Κανόνες
+1. Create a course question-bank category; import the [Greek](docs/snakes_demo_el.txt) or [English](docs/snakes_demo_en.txt) GIFT sample (12 questions each). Separate categories allow language selection.
+2. Add Octopus Learning Games, choose Snakes – Alone, Moodle accounts, the category, a green 6×6 board and a 10-question limit. Enable and save.
+3. On the teacher page preview the board and questions/solutions, select In progress and open the game. Players choose an avatar and play.
 
-Η αρίθμηση αρχίζει στο 1 κάτω αριστερά και αλλάζει φορά σε κάθε γραμμή. Η σωστή απάντηση μετακινεί το πιόνι τόσες θέσεις όσες δείχνει το ζάρι. Αν σταματήσει στη βάση σκάλας, ανεβαίνει αμέσως. Το παιχνίδι δείχνει τη διαδρομή, τη λύση και την ανατροφοδότηση πριν προχωρήσει στην επόμενη ερώτηση.
+## Rules
 
-| Ρύθμιση | Συμπεριφορά |
-| --- | --- |
-| Φίδι σε λάθος απάντηση, προεπιλογή του Snakes | Το πιόνι μένει στο κεφάλι μέχρι την επόμενη απάντηση. Αν είναι σωστή, προχωρά. Αν είναι λανθασμένη, το πιόνι κατεβαίνει στην ουρά. Σε άλλο τετράγωνο ένα λάθος αφήνει το πιόνι στη θέση του. |
-| Άμεση κάθοδος | Μόλις το πιόνι φτάσει στο κεφάλι, κατεβαίνει στην ουρά. Η λάθος απάντηση αφήνει το πιόνι εκεί όπου βρίσκεται. |
-| Φτάσε ή πέρασε το τελευταίο τετράγωνο, προεπιλογή | Αρκεί να φτάσεις στο τελευταίο τετράγωνο, ακόμη και μέσω σκάλας. Μια μεγαλύτερη ζαριά επίσης τερματίζει τον γύρο. |
-| Πέρασε το τελευταίο τετράγωνο | Ισχύει η αρχική συνθήκη του mod_game. Στο τελευταίο τετράγωνο χρειάζεται ακόμη μία σωστή απάντηση για τερματισμό. |
-| Όριο ερωτήσεων | Χωρίς όριο ή 10, 15, 20, 30, 50 ερωτήσεις ανά γύρο. Με τη συμπλήρωση του ορίου ο γύρος κλείνει, ακόμη κι αν κανείς δεν τερμάτισε. |
+Square 1 is at bottom left and direction alternates each row. A correct answer moves the token by the die value; landing on the bottom of a ladder climbs immediately. The route, solution and feedback appear before the next question.
 
-Για τον αρχικό συνδυασμό του **mod_game** επίλεξε κάθοδο σε λάθος απάντηση πάνω στο κεφάλι, τερματισμό με υπέρβαση και παιχνίδι χωρίς όριο ερωτήσεων. Στο ταμπλό 6×6, για παράδειγμα, το 2 οδηγεί στο 25 με σκάλα. Αν ο παίκτης φτάσει στο 23, μία επόμενη λάθος απάντηση τον κατεβάζει στο 4.
+| Setting | Behaviour |
+|---|---|
+| Snake on incorrect answer (default) | Landing on the head leaves the token there. A correct next answer moves onwards; an incorrect answer descends to the tail. Elsewhere, an error leaves the token in place. |
+| Immediate descent | Landing on the head descends immediately. An incorrect answer stays in place. |
+| Reach or exceed last square (default) | Reaching the final square, including via a ladder, or exceeding it ends the round. |
+| Exceed last square | Original mod_game rule: one more correct answer is needed after reaching the final square. |
+| Question limit | Unlimited, or 10/15/20/30/50 questions. Reaching the limit closes the round even without a finisher. |
 
-Κάθε σωστή απάντηση δίνει **έναν ατομικό πόντο**, ακόμη και όταν το πιόνι είναι κοινό. Η ζαριά, οι σκάλες και τα φίδια επηρεάζουν τη θέση. Για την κατάταξη προηγείται όποιος τερμάτισε, έπειτα μετρούν η μεγαλύτερη θέση, οι λιγότερες κινήσεις και οι περισσότερες σωστές απαντήσεις. Ισοδύναμες επιδόσεις μοιράζονται την ίδια θέση. Το επόμενο ταμπλό μηδενίζει τους πόντους γύρου και διατηρεί το άθροισμα της παρτίδας.
+For classic mod_game rules choose descent after an error on the head, exceed-to-finish and unlimited questions. On the 6×6 board, for instance, a ladder takes square 2 to 25; an incorrect next answer on 23 takes the player down to 4.
 
-## Τρόποι παιχνιδιού
+Each correct answer earns one individual point, even when the token is shared. The die, snakes and ladders affect board position. Rank is determined by finishing, then higher position, fewer moves and more correct answers. Equal results share rank. The next board resets round points but preserves session totals.
 
-| Τρόπος | Θέσεις ανά οθόνη | Τι συμβαίνει |
-| --- | --- | --- |
-| ADuel | 1 | Ο πρώτος παίκτης ολοκληρώνει τον γύρο. Ένας άλλος παίζει αργότερα με την ίδια σειρά ερωτήσεων, επιλογών και ζαριών. Το αποτέλεσμα προκύπτει όταν ολοκληρώσουν και οι δύο. |
-| Alone | 1 | Ατομικό ταμπλό, αποθήκευση κάθε κίνησης και συνέχιση με την ίδια ταυτότητα. |
-| Cooperative | 2–8 | Όλοι απαντούν στην ίδια ερώτηση. Το κοινό πιόνι προχωρά αν απαντήσουν σωστά περισσότεροι από τους μισούς. Στα δύο άτομα χρειάζεται να απαντήσουν σωστά και οι δύο. |
-| Split | 1–9 | Κάθε θέση έχει δικό της ταμπλό και ρυθμό. Ο εκπαιδευτικός ορίζει το αρχικό πλήθος παικτών και η ομάδα μπορεί να το αλλάξει στην αρχική οθόνη. |
-| SplitRace | 2–8 | Ένα πιόνι ανά παίκτη, κοινή ερώτηση και ζαριά. Όλοι ολοκληρώνουν την κίνηση πριν κριθεί ο νικητής. |
-| SplitRelay | 2–8 | Ένα κοινό πιόνι. Απαντά ένας παίκτης κάθε φορά και η σειρά αλλάζει μετά από κάθε απάντηση, ακόμη και ύστερα από λάθος. |
-| SplitTeamRace | 4–8 | Οι μονές θέσεις αποτελούν την ομάδα Α και οι ζυγές τη Β. Από κάθε ομάδα απαντά ένα μέλος με εναλλαγή σειράς. Υπάρχει ένα πιόνι ανά ομάδα. |
+## Modes
 
-Στους συγχρονισμένους γύρους το παιχνίδι περιμένει όλους όσοι έχουν σειρά. Όταν κάποιος απαντήσει, η επιλογή δεσμεύεται. Η λύση, η ορθότητα και οι νέοι πόντοι αποκαλύπτονται αφού απαντήσουν όλοι. Σε κοινή οθόνη οι συμπαίκτες μπορούν φυσικά να δουν ο ένας τον άλλο να πληκτρολογεί.
+| Mode | Seats | Behaviour |
+|---|---:|---|
+| ADuel | 1 | The first player completes a round; the opponent later receives identical question, option and die sequences. The result appears after both finish. |
+| Alone | 1 | Individual board, saving each move and resuming with the same identity. |
+| Cooperative | 2–8 | All answer the same question. The shared token moves if more than half are correct; with two, both must be correct. |
+| Split | 1–9 | Independent boards and pace; the teacher sets initial seats, changeable at entry. |
+| SplitRace | 2–8 | One token per player, common question/die; all finish the move before the result. |
+| SplitRelay | 2–8 | One shared token, rotating answerer after every response, even an error. |
+| SplitTeamRace | 4–8 | Odd seats team A, even team B, one token per team and rotating answerer. |
 
-## Επιλογή και χειρισμός ταμπλό
+Synchronised rounds wait for all active seats. Submitting locks the choice; solutions, correctness and points appear after everyone answers. Pupils sharing a screen can see one another typing.
 
-Υπάρχουν τέσσερα έτοιμα ταμπλό του Game. Το 6×6 έχει τρία φίδια και τρεις σκάλες. Το 8×8 έχει τέσσερα φίδια και τέσσερις σκάλες. Και τα δύο διατίθενται με αρχικά και πράσινα γραφικά. Η ερώτηση εμφανίζεται δίπλα στο ταμπλό όπου επαρκεί το πλάτος. Ο εκπαιδευτικός μπορεί να διαλέξει σταθερή θέση πάνω ή κάτω από το ταμπλό.
+## Board selection and configuration
 
-Για **Δικό μου ταμπλό** όρισε 3–12 στήλες και 3–12 γραμμές. Σε ταμπλό με 7 στήλες και 5 γραμμές μπορείς να δοκιμάσεις την παρακάτω διαδρομή.
+Four existing Game boards are provided: 6×6 with three snakes and ladders each, 8×8 with four each, both in original and green graphics. Questions appear alongside when width permits; select a fixed position above or below the board if desired.
+
+Choose a custom board of 3–12 columns and 3–12 rows. A 7×5 example:
 
 ~~~text
 L2-13,S6-18,L14-26,S20-33,L22-30
 ~~~
 
-- Γράψε και στα δύο είδη το μικρότερο τετράγωνο πρώτο. Το `L2-13` σημαίνει σκάλα από το 2 στο 13. Το `S6-18` σημαίνει φίδι από το 18 στο 6.
-- Κάθε άκρο χρησιμοποιείται μία φορά. Το 1 δεν μπορεί να είναι βάση σκάλας και το τελευταίο τετράγωνο δεν μπορεί να είναι κεφάλι φιδιού. Μπορείς να αφήσεις τη διαδρομή κενή.
-- Χωρίς αρχείο εικόνας το Snakes ζωγραφίζει αριθμούς, φίδια και σκάλες. Εναλλακτικά, ανέβασε PNG ή JPEG έως 2 MiB που περιέχει ήδη την αρίθμηση και τις διαδρομές. Ο έλεγχος της θέσης γίνεται με τα πεδία διαδρομών. Η εφαρμογή δεν διαβάζει διαδρομές από τα εικονοστοιχεία της εικόνας.
-- Η εικόνα χρειάζεται διαστάσεις από 60 έως 4096 pixel ανά πλευρά και έως 10 εκατομμύρια pixel συνολικά. Η PHP GD την επανακωδικοποιεί σε συμπιεσμένο JPEG, έως 44.000 bytes, μέσα στις ρυθμίσεις. Οι λευκές περιοχές δεν αφαιρούνται αυτόματα.
-- Τα περιθώρια της εικόνας γράφονται με τη σειρά αριστερά, πάνω, δεξιά, κάτω ως ακέραια ποσοστά 0–30. Η τιμή `2,3,2,3` αφήνει 2% σε κάθε πλευρά και 3% πάνω και κάτω. Στο αυτόματα σχεδιασμένο ταμπλό τα περιθώρια είναι μηδενικά.
+- Write the smaller square first for both types. `L2-13` climbs from 2 to 13; `S6-18` descends from 18 to 6.
+- Each endpoint may be used once. Square 1 cannot be a ladder base; the last square cannot be a snake head. Routes can be empty.
+- With no image Snakes draws numbers, snakes and ladders. Or upload PNG/JPEG up to 2 MiB already containing numbering and routes. Position validation uses route fields, not image pixels.
+- Image sides must be 60–4096 px, total at most 10 million pixels. PHP GD re-encodes to compressed JPEG up to 44,000 bytes in settings. White areas are not automatically cropped.
+- Image margins are integer percentages 0–30 in left, top, right, bottom order. `2,3,2,3` means 2% horizontally and 3% vertically. Drawn boards have zero margins.
 
-## Ερωτήσεις και γλωσσάρι
+## Questions and glossary
 
-Το παιχνίδι διαβάζει τις τρέχουσες έτοιμες εκδόσεις ερωτήσεων. Επίλεξε σύντομες εκφωνήσεις απλού κειμένου έως 800 χαρακτήρες. Τα ενσωματωμένα αρχεία και πολυμέσα δεν υποστηρίζονται.
+The game uses the current ready question versions. Prefer plain-text prompts up to 800 characters; embedded files and media are unsupported.
 
-- Στην **πολλαπλή επιλογή** επιτρέπεται μία απάντηση. Χρειάζονται 2–8 διαφορετικές επιλογές έως 350 χαρακτήρες και ακριβώς μία λύση με 100%. Το Snakes σέβεται τη ρύθμιση ανακάτεμα απαντήσεων.
-- Στο **σωστό/λάθος** χρησιμοποιούνται οι αντίστοιχες ετικέτες του Moodle στη γλώσσα εμφάνισης.
-- Στη **σύντομη απάντηση** χρειάζεται τουλάχιστον μία συγκεκριμένη σωστή λύση, έως 250 χαρακτήρες, με βαθμό 100% και χωρίς αστερίσκο. Στο Moodle την ορθότητα κρίνει ο εγγενής μηχανισμός του τύπου ερώτησης. Ως παράδειγμα λύσης εμφανίζεται η πρώτη κατάλληλη σωστή απάντηση.
-- Ο μηχανισμός επιλογής του mmoGame, ευρετικός ή IRT, επιλέγει ερωτήσεις στην αρχή του γύρου. Χρησιμοποιούνται έως 100 ερωτήσεις ή έως το μικρότερο όριο του γύρου. Αν εξαντληθούν οι ερωτήσεις, ο κύκλος επαναλαμβάνεται. Αλλαγή έκδοσης ή απόσυρση επιλεγμένης ερώτησης μπορεί να ξεκινήσει νέο ταμπλό. Μια παλιά υποβολή δεν βαθμολογείται ξανά.
+- Multiple choice: one answer, 2–8 distinct options up to 350 characters, exactly one 100% solution. Moodle's shuffle setting is respected.
+- True/false: Moodle's labels in the display language.
+- Short answer: at least one literal 100% answer up to 250 characters with no wildcard. Online grading uses the native Moodle question type; the first eligible correct answer appears as an example.
+- Heuristic or IRT selection runs at the start of a round, selecting up to 100 questions or the smaller round limit. The question cycle repeats when exhausted. A changed/withdrawn selected question can start a new board; old submissions are not regraded.
 
-Για υπάρχον **γλωσσάρι**, άνοιξε τη σελίδα του εκπαιδευτικού και πάτησε **Λήψη GIFT** δίπλα στο γλωσσάρι του ίδιου μαθήματος. Οι εγκεκριμένοι ορισμοί κειμένου γίνονται εκφωνήσεις και οι όροι σωστές σύντομες απαντήσεις. Έλεγξε το αρχείο, εισήγαγέ το στην τράπεζα ερωτήσεων και επίλεξε τη νέα κατηγορία. Απαιτούνται δικαιώματα προβολής και εξαγωγής. Η εισαγωγή δημιουργεί ανεξάρτητο αντίγραφο. Οι επόμενες αλλαγές του γλωσσαρίου χρειάζονται νέα εξαγωγή και έλεγχο.
+For an existing glossary, use Download GIFT next to a same-course glossary on the teacher page. Approved textual definitions become prompts and terms become correct short answers. Review and import into a question-bank category. Viewing/export permissions are required; import creates an independent copy. Later glossary changes require another export and review.
 
-## Χειρισμός και επίβλεψη
+## Controls and supervision
 
-- Όλες οι θέσεις υποστηρίζουν κλικ και αφή. Ο πρώτος παίκτης χρησιμοποιεί την επάνω σειρά αριθμών ή W/S και Enter. Ο δεύτερος χρησιμοποιεί το αριθμητικό πληκτρολόγιο ή τα βέλη και Num Enter ή δεξί Shift. Στη σύντομη απάντηση γράφει στο πεδίο του και πατά Enter ή **Έλεγχος**.
-- Προβλέπεται χειριστήριο ανά θέση. Το Start ξεκινά τον γύρο, ο μοχλός ή ο σταυρός κινεί την επιλογή και το A την υποβάλλει. Η πληκτρολόγηση κειμένου απαιτεί πληκτρολόγιο.
-- Η **Αναμονή** σταματά τις υποβολές. Η **Εμφάνιση αποτελεσμάτων** δείχνει πόντους ανά θέση. Ανανέωσε τη σελίδα του εκπαιδευτικού για τα αθροίσματα. Η **Επόμενη παρτίδα** ανοίγει άλλη περίοδο και η **Προηγούμενη παρτίδα** επαναφέρει την προηγούμενη πρόοδο. Οι νέες περίοδοι αρχίζουν σε αναμονή.
-- Μετά την πρώτη απόπειρα, δημιούργησε άλλη δραστηριότητα για νέα γεωμετρία, κανόνες, όριο, τρόπο συμμετοχής ή σύνθεση σταθερών ομάδων. Η αποθήκευση ρυθμίσεων καλύπτει και το προσαρμοσμένο ταμπλό. Δεν περιλαμβάνει απόπειρες παικτών.
-- Η είσοδος υποστηρίζει λογαριασμό Moodle και GUID με PIN, σύμφωνα με τις ρυθμίσεις της κοινής πύλης mmoGame. Το παιχνίδι αποθηκεύει την κατάσταση και το αποτέλεσμα της απάντησης. Το κείμενο που πληκτρολόγησε ο μαθητής δεν γράφεται στον πίνακα των ταμπλό.
+- All seats support click/touch. Seat 1 uses the top number row or W/S and Enter; seat 2 the numeric keypad or arrows and Num Enter/right Shift. For short answers, type in the field and select Enter or Check.
+- One controller per seat: Start begins, stick/D-pad selects, A submits. Text entry requires a keyboard.
+- Waiting pauses submissions; Show results displays seat points. Refresh the teacher page for totals. Next/previous session switches separate progress; new sessions start waiting.
+- After the first attempt, create another activity to change geometry, rules, limit, admission or fixed team composition. Settings backup covers custom boards, not attempts.
+- Moodle accounts and PIN/GUID follow the parent admission rules. Game state and answer outcome are stored; the board table does not store the pupil's raw typed text.
 
-## Παιχνίδι χωρίς σύνδεση
+## Offline practice
 
-Ο εκπαιδευτικός επιλέγει **Λήψη αυτόνομου παιχνιδιού HTML** για να αποθηκεύσει ένα αρχείο που ανοίγει σε σύγχρονο browser. Περιλαμβάνει τα γραφικά, τις προσβάσιμες ερωτήσεις και **τις λύσεις**. Χρησιμοποίησέ το για εξάσκηση με υλικό που επιτρέπεται να μοιραστείς.
+Download standalone HTML on the teacher page. It opens in a modern browser and includes graphics, accessible questions and **answers**; share only authorised material.
 
-Η εξαγωγή είναι ατομική. Χρησιμοποιεί τους ίδιους κανόνες κίνησης, ταμπλό και όριο ερωτήσεων. Ανακατεύει τις ερωτήσεις τοπικά και συγκρίνει τις σύντομες απαντήσεις με τις συγκεκριμένες λύσεις πλήρους βαθμολογίας, λαμβάνοντας υπόψη τη ρύθμιση πεζών και κεφαλαίων. Δεν εκτελεί τον μηχανισμό IRT ή τους κανόνες μπαλαντέρ του Moodle. Δεν διατηρεί κατάσταση μετά την ανανέωση και δεν στέλνει αποτέλεσμα στο Moodle.
+The export is individual, with the same movement rules, board and question limit. Questions are shuffled locally; short answers are checked against literal full-credit solutions and case settings. Moodle IRT and wildcard rules do not run. Refresh loses state and results are not sent to Moodle. Old mod_game or 2023 mmoGame activities/attempts are not migrated automatically.
 
-Δεν μεταφέρονται αυτόματα παλιές δραστηριότητες ή προσπάθειες του mod_game ή του mmoGame του 2023.
+Use the isolated PHPUnit/Behat suites in the [validation record](../../docs/release_validation.md).
 
-Για ελέγχους χρησιμοποίησε την αντίστοιχη σουίτα PHPUnit/Behat στο απομονωμένο περιβάλλον που περιγράφεται στην [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+## Provenance
 
-## Προέλευση
+The four `fidaki*.jpg` files, two routes and L/S syntax originated in Vasilis Daloukas's `mod_game` build `2026100800`. Rules were adapted from `db/importsnakes.php` and `snakes/play.php`; the original standalone export `export/exporthtml_snakes.php` credits Maria Rigkou. The new standalone edition shares board-drawing code with Moodle. GNU GPL v3 or later.
 
-Τα τέσσερα αρχεία `fidaki*.jpg`, οι δύο διαδρομές και η σύνταξη L/S προέρχονται από το `mod_game` του Βασίλη Νταλούκα, έκδοση `2026100800`. Οι κανόνες προσαρμόστηκαν από τα `db/importsnakes.php` και `snakes/play.php`. Η παλιά εξαγωγή `export/exporthtml_snakes.php` αναφέρει τη Maria Rigkou. Η νέα αυτόνομη έκδοση μοιράζεται τον κώδικα σχεδίασης με την έκδοση Moodle. Άδεια GNU GPL v3 ή νεότερη.
+## Answer-specific feedback
 
-## Εξειδικευμένη ανατροφοδότηση
+Enable the activity setting. For choice and true/false questions, the explanation of the particular incorrect choice is displayed. Moodle matches online short answers without saving raw typed text. The standalone HTML export provides choice feedback, not free-text feedback.
 
-Ενεργοποίησε την αντίστοιχη ρύθμιση στη δραστηριότητα. Στις ερωτήσεις επιλογής και σωστού/λάθους εμφανίζεται η εξήγηση της συγκεκριμένης λανθασμένης απάντησης. Στις ερωτήσεις σύντομης απάντησης online χρησιμοποιείται η αντιστοίχιση του Moodle, χωρίς αποθήκευση του πληκτρολογημένου κειμένου. Η εξαγωγή HTML για offline εξάσκηση περιλαμβάνει ανατροφοδότηση για επιλογές, όχι για τις ελεύθερες απαντήσεις.
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.

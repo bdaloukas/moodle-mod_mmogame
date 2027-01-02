@@ -1,4 +1,4 @@
-# Independent local input (2027010204; companion 1.4.0)
+# Independent local input (2027010205; companion 1.4.0)
 
 The optional **Octopus Learning Games - MultiInput** Windows companion enables independent physical USB mice and/or keyboards for existing individual Split panels (Anagram, Crossword, PWN, Quiz, Snakes, Syllable, WordSearch) and Quiz Majority, Unanimity and ArgueGraph voting panels. The ordinary controls work without the companion. This is separate from network multiplayer; the same existing participant credentials and answer validation remain authoritative.
 
@@ -18,7 +18,7 @@ The record lives in the current browser profile's localStorage for this Moodle i
 
 ## Validation scope
 
-The stable 2027010204 Moodle release preserves the entire companion 1.4.0 ZIP and browser adapter byte-for-byte, including its original README and experimental hardware scope. A previously working 1.4.0 installation does not need to be reinstalled.
+The 2027010205 Moodle release preserves the companion 1.4.0 native source, browser extension and installer byte-for-byte; only the companion README changes to include citations. The Moodle browser adapter is refactored to satisfy the CI lint limits without changing device routing or protocol. A previously working 1.4.0 installation does not need to be reinstalled.
 
 Local checks for 2027010203:
 
@@ -28,4 +28,14 @@ Local checks for 2027010203:
 - The updated AMD bundle and matching source map were regenerated using the official Moodle Grunt/Rollup pipeline; root AMD lint and shared stylesheet validation passed.
 - The content script and service worker preserve explicit touchpad opt-in, version status, and explicit restore requests. The site scope is derived from the verified sender URL. The extension identity and permissions match the previous release.
 - Previous releases passed the 58 Chromium gate layout cases and Moodle's real AMD argument-limit guard with preloaded language strings; this release retains that transfer method (now 34 string identifiers).
-- The Windows installer compiles and runs the mouse packet parser, anonymous-source isolation and site-scoped pseudonym self-tests in a temporary directory before replacing the installed files. Native Windows compilation and physical-device acceptance have not been independently executed in this environment; the developer reported successful actual use of 1.4.0. The GitHub workflow now includes a Windows compile/self-test/status check, which must be run with the full Moodle PHPUnit/Behat version matrix on the new commit. This does not substitute for hardware testing across different PCs.
+- The Windows installer compiles and runs the mouse packet parser, anonymous-source isolation and site-scoped pseudonym self-tests in a temporary directory before replacing the installed files. The developer reported successful actual use of 1.4.0. GitHub Actions run 144069919298 passed Windows compilation, native self-tests and status-protocol verification (along with the Moodle functional and browser tests); strict lint warnings in the Moodle jobs are corrected in 2027010205 and the new full CI run is required. This does not substitute for hardware testing across different PCs.
+
+## Citing Octopus Learning Games
+
+If you use Octopus Learning Games in your research or refer to the software in a scholarly publication, please cite one or both of the following studies, as relevant to the focus of your work. Your citations help support the continued development of the software and its associated educational research.
+
+- Daloukas, V., Karatrantou, A., Koutromanos, G., & Panagiotakopoulos, C. (2026). Practice package design in computer-assisted learning: Intrinsic interest and delayed retention. *International Journal on Integrating Technology in Education, 15*(3), 15–28. [https://doi.org/10.5121/ijite.2026.15302](https://doi.org/10.5121/ijite.2026.15302)
+- Daloukas, V., Karatrantou, A., Koutromanos, G., & Panagiotakopoulos, C. (2026). Sharing screens during individualised digital game-based practice: Delayed performance and pupil experience in primary classrooms. *International Journal on Integrating Technology in Education, 15*(4), 1–18. [https://doi.org/10.5121/ijite.2026.15401](https://doi.org/10.5121/ijite.2026.15401)
+
+The [citation metadata](../CITATION.cff) provides a preferred citation for the shared-screen study; choose the study or studies most relevant to your research. Citation is encouraged, not a condition of the software licence.
+

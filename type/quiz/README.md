@@ -1,6 +1,8 @@
 # Quiz
 
-Included in Octopus Learning Games **2027010204** (Stable); Quiz subplugin version **2027010202**.
+**English** | [Ελληνικά](README.el.md)
+
+Included in Octopus Learning Games **2027010205** (Stable); Quiz subplugin version **2027010202**.
 
 Create a Moodle question bank category of suitable multiple-choice questions,
 add the Octopus Learning Games activity and select Quiz – Alone, ADuel,
@@ -22,3 +24,7 @@ installation, identity policy, participant backup/restore and Privacy API scope.
 ## Specific feedback
 
 Enable **Show answer-specific feedback** in the activity settings and enter per-answer feedback in the Moodle question bank. Only incorrect submitted choices show their own text. The independent Split seat waits for a server-confirmed review; Majority and Unanimity reveal after agreement, ArgueGraph initial/final feedback at completion and practice feedback after both ballots.
+
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.

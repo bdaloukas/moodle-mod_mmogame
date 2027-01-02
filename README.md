@@ -1,6 +1,6 @@
 # Octopus Learning Games for Moodle
 
-**Component:** `mod_mmogame` · **Release:** `2027010204` · **Maturity:** Stable
+**Component:** `mod_mmogame` · **Release:** `2027010205` · **Maturity:** Stable
 
 Octopus Learning Games is a Moodle activity for game-based practice. Teachers
 create educational games from their Moodle question banks, manage play and
@@ -62,6 +62,9 @@ setting is included in backups and old backups default to No.
   separate download, Node.js or client-side build is required to install it.
   Use the Moodle installation ZIP, not the GitHub repository snapshot (which
   has the repository contents at its root and includes the Actions workflow).
+  After all CI jobs pass, the GitHub Actions **Package Moodle installation ZIP**
+  job publishes a verified installation archive from the tested commit. Download
+  that artifact and extract the inner Moodle ZIP, or attach it to a GitHub Release.
 - Back up the website and its data before an upgrade. Install the ZIP using
   **Site administration → Plugins → Install plugins**, or extract the single
   `mmogame/` directory into `mod/` on Moodle 4.5/5.0 or `public/mod/`
@@ -97,6 +100,8 @@ authenticated admission method instead of bypassing its policy. Shared
 station seats do not automatically identify individual pupils.
 
 ## Data handling and release status
+
+2027010205 adds bilingual game guides and scholarly citations, and addresses the language-string ordering and ESLint warnings reported by GitHub Actions for 2027010204. MultiInput event handling is split into smaller equivalent functions; both AMD source and build are refreshed. Gameplay rules, all eight game-type version numbers and the MultiInput 1.4.0 Windows software remain unchanged. The companion archive has only a README update.
 
 Settings-only Moodle backup/restore is supported across all eight types.
 Participant backup/restore, Privacy API discovery, export and approved
@@ -156,7 +161,9 @@ code or bundled MultiInput 1.4.0. All eight game-type version numbers and
 dependencies are retained. Local checks on the stable package passed: 353 PHP files, complete Moodle-CS,
 66 Node cases, 58 Chromium gate cases and four MultiInput integration runs.
 The GitHub workflow includes a Windows compilation and native self-test job;
-the new full CI matrix remains to be run. Wider
+the 2027010204 full matrix completed with all functional tests passing, but
+strict language-order and AMD lint warnings failed the Moodle jobs. See the
+validation record for details. The corrected 2027010205 commit must pass CI. Wider
 manual acceptance and asset redistribution permissions remain outstanding.
 These checks are evidence of regression coverage,
 not a blanket guarantee of security, accessibility, compatibility or GDPR
@@ -172,6 +179,15 @@ capability and a valid session key, and runs in a delegated transaction.
 Item and person results are separate views. If historical and current
 person-results tables coexist after an upgrade, neither is automatically
 deleted or merged; review their contents before production use.
+
+## Citing Octopus Learning Games
+
+If you use Octopus Learning Games in your research or refer to the software in a scholarly publication, please cite one or both of the following studies, as relevant to the focus of your work. Your citations help support the continued development of the software and its associated educational research.
+
+- Daloukas, V., Karatrantou, A., Koutromanos, G., & Panagiotakopoulos, C. (2026). Practice package design in computer-assisted learning: Intrinsic interest and delayed retention. *International Journal on Integrating Technology in Education, 15*(3), 15–28. [https://doi.org/10.5121/ijite.2026.15302](https://doi.org/10.5121/ijite.2026.15302)
+- Daloukas, V., Karatrantou, A., Koutromanos, G., & Panagiotakopoulos, C. (2026). Sharing screens during individualised digital game-based practice: Delayed performance and pupil experience in primary classrooms. *International Journal on Integrating Technology in Education, 15*(4), 1–18. [https://doi.org/10.5121/ijite.2026.15401](https://doi.org/10.5121/ijite.2026.15401)
+
+The [citation metadata](CITATION.cff) provides a preferred citation for the shared-screen study; choose the study or studies most relevant to your research. Citation is encouraged, not a condition of the software licence.
 
 ## Licensing and credits
 

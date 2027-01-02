@@ -1,203 +1,189 @@
-# Αναγραμματισμός (Anagram)
+# Anagram
 
-> Διανέμεται με το πλήρες Octopus Learning Games **2027010204** (Stable), με έκδοση υποπρόσθετου **2027010202** και στόχο συμβατότητας Moodle 4.5–5.3. Για εγκατάσταση, αναβάθμιση και εκκαθάριση cache βλ. [οδηγίες του mmoGame](../../README.md). Για αντίγραφα ασφαλείας, Privacy API και όρια αποδοχής βλ. [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+**English** | [Ελληνικά](README.el.md)
 
-## Δημιουργία παιχνιδιού
+> Included in Octopus Learning Games **2027010205** (Stable), subplugin version **2027010202**, targeting Moodle 4.5–5.3. See the [installation guide](../../README.md) and [validation record](../../docs/release_validation.md) for installation, upgrade, backup, Privacy API and acceptance limits.
 
-1. Δημιούργησε στην τράπεζα ερωτήσεων μια ερώτηση **Σύντομης απάντησης**. Για παράδειγμα, γράψε ως εκφώνηση «Ποιο φρούτο μεγαλώνει στη μηλιά;» και ως απάντηση με βαθμό 100% τη λέξη «μήλο». Προαιρετικά γράψε στη γενική ανατροφοδότηση ένα στοιχείο όπως «Ξεκινά από μ». Ο παίκτης μπορεί να τη διαβάσει πριν απαντήσει.
-2. Πρόσθεσε δραστηριότητα Octopus Learning Games, επίλεξε κατηγορία και τρόπο παιχνιδιού. Μπορείς να συμπεριλάβεις υποκατηγορίες. Στις μικτές κατηγορίες το παιχνίδι αγνοεί ερωτήσεις άλλων τύπων.
-3. Επίλεξε λογαριασμό Moodle ή είσοδο με PIN και ενεργοποίησε τη δραστηριότητα. Το PIN ακολουθεί τους περιορισμούς πρόσβασης του Octopus Learning Games, μεταξύ άλλων την υποχρεωτική σύνδεση του ιστοτόπου. Για αλλαγή τρόπου παιχνιδιού μετά την πρώτη εγγραφή παίκτη, δημιούργησε νέα δραστηριότητα ώστε να διατηρηθούν χωριστά τα δεδομένα.
-4. Αποθήκευσε και πάτησε **Έναρξη** στη σελίδα του εκπαιδευτικού. Οι μαθητές ανοίγουν τη δραστηριότητα ή τον σύνδεσμο παιχνιδιού, επιλέγουν avatar και χρώματα και πατούν **Έναρξη**. Στα Split, Split Race, Split Coop, Split Relay, Unanimity, Majority και Split Team Race ορίζουν και τον αριθμό παικτών.
+## Create a game
 
-## Επιλογή τρόπου παιχνιδιού
+1. Create a Moodle short-answer question. For example, use the clue “What fruit grows on an apple tree?” with “apple” as a 100%-credit answer. Optionally add a hint to the general feedback; the player can read it before answering.
+2. Add Octopus Learning Games, select the category and mode. Subcategories can be included; other question types in mixed categories are ignored.
+3. Choose Moodle accounts or PIN admission and enable the activity. PIN follows the parent's access restrictions, including enforced site login. Create a new activity to change mode after the first player registration so data remain separate.
+4. Save and start on the teacher page. Players open the activity or game link, select avatars and colours and start. In Split, Split Race, Split Coop, Split Relay, Unanimity, Majority and Split Team Race they also choose the number of seats.
 
-| Τρόπος | Τι συμβαίνει μετά την απάντηση |
+## Choose a mode
+
+| Mode | What happens after an answer |
 |---|---|
-| **Alone** (`anagram-alone`) | Ο μαθητής παίζει ατομικά. Σε λάθος ξαναδοκιμάζει την ίδια λέξη. Μετά από σωστή απάντηση ή παράλειψη το παιχνίδι επιλέγει μία νέα ερώτηση με τη μέθοδο Heuristic ή IRT της δραστηριότητας. |
-| **ADuel** (`anagram-aduel`) | Δύο μαθητές παίζουν σε διαφορετικό χρόνο και από χωριστές συνεδρίες. Ο καθένας υποβάλλει μία απάντηση για κάθε λέξη του κοινού γύρου. |
-| **Split** (`anagram-split`) | Από 1 έως 9 παίκτες μοιράζονται μία συσκευή. Κάθε θέση έχει ανεξάρτητους γύρους έως τεσσάρων λέξεων, βαθμούς και πρόοδο. Το λάθος οδηγεί σε νέα προσπάθεια για την ίδια λέξη. |
-| **Split Race** (`anagram-splitrace`) | Από 2 έως 8 παίκτες παίζουν ταυτόχρονα στην ίδια συσκευή. Βλέπουν την ίδια εκφώνηση και τα ίδια ανακατεμένα γράμματα. Ο καθένας έχει μία προσπάθεια ανά λέξη. |
-| **Split Coop** (`anagram-splitcoop`) | Από 2 έως 8 παίκτες μοιράζονται μία λέξη, μία οθόνη και μία βαθμολογία. Ο καθένας τοποθετεί μόνο τα γράμματά του. |
-| **Split Relay** (`anagram-splitrelay`) | Από 2 έως 8 παίκτες παίρνουν διαδοχικά όλα τα γράμματα της λέξης. Η ομάδα κερδίζει έναν βαθμό μόλις κάποιος βρει τη λύση. |
-| **Unanimity · Ομοφωνία** (`anagram-unanimity`) | Από 2 έως 8 παίκτες σχηματίζουν ανεξάρτητα μία λέξη ο καθένας. Αν οι προτάσεις διαφέρουν, συζητούν και ψηφίζουν ξανά. Η ομάδα βαθμολογείται όταν συμφωνήσουν όλοι. |
-| **Majority · Πλειοψηφία** (`anagram-majority`) | Από 2 έως 8 παίκτες ψηφίζουν στην ίδια οθόνη. Μια λέξη ή το πάσο γίνεται η επιλογή της ομάδας όταν συγκεντρώσει περισσότερες από τις μισές ψήφους. |
-| **Split Team Race · Αγώνας μεταξύ ομάδων** (`anagram-splitteamrace`) | Δύο ομάδες με 4–8 παίκτες συνολικά λύνουν την ίδια λέξη στην ίδια οθόνη. Κάθε παίκτης χειρίζεται μόνο τα γράμματά του. |
+| Alone (`anagram-alone`) | One pupil. Retry the same word after an error; after a correct answer or skip, select a new question using the activity's Heuristic or IRT method. |
+| ADuel (`anagram-aduel`) | Two pupils at different times in separate sessions, one answer per word of the shared round. |
+| Split (`anagram-split`) | 1–9 on one device; independent rounds of up to four words, scores and progress. Errors allow retry. |
+| Split Race (`anagram-splitrace`) | 2–8 simultaneous competitors on one device, same clue and starting scrambled letters, one attempt per player per word. |
+| Split Coop (`anagram-splitcoop`) | 2–8 share one word, screen and score. Each places only their own letters. |
+| Split Relay (`anagram-splitrelay`) | 2–8 take turns with the full letters; the team receives one point when anyone finds the solution. |
+| Unanimity (`anagram-unanimity`) | 2–8 propose words individually, discuss disagreements and repeat voting until everyone agrees. |
+| Majority (`anagram-majority`) | 2–8 vote; a word or pass becomes the team decision when it receives more than half the votes. |
+| Split Team Race (`anagram-splitteamrace`) | Two teams, 4–8 players total, solve the same word on one screen. Each controls only their assigned letters. |
 
-## Πώς παίζεται το Split Team Race
+## Split Team Race
 
-1. Δημιούργησε δραστηριότητα **Αναγραμματισμός - Split Team Race** με κατηγορία ερωτήσεων σύντομης απάντησης. Πάτησε **Έναρξη** στη σελίδα του εκπαιδευτικού.
-2. Σε κάθε υπολογιστή επίλεξε 4 έως 8 παίκτες. Οι θέσεις με μονό αριθμό σχηματίζουν την ομάδα Α και οι θέσεις με ζυγό αριθμό την ομάδα Β. Κάθε ομάδα βλέπει τη δική της σειρά απάντησης δίπλα στο σκορ της.
-3. Η εκφώνηση και το ανακάτεμα είναι κοινά. Κάθε ομάδα παίρνει ολόκληρο το ίδιο σύνολο γραμμάτων. Τα μέλη πατούν με τη σωστή σειρά τα γράμματα που έχουν στη δική τους θέση. Πριν από το τελευταίο γράμμα, κάθε παίκτης μπορεί να αναιρέσει το τελευταίο δικό του γράμμα.
-4. Το τελευταίο γράμμα υποβάλλει την απάντηση. Για πάσο πρέπει να επιλέξουν παράλειψη όλα τα μέλη της συγκεκριμένης ομάδας. Μπορούν να ανακαλέσουν την ψήφο τους. Τοποθέτηση ή αναίρεση γράμματος ακυρώνει τις εκκρεμείς ψήφους μόνο της ομάδας που έκανε την κίνηση.
-5. Μόλις μια ομάδα υποβάλει απάντηση ή πάσο, η προσπάθειά της κλειδώνει και η λέξη της κρύβεται. Η άλλη ομάδα συνεχίζει. Οι κινήσεις πριν την υποβολή είναι ορατές στην κοινή οθόνη.
-6. Όταν τελειώσουν και οι δύο ομάδες, εμφανίζονται η λύση, οι απαντήσεις, η βαθμολογία του γύρου και τα συνολικά σκορ. Πάτησε **Επόμενη λέξη** για να ξεκινήσει ο επόμενος γύρος.
+1. Create Anagram – Split Team Race with a short-answer category and start on the teacher page.
+2. Select 4–8 players per computer. Odd-numbered seats form team A, even-numbered seats team B. Each team sees its own answer sequence beside its score.
+3. Both teams receive the same clue and full set of scrambled letters. Members place letters belonging to their seats in the correct order. Before the final letter, each can undo their own last letter.
+4. The last letter submits the team's answer. To pass, every member of that team must vote to skip; votes can be withdrawn. Placing or undoing a letter cancels pending skip votes only for the team making the move.
+5. On answer or pass, the finished team locks and its word is hidden; the other team continues. Moves before submission are visible on the shared display.
+6. After both teams finish, the solution, answers, round points and totals appear. Select Next word to continue.
 
-| Παίκτες | Θέσεις ομάδας Α | Θέσεις ομάδας Β | Ελάχιστα γράμματα |
-|---|---|---|---|
+| Players | Team A seats | Team B seats | Minimum letters |
+|---|---|---|---:|
 | 4 | 1, 3 | 2, 4 | 2 |
 | 5 | 1, 3, 5 | 2, 4 | 3 |
 | 6 | 1, 3, 5 | 2, 4, 6 | 3 |
 | 7 | 1, 3, 5, 7 | 2, 4, 6 | 4 |
 | 8 | 1, 3, 5, 7 | 2, 4, 6, 8 | 4 |
 
-Κάθε μέλος παίρνει τουλάχιστον ένα πραγματικό γράμμα. Τα κενά και τα σημεία στίξης μοιράζονται μετά τα γράμματα. Η θέση που παίρνει πρώτη γράμμα σε κάθε ομάδα εναλλάσσεται από λέξη σε λέξη. Για δύο ισάριθμες ομάδες επίλεξε 4, 6 ή 8 παίκτες. Για κοινή οθόνη προτίμησε οριζόντια διάταξη.
+Each member receives at least one real letter. Spaces and punctuation are distributed after letters. The seat getting the first letter rotates from word to word in each team. For equal teams choose 4, 6 or 8 players; landscape display is recommended.
 
-### Βαθμολογία και παράδειγμα
+### Scoring and example
 
-| Αποτέλεσμα ομάδας | Βαθμοί |
-|---|---|
-| Πρώτη ή μόνη σωστή απάντηση | 2 |
-| Δεύτερη σωστή απάντηση | 1 |
-| Και οι δύο σωστές στο ίδιο αίτημα του σταθμού | 2 για κάθε ομάδα |
-| Λάθος ή πάσο | 0 |
+| Team result | Points |
+|---|---:|
+| First or only correct answer | 2 |
+| Second correct answer | 1 |
+| Both correct in the same station request | 2 each |
+| Wrong answer or pass | 0 |
 
-Στην εκφώνηση «Έχει δύο ρόδες και πετάλια», η Α υποβάλλει πρώτη «ποδήλατο» και η Β το βρίσκει αργότερα. Το σκορ γίνεται 2–1. Αν στην επόμενη λέξη η Α κάνει λάθος και η Β απαντήσει σωστά, η Β παίρνει 2 βαθμούς και προηγείται με 3–2. Η προτεραιότητα προκύπτει από τη σειρά των αιτημάτων που δέχεται ο διακομιστής. Η σειρά των κινήσεων μέσα στο ίδιο αίτημα δεν δίνει πλεονέκτημα.
+For a clue asking for a pedal-powered two-wheel vehicle, if A submits the correct word first and B later, the score becomes 2–1. If A is wrong next and B correct, B earns 2 and leads 3–2. Priority depends on server request arrival; order within the same request confers no advantage.
 
-### Αποθήκευση και αναφορά εκπαιδευτικού
+### Storage and teacher report
 
-- Ο διακομιστής ελέγχει τη συνεδρία, τη θέση, το κλειδί προσπάθειας, τον αριθμό αναθεώρησης και τον κάτοχο του γράμματος. Απορρίπτει συνολικά ένα αίτημα που περιέχει άκυρη κίνηση. Οι δύο ομάδες έχουν ανεξάρτητες σειρές γραμμάτων και ψήφους.
-- Η ανανέωση ανακτά τις αποθηκευμένες κινήσεις, ακόμη και αν έχει ολοκληρώσει μόνο η μία ομάδα. Ολοκλήρωσε πρώτα την εκκρεμή λέξη για να αλλάξεις αριθμό παικτών. Το σκορ ανήκει στην πλευρά Α ή Β του συγκεκριμένου σταθμού και της συγκεκριμένης περιόδου. Άλλαξε περίοδο για νέα βαθμολογία.
-- Ο εκπαιδευτικός βλέπει πόσες από τις ολοκληρωμένες λέξεις έλυσε τουλάχιστον μία ομάδα. Μια λέξη με δύο σωστές απαντήσεις στον ίδιο σταθμό μετρά μία φορά. Τα ατομικά πεδία βαθμού, ορθότητας και IRT παραμένουν κενά. Το αντίγραφο ασφαλείας Moodle μεταφέρει τις ρυθμίσεις της δραστηριότητας χωρίς τις προσπάθειες των ομάδων.
+- The server verifies session, seat, attempt key, revision and tile ownership. A request containing an invalid move is rejected in its entirety. Each team has separate letter sequences and skip votes.
+- Refresh restores accepted moves, even when only one team has finished. Finish the current word before changing seat count. Scores belong to team A or B in that station and period; start a new period to reset.
+- The teacher sees completed words solved by at least one team. A word solved by both counts once; individual marks, correctness and IRT fields stay empty. Moodle backup transfers settings without team attempts.
 
-## Πώς παίζεται η Πλειοψηφία
+## Majority
 
-1. Δημιούργησε δραστηριότητα Octopus Learning Games με τύπο **Αναγραμματισμός - Πλειοψηφία** ή **Anagram - Majority**. Επίλεξε κατηγορία με ερωτήσεις σύντομης απάντησης και πάτησε **Έναρξη** στη σελίδα του εκπαιδευτικού.
-2. Επιλέξτε 2–8 παίκτες στον ίδιο υπολογιστή. Κάθε θέση έχει τη δική της σειρά από τα ίδια ανακατεμένα γράμματα. Η οθόνη δείχνει πόσες ίδιες ψήφοι χρειάζονται και πόσες προτάσεις έχουν ήδη υποβληθεί.
-3. Κάθε παίκτης σχηματίζει μία λέξη ή επιλέγει **Πάσο**. Το τελευταίο γράμμα υποβάλλει την πρόταση. Η ολοκληρωμένη ψήφος κρύβεται μέχρι να ψηφίσουν όλοι, ακόμη και αν έχει ήδη συγκεντρωθεί πλειοψηφία. Όσο τοποθετούνται τα γράμματα, οι συμπαίκτες μπορούν να δουν τις κινήσεις στην κοινή οθόνη.
-4. Αν καμία επιλογή δεν ξεπεράσει τις μισές ψήφους, εμφανίζονται οι προτάσεις χωρίς αξιολόγηση. Συζητήστε και ψηφίστε ξανά στην ίδια λέξη. Κάθε παίκτης μπορεί να πατήσει **Κρατώ την επιλογή μου**, να σχηματίσει καινούρια λέξη ή να δώσει πάσο.
-5. Όταν προκύψει πλειοψηφία, εμφανίζονται η απόφαση, το πλήθος των ψήφων υπέρ και η λύση. Η σωστή λέξη δίνει **1 βαθμό στην ομάδα**. Η λανθασμένη λέξη ή το πάσο δίνει **0**. Πατήστε **Επόμενη λέξη** για να συνεχίσετε.
+1. Create Anagram – Majority and select a short-answer category; start on the teacher page.
+2. Choose 2–8 players on one computer. Each seat receives its own copy of the same scrambled letters. The display shows the number of matching votes required and proposals submitted.
+3. Each player forms a word or passes. The last letter submits the proposal. The completed vote is hidden until all vote, including when a majority has already been reached. Other pupils may see the placement of letters during play.
+4. If no option exceeds half, proposals appear without correctness feedback. Discuss and vote again on the same word; each can keep the previous choice, form another word or pass.
+5. When a majority is achieved, the decision, supporting vote count and solution appear. Correct decision gives the team **1 point**; wrong or pass gives 0. Select Next word.
 
-| Παίκτες | Ίδιες ψήφοι που απαιτούνται |
-|---|---|
-| 2 ή 3 | 2 |
-| 4 ή 5 | 3 |
-| 6 ή 7 | 4 |
+| Players | Matching votes required |
+|---|---:|
+| 2 or 3 | 2 |
+| 4 or 5 | 3 |
+| 6 or 7 | 4 |
 | 8 | 5 |
 
-Με δύο παίκτες η απόφαση απαιτεί συμφωνία και των δύο. Με τρεις ή περισσότερους μπορεί να προκύψει απόφαση ακόμη και αν διαφωνούν ορισμένοι παίκτες. Ο κανόνας της απόλυτης πλειοψηφίας ισχύει και για το πάσο.
+Two players require agreement from both. With three or more, a decision can occur despite disagreement; the absolute-majority rule also applies to a pass.
 
-**Παράδειγμα με τέσσερις παίκτες**
+**Four-player example.** The Greek clue “Ήθελα να βγω, ___ έβρεχε” (I wanted to go out, ___ it was raining) requires “αλλά” (but), not “άλλα” (other things). Two votes for “αλλά”, one for “άλλα” and one pass do not suffice. If the second vote is 3–1 for “αλλά”, the team earns one point. Unanimity would require another ballot.
 
-Η εκφώνηση είναι «Ήθελα να βγω, ___ έβρεχε.» Δύο παίκτες ψηφίζουν «αλλά», ένας «άλλα» και ένας πάσο. Οι δύο ψήφοι δεν αρκούν, παρότι η λέξη «αλλά» πήρε τις περισσότερες. Στη δεύτερη ψηφοφορία τρεις ψηφίζουν «αλλά» και ένας «άλλα». Η ομάδα κερδίζει έναν βαθμό. Στην Ομοφωνία η ίδια κατανομή 3–1 θα οδηγούσε σε νέα ψηφοφορία.
+### Controls and records in Majority
 
-### Χειρισμός και καταγραφή στην Πλειοψηφία
+- Controls, word comparison and recovery of pending votes are the same as Unanimity. A new period starts a new team score.
+- The server computes the threshold and compares formed words rather than tile IDs; identical tiles are interchangeable. Accents remain significant, and different accepted words are distinct proposals.
+- Each completed word counts once in the teacher report. The joint decision and supporting vote count remain; individual proposals are removed and individual marks remain empty.
 
-- Ισχύουν τα ίδια χειριστήρια, η σύγκριση λέξεων και η ανάκτηση εκκρεμούς ψηφοφορίας όπως στην Ομοφωνία. Η αλλαγή περιόδου ξεκινά νέο ομαδικό σκορ.
-- Ο διακομιστής υπολογίζει το όριο ψήφων. Συγκρίνει τις λέξεις που σχηματίστηκαν, οπότε δύο ίδια πλακίδια μπορούν να ανταλλάξουν θέση. Ο τόνος στη λέξη «άλλα» παραμένει σημαντικός. Διαφορετικές αποδεκτές απαντήσεις μετρούν ως ξεχωριστές προτάσεις.
-- Κάθε ολοκληρωμένη λέξη προσμετράται μία φορά στην αναφορά του εκπαιδευτικού. Το παιχνίδι διατηρεί την κοινή απόφαση και το πλήθος ψήφων υπέρ της, αφαιρεί τις επιμέρους προτάσεις και αφήνει κενή την ατομική βαθμολογία.
+## Unanimity
 
-## Πώς παίζεται η Ομοφωνία
+1. Create Anagram – Unanimity with a short-answer question category and start play.
+2. Choose 2–8 players on one computer. All see the same clue and letter arrangement. Each controls a full copy and can use the hint.
+3. The final letter submits a proposal; Pass proposes skipping. The proposal locks and is hidden until all have voted. During letter placement the shared screen shows progress.
+4. If proposals differ, each seat shows its previous vote. Discuss and vote again. Keep my choice repeats a word, or produce another word or pass. The preceding ballot remains visible until all vote anew. Repeat as needed.
+5. Once everyone agrees, the solution and result appear. Correct joint word earns one team point; incorrect joint word or unanimous pass earns zero. Select Next word.
 
-1. Δημιούργησε νέα δραστηριότητα Octopus Learning Games. Επίλεξε **Αναγραμματισμός - Ομοφωνία** ή **Anagram - Unanimity**, κατηγορία με ερωτήσεις σύντομης απάντησης και **Έναρξη** στη σελίδα του εκπαιδευτικού.
-2. Στον ίδιο υπολογιστή επιλέξτε από 2 έως 8 παίκτες. Όλοι βλέπετε την ίδια εκφώνηση και την ίδια διάταξη γραμμάτων. Κάθε παίκτης χειρίζεται ένα πλήρες αντίγραφο των γραμμάτων και μπορεί να χρησιμοποιήσει τη βοήθεια.
-3. Το τελευταίο γράμμα υποβάλλει την πρόταση. Με **Πάσο** προτείνεις να προσπεράσετε τη λέξη. Η πρόταση κλειδώνει και κρύβεται ώσπου να ψηφίσουν όλοι. Όσο τοποθετείς τα γράμματα, οι συμπαίκτες μπορούν να δουν την πρόοδό σου στην κοινή οθόνη.
-4. Αν οι προτάσεις διαφέρουν, κάθε θέση δείχνει την προηγούμενη ψήφο της. Συζητήστε και ψηφίστε ξανά. Πάτησε **Κρατώ την επιλογή μου** για να επαναλάβεις τη λέξη σου, σχημάτισε μια άλλη λέξη ή επίλεξε **Πάσο**. Ο προηγούμενος γύρος παραμένει ορατός μέχρι να ψηφίσουν όλοι εκ νέου. Μπορείτε να επαναλάβετε τη διαδικασία όσες φορές χρειάζεται.
-5. Όταν συμφωνήσετε, εμφανίζεται η λύση και το αποτέλεσμα. Η σωστή κοινή απάντηση δίνει **1 βαθμό στην ομάδα**. Η λανθασμένη κοινή απάντηση και το ομόφωνο πάσο δίνουν **0 βαθμούς**. Επιλέξτε **Επόμενη λέξη** για να συνεχίσετε.
+**Example.** For the Greek clue asking which fruit grows on an apple tree, two pupils submit “μήλο” and the third “λομή”. All three proposals appear without correctness feedback. In the next ballot two keep their choices and the third forms “μήλο”. One team point is earned; the teacher sees one solved word out of one completed.
 
-**Παράδειγμα με τρεις παίκτες**
+### Controls and records in Unanimity
 
-Η εκφώνηση ζητά το φρούτο που μεγαλώνει στη μηλιά. Δύο παίκτες σχηματίζουν «μήλο» και ο τρίτος «λομή». Μετά την τρίτη υποβολή εμφανίζονται και οι τρεις προτάσεις χωρίς ένδειξη ορθότητας. Στη δεύτερη ψηφοφορία οι δύο κρατούν τη λέξη τους και ο τρίτος σχηματίζει «μήλο». Η ομάδα κερδίζει έναν βαθμό. Ο εκπαιδευτικός βλέπει μία λυμένη λέξη σε μία ολοκληρωμένη.
+- Touch, mouse and gamepads work for each seat. On a controller, arrows select a letter, A places it, B undoes, X repeats the previous word and Y passes. Start or Enter advances after the result.
+- The server compares words according to the question's case-sensitivity setting. Swapping identical tiles does not change agreement. Even if two different words are accepted, all must agree on one.
+- Refresh restores seat count, saved votes, the last completed disagreement ballot and team score. Partial placements are local until submission.
+- Each ballot has its own submission keys. When the word closes, the common answer, result and ballot count remain; individual proposals are removed from word state. Scoring is by station and period, with no individual marks or IRT updates.
 
-### Χειρισμός και καταγραφή στην Ομοφωνία
+## Split Relay
 
-- Κάθε θέση μπορεί να παίξει με αφή, ποντίκι ή χειριστήριο. Στο χειριστήριο τα βέλη επιλέγουν γράμμα, το Α το τοποθετεί, το Β αναιρεί, το Χ επαναλαμβάνει την προηγούμενη λέξη και το Υ δίνει πάσο. Μετά το αποτέλεσμα, το Start ή το Enter προχωρά στην επόμενη λέξη.
-- Ο διακομιστής συγκρίνει τις λέξεις με βάση τη διάκριση πεζών και κεφαλαίων της ερώτησης. Η ανταλλαγή δύο ίδιων γραμμάτων δεν επηρεάζει τη συμφωνία. Ακόμη και αν η ερώτηση δέχεται δύο διαφορετικές σωστές λέξεις, οι παίκτες πρέπει να συμφωνήσουν σε μία από αυτές.
-- Η ανανέωση ανακτά τον ίδιο αριθμό θέσεων, τις αποθηκευμένες ψήφους, την τελευταία ολοκληρωμένη ψηφοφορία σε περίπτωση διαφωνίας και το ομαδικό σκορ. Μισοσχηματισμένες λέξεις παραμένουν τοπικές μέχρι την υποβολή.
-- Κάθε νέα ψηφοφορία έχει δικά της κλειδιά υποβολής. Όταν κλείσει η λέξη, απομένουν η κοινή απάντηση, το αποτέλεσμα και ο αριθμός ψηφοφοριών. Το παιχνίδι διαγράφει τις επιμέρους προτάσεις από την κατάσταση της λέξης. Η βαθμολογία ισχύει ανά σταθμό και περίοδο. Δεν αποδίδεται ατομικός βαθμός και δεν ενημερώνονται οι εκτιμήσεις IRT.
+1. Create Anagram – Split Relay with a short-answer category and start play.
+2. Each team uses one device with a separate PIN session or Moodle account. Choose 2–8 seats and avatars; arrow, colour and number show whose turn it is.
+3. The active player has the full letter set, can reorder, request help or pass. The final letter submits automatically. An incorrect word or pass transfers the same clue and original shuffled tiles to the next player without revealing the solution. Each seat has one attempt per word.
+4. A correct answer earns one team point, even on the last attempt. If everyone fails, reveal for zero. The next player selects Next word; the turn order is circular.
+5. Reconnecting restores active seat, submitted attempts, initial arrangement and group score. Unsubmitted placements are cleared by refresh. The original seat count is restored while a word is open; after finishing, changing seats starts from seat 1 and preserves the station score.
 
-## Πώς παίζεται το Split Relay
+Example: three players receive the apple-tree clue. First forms “λομή”, second finds “μήλο” with the same scrambled letters. One team point is awarded, then the third begins the next word.
 
-1. Δημιούργησε νέα δραστηριότητα Octopus Learning Games και επίλεξε **Αναγραμματισμός - Split Relay**. Διάλεξε κατηγορία με ερωτήσεις σύντομης απάντησης και πάτησε **Έναρξη** στη σελίδα του εκπαιδευτικού.
-2. Κάθε ομάδα ανοίγει τη δραστηριότητα σε μία συσκευή, με δική της συνεδρία PIN ή λογαριασμό Moodle. Επιλέγει από 2 έως 8 θέσεις και ένα avatar ανά θέση. Το βέλος, το χρώμα και ο αριθμός δείχνουν ποιος παίζει.
-3. Ο ενεργός παίκτης βλέπει όλα τα γράμματα. Μπορεί να αλλάζει τη σειρά, να ζητήσει βοήθεια ή να πατήσει **Πάσο**. Το τελευταίο γράμμα υποβάλλει την απάντηση αυτόματα. Σε λάθος ή πάσο η ίδια εκφώνηση και τα ίδια αρχικά πλακίδια περνούν στον επόμενο παίκτη χωρίς αποκάλυψη της λύσης. Κάθε θέση έχει μία προσπάθεια ανά λέξη.
-4. Μόλις κάποιος βρει τη λέξη, η ομάδα κερδίζει **έναν βαθμό**, ακόμη και στην τελευταία προσπάθεια. Αν παίξουν όλοι χωρίς επιτυχία, η λύση εμφανίζεται και η ομάδα παίρνει μηδέν βαθμούς. Ο επόμενος παίκτης επιλέγει **Επόμενη λέξη** και αρχίζει με νέα εκφώνηση. Η σειρά είναι κυκλική.
-5. Η επανασύνδεση ανακτά την ενεργή θέση, τις προσπάθειες που έχουν ήδη υποβληθεί, την αρχική διάταξη και το ομαδικό σκορ. Τα γράμματα που τοποθετήθηκαν τοπικά πριν από την υποβολή καθαρίζονται με την ανανέωση. Για ανοιχτή λέξη το παιχνίδι επαναφέρει τον αρχικό αριθμό θέσεων. Αν αλλάξει ο αριθμός παικτών μετά το τέλος της λέξης, η σειρά ξεκινά από τη θέση 1 και η βαθμολογία του σταθμού διατηρείται.
+### Relay controls and records
 
-**Παράδειγμα με τρεις παίκτες.** Η εκφώνηση είναι «Ποιο φρούτο μεγαλώνει στη μηλιά;». Ο πρώτος παίκτης σχηματίζει «λομή». Ο δεύτερος βλέπει τα ίδια ανακατεμένα γράμματα και σχηματίζει «μήλο». Η ομάδα παίρνει έναν βαθμό. Ο τρίτος παίκτης ξεκινά την επόμενη λέξη.
+- The common keyboard controls the active seat: letters, 1–9, arrows/Enter, Backspace to undo, Esc to pass; Enter after results. Touch/mouse also work.
+- Standard gamepad: directions and A to select, B undo, Y pass. After a word closes, the next player's controller advances with Start or A.
+- The server verifies seat and attempt key. Seats are not proof of which physical pupil holds the controller or operates the keyboard.
+- Less-frequent station questions are preferred; immediate repetition is avoided if possible. Even a word with only two distinct letters can be played by eight pupils.
+- The teacher sees solved/completed words, each counted once. Scores belong to station and period, with no individual grades or IRT updates. A new period starts from seat 1 at zero.
 
-### Χειρισμός και καταγραφή στο Relay
+## Split Coop
 
-- Το κοινό πληκτρολόγιο χειρίζεται την ενεργή θέση. Χρησιμοποίησε γράμματα, αριθμούς 1–9 ή βέλη και Enter, Backspace για αναίρεση και Esc για πάσο. Μετά το αποτέλεσμα, το Enter ανοίγει την επόμενη λέξη. Λειτουργούν επίσης η αφή και το ποντίκι.
-- Σε τυπικό χειριστήριο χρησιμοποίησε τις κατευθύνσεις και A για επιλογή, B για αναίρεση και Y για πάσο. Μετά τη λήξη της λέξης το χειριστήριο του επόμενου παίκτη συνεχίζει με Start ή A.
-- Ο διακομιστής επαληθεύει τη θέση και το κλειδί προσπάθειας πριν δεχτεί μία ενέργεια. Οι θέσεις αντιστοιχούν σε χειριστήρια και μοιράζονται μία συσκευή. Το παιχνίδι δεν μπορεί να εξακριβώσει ποιο άτομο κρατά το χειριστήριο ή χρησιμοποιεί το κοινό πληκτρολόγιο.
-- Το παιχνίδι προτιμά λιγότερο συχνές ερωτήσεις για τον σταθμό και αποφεύγει την αμέσως προηγούμενη ερώτηση όταν υπάρχει εναλλακτική. Ακόμη και μια λέξη με δύο διαφορετικά γράμματα μπορεί να παιχτεί από οκτώ άτομα.
-- Ο εκπαιδευτικός βλέπει τις λυμένες προς τις ολοκληρωμένες λέξεις. Κάθε λέξη μετρά μία φορά. Το σκορ ανήκει στον σταθμό και στην περίοδο. Δεν αποδίδεται ατομικός βαθμός και δεν ενημερώνονται οι εκτιμήσεις IRT. Η νέα περίοδος ξεκινά από την πρώτη θέση με μηδενικό σκορ.
+1. Create Anagram – Split Coop. Each team uses its own device with a distinct PIN session or Moodle account. After the teacher starts, choose 2–8 seats and one avatar per seat.
+2. All see one clue and common answer slots. For example, the Greek solution ΘΑΛΑΣΣΑ (sea) may give one pupil Σ, Α, Θ, Α and another Λ, Σ, Α. They place their own tiles in the required order, without mandatory alternation.
+3. Each seat controls only its own tiles. The number and colour of placed letters identify their source seat. Undo removes the last letter from that seat and preserves the order of other letters.
+4. The game checks automatically. Correct gives one team point; incorrect returns all tiles to their owners for retry without penalty or revealing the solution. A skip vote remains until withdrawn or someone changes the word. Unanimous skip reveals for zero. Select Next word.
+5. Resume accepted moves using the same station identity. An open word requires the original seat count. Changing size after completion preserves station points. Use a new period or different session for a fresh group score.
 
-## Πώς παίζεται το Split Coop
+### Word selection and records
 
-1. Δημιούργησε νέα δραστηριότητα Octopus Learning Games και επίλεξε **Αναγραμματισμός - Split Coop**. Κάθε ομάδα χρησιμοποιεί δική της συσκευή με ξεχωριστή συνεδρία PIN ή λογαριασμό Moodle. Αφού ο εκπαιδευτικός πατήσει **Έναρξη**, η ομάδα επιλέγει 2–8 παίκτες και ένα avatar ανά θέση.
-2. Όλοι βλέπουν την ίδια εκφώνηση και μία κοινή σειρά κενών θέσεων. Για την εκφώνηση «Αλμυρό νερό που περιβάλλει ένα νησί» και τη λέξη **ΘΑΛΑΣΣΑ**, μια πιθανή μοιρασιά είναι **Σ, Α, Θ, Α** και **Λ, Σ, Α**. Ο πρώτος παίκτης βάζει το Θ, ο δεύτερος το Α και το Λ, ο πρώτος το Α και το Σ, ο δεύτερος το Σ και ο πρώτος το τελευταίο Α. Δεν χρειάζεται να εναλλάσσονται υποχρεωτικά.
-3. Κάθε θέση χειρίζεται μόνο τα δικά της πλακίδια. Ο αριθμός και το χρώμα κάθε τοποθετημένου γράμματος δείχνουν από ποια θέση προήλθε. Η **Αναίρεση** αφαιρεί το τελευταίο γράμμα της συγκεκριμένης θέσης και διατηρεί τη σειρά των υπόλοιπων γραμμάτων.
-4. Το παιχνίδι ελέγχει αυτόματα τη συμπληρωμένη λέξη. Στη σωστή σειρά δίνει **έναν βαθμό στην ομάδα**. Σε λάθος επιστρέφει όλα τα πλακίδια στους κατόχους τους για νέα προσπάθεια χωρίς ποινή ή αποκάλυψη της λύσης. Η **Ψήφος για παράλειψη** ισχύει ώσπου ο παίκτης να την ανακαλέσει ή κάποιος να αλλάξει τη λέξη. Η ομόφωνη παράλειψη δείχνει τη λύση και δίνει μηδέν βαθμούς. Πατήστε **Επόμενη λέξη** για να συνεχίσετε.
-5. Για την ανάκτηση αποθηκευμένων κινήσεων ανοίξτε την ίδια δραστηριότητα με την ίδια ταυτότητα σταθμού. Αν υπάρχει ανοιχτή λέξη, το παιχνίδι ζητά τον αρχικό αριθμό παικτών. Η αλλαγή μεγέθους μετά την ολοκλήρωση της λέξης διατηρεί τους βαθμούς του σταθμού. Για νέα ομάδα με μηδενική βαθμολογία χρησιμοποιήστε διαφορετική συνεδρία ή νέα περίοδο.
+- At least one real letter is needed per player; spaces, digits and punctuation do not count towards the minimum. For eight players, “ποδήλατο” (bicycle) is an example of a suitable Greek answer. If material is insufficient, reduce seats or add longer words.
+- Tile counts differ by at most one; the first recipient rotates. Less-frequent questions in the period are preferred for the station, excluding the previous question if alternatives exist.
+- Shared scoring applies regardless of the activity's Heuristic/IRT setting. Individual correctness, marks and IRT parameters remain empty. Teachers see solved/completed words for groups, counting each completed word once regardless of seat count.
+- The server verifies session, seat, attempt key, revision and tile ownership on every update. The game distinguishes seats but does not individually identify the person operating them.
 
-### Επιλογή λέξεων και καταγραφή
+### Split Coop controls
 
-- Χρειάζεται τουλάχιστον ένα πραγματικό γράμμα για κάθε παίκτη. Τα κενά, οι αριθμοί και τα σημεία στίξης δεν μετρούν στο ελάχιστο. Για οκτώ παίκτες αρκεί π.χ. το «ποδήλατο». Όταν λείπουν κατάλληλες λέξεις, επιλέξτε λιγότερους παίκτες ή προσθέστε μεγαλύτερες λέξεις.
-- Η διαφορά στο πλήθος των πλακιδίων ανά θέση είναι το πολύ ένα. Το παιχνίδι εναλλάσσει τη θέση που παίρνει πρώτη πλακίδιο. Προτιμά τις λιγότερο συχνές ερωτήσεις της τρέχουσας περιόδου για τον σταθμό και αποφεύγει την αμέσως προηγούμενη ερώτηση όταν υπάρχει εναλλακτική.
-- Η ομάδα χρησιμοποιεί κοινή βαθμολογία ανεξάρτητα από τη γενική ρύθμιση επιλογής Heuristic ή IRT. Η λειτουργία διατηρεί κενά τα πεδία ατομικής ορθότητας, βαθμού και παραμέτρων IRT. Ο εκπαιδευτικός βλέπει τις λυμένες προς τις ολοκληρωμένες λέξεις όλων των ομάδων. Κάθε ολοκληρωμένη λέξη μετρά μία φορά, ακόμη και αν συμμετείχαν οκτώ παίκτες.
-- Ο διακομιστής επαληθεύει σε κάθε ενημέρωση τη συνεδρία, τη θέση, το κλειδί προσπάθειας, τον αριθμό αναθεώρησης και την κυριότητα του πλακιδίου. Η ομάδα μοιράζεται μία συσκευή. Ο έλεγχος διακρίνει τις θέσεις παιχνιδιού, αλλά δεν ταυτοποιεί ποιο φυσικό πρόσωπο πατά τα πλήκτρα ή αγγίζει την οθόνη.
-
-### Χειριστήρια του Split Coop
-
-| Ενέργεια | Πληκτρολόγιο | Χειριστήριο τυπικής αντιστοίχισης |
+| Action | Keyboard | Standard controller |
 |---|---|---|
-| Επιλογή πλακιδίου | 1–9 επάνω για τον πρώτο παίκτη, 1–9 στο αριθμητικό πληκτρολόγιο για τον δεύτερο | Βέλη ή μοχλός και A |
-| Αναίρεση | 0 στην αντίστοιχη σειρά ή Backspace στην ενεργή θέση | B |
-| Ψήφος ή ανάκληση | Tab και Enter στο κουμπί της θέσης | Y |
-| Συνέχεια μετά τη λύση | Enter | Start ή A |
+| Select tile | 1–9 top row for seat 1; numeric keypad 1–9 for seat 2 | Arrows/stick + A |
+| Undo | 0 on corresponding row, or Backspace on active seat | B |
+| Vote or withdraw | Tab and Enter on seat button | Y |
+| Continue after result | Enter | Start or A |
 
-Η αφή και το ποντίκι λειτουργούν σε όλες τις θέσεις. Τα γράμματα του πληκτρολογίου και τα βέλη με Enter αφορούν την ενεργή θέση. Για την εμφάνιση βοήθειας από την τράπεζα, ανοίξτε τη **Βοήθεια** κάτω από την εκφώνηση.
+Touch and mouse work in all seats. Letter keys and arrows/Enter apply to the active seat. Open Help below the clue for general feedback.
 
-## Πώς παίζεται το Split Race
+## Split Race
 
-1. Δημιούργησε νέα δραστηριότητα και επίλεξε **Αναγραμματισμός - Split Race**. Δώσε τον σύνδεσμο στους μαθητές. Κάθε ομάδα ανοίγει τον σύνδεσμο σε μία συσκευή και επιλέγει 2 έως 8 παίκτες. Κάθε ομάδα χρειάζεται δική της συνεδρία με PIN ή διαφορετικό λογαριασμό Moodle.
-2. Όλοι ξεκινούν με την ίδια διάταξη γραμμάτων. Κάθε παίκτης μπορεί να ανακατέψει τα δικά του γράμματα και να διορθώσει την επιλογή του μέχρι να τοποθετήσει το τελευταίο γράμμα. Τότε υποβάλλει αυτόματα τη λέξη. Μπορεί επίσης να πατήσει **Παράλειψη**.
-3. Η θέση κλειδώνει μόλις υποβληθεί η απάντηση. Η ολοκληρωμένη λέξη εξαφανίζεται από τη θέση του παίκτη. Στο επάνω μέρος της οθόνης φαίνεται πόσοι έχουν απαντήσει. Το παιχνίδι αποκαλύπτει τη λύση και ενημερώνει βαθμούς και πρόοδο μόνο αφού απαντήσουν ή παραλείψουν τη λέξη όλοι οι παίκτες.
-4. Η πρώτη σωστή απάντηση δίνει **2 βαθμούς**. Αν οι πρώτες σωστές απαντήσεις φτάσουν μαζί στο ίδιο αίτημα, όλοι όσοι τις έδωσαν παίρνουν από 2 βαθμούς. Κάθε επόμενη σωστή απάντηση δίνει **1 βαθμό**. Το λάθος και η παράλειψη δίνουν **0**. Η θέση στην κατάταξη υπολογίζεται με βάση τους συνολικούς βαθμούς των παικτών που μοιράζονται την οθόνη.
-5. Πάτησε το κοινό κουμπί **Επόμενη λέξη** για να ξεκινήσει η επόμενη αναμέτρηση. Αν υπάρχουν τουλάχιστον δύο κατάλληλες ερωτήσεις, το παιχνίδι αποφεύγει την άμεση επανάληψη της ίδιας ερώτησης.
+1. Create Anagram – Split Race and share the link. Each group uses one device, 2–8 players and a separate PIN session or Moodle account.
+2. All start with identical shuffled tiles. Each can reshuffle and correct until placing the last letter, which submits automatically, or select Skip.
+3. Submission locks the seat and hides its word. The display shows the submitted count. Solution, points and progress appear only after everyone answers or skips.
+4. The first correct answer earns 2 points. If initial correct answers arrive in the same request, each receives 2; later correct answers earn 1. Errors/skips get 0. Rank uses accumulated points among seats on the shared screen.
+5. Next word starts a new race. With at least two eligible questions, immediate repetition is avoided.
 
-Η ανανέωση της σελίδας ανακτά τις υποβολές και το τελευταίο ολοκληρωμένο αποτέλεσμα.
-Για να αλλάξεις τον αριθμό παικτών, ολοκλήρωσε πρώτα την τρέχουσα λέξη.
-Αν κάποιος αποχωρήσει, πάτησε **Παράλειψη** στη θέση του. Έπειτα πάτησε
-**Επιλογή παικτών** και διάλεξε νέο αριθμό. Οι βαθμοί των θέσεων
-διατηρούνται στην ίδια περίοδο. Για καινούργια ομάδα με μηδενική βαθμολογία
-ξεκίνησε νέα περίοδο από τη σελίδα του εκπαιδευτικού.
+Refresh restores submissions and the last completed result. Finish the current word before changing seats; if someone leaves, skip their seat, then select players and choose the new count. Seat scores remain in the same period; for a fresh group score start a new period. Example: the first player is incorrect, the third correct first and the second correct later; points are 0, 1 and 2 for seats 1, 2 and 3.
 
-Για παράδειγμα, τρεις παίκτες βλέπουν τα γράμματα «λ, ο, μ, ή». Ο πρώτος
-σχηματίζει «λομή», ο τρίτος βρίσκει τη λέξη «μήλο» και στη συνέχεια τη
-βρίσκει και ο δεύτερος. Μόλις ολοκληρωθούν οι υποβολές, ο πρώτος παίκτης
-παίρνει 0 βαθμούς, ο δεύτερος 1 και ο τρίτος 2.
+## ADuel
 
-## Πώς παίζεται το ADuel
+- The first player solves up to four distinct questions. After completion the round is available to another player in the same activity and period. The player can start the next round without waiting.
+- The second player gets identical words in the same order and the initial letter arrangement, may reshuffle locally, and cannot play against themself.
+- Final-letter placement submits automatically; corrections are permitted before submission. An error/skip reveals the solution and advances; there is no time limit.
+- Each word solved by both gives one point each. Solved exclusively gives two to the successful player; neither gets zero. The first player's extra point appears after the second player's corresponding answer.
+- The second sees the opponent's score only for already answered words. The final result updates and the last completed duel appears in the next round.
+- Test PIN with distinct browser profiles or devices; tabs in the same profile share identity. Use separate Moodle accounts when logged in.
+- For example, A solves words 1, 2, 3 and B solves 2, 3, 4. A starts with three points; final score is 4–4.
+- A changed or withdrawn question before matching prevents an old round being used for comparison. Teachers see completed duels and waiting challenges.
 
-- Ο πρώτος παίκτης λύνει έως τέσσερις διαφορετικές ερωτήσεις. Όταν τελειώσει, ο γύρος του γίνεται διαθέσιμος για άλλον παίκτη της ίδιας δραστηριότητας και περιόδου. Μπορεί να πατήσει **Επόμενος γύρος** χωρίς να περιμένει.
-- Ο δεύτερος παίκτης μπορεί να παίξει απευθείας έναν διαθέσιμο γύρο. Βλέπει τις ίδιες λέξεις, με την ίδια σειρά και την ίδια αρχική διάταξη των γραμμάτων. Μπορεί να ανακατέψει τα γράμματα τοπικά. Ο παίκτης δεν μπορεί να παίξει εναντίον του εαυτού του.
-- Ο έλεγχος γίνεται όταν τοποθετηθεί το τελευταίο γράμμα. Πριν από την υποβολή επιτρέπονται διορθώσεις. Σε λάθος ή παράλειψη εμφανίζεται η λύση και ο παίκτης προχωρά. Δεν υπάρχει χρονικό όριο.
-- Για κάθε λέξη που λύνουν και οι δύο, παίρνουν από έναν βαθμό. Όταν τη λύνει μόνο ένας, εκείνος παίρνει δύο βαθμούς. Όταν δεν τη λύνει κανένας, παίρνουν μηδέν. Ο πρώτος παίκτης παίρνει τον επιπλέον βαθμό μόλις καταγραφεί η αντίστοιχη απάντηση του δεύτερου.
-- Ο δεύτερος παίκτης βλέπει το σκορ αντιπάλου μόνο για τις λέξεις στις οποίες έχει ήδη απαντήσει. Το τελικό αποτέλεσμα ενημερώνεται αυτόματα και η τελευταία ολοκληρωμένη μονομαχία εμφανίζεται στον επόμενο γύρο.
-- Για δοκιμή με PIN άνοιξε τον ίδιο σύνδεσμο σε δύο διαφορετικά προφίλ περιηγητή ή σε δύο συσκευές. Δύο συνηθισμένες καρτέλες του ίδιου προφίλ μοιράζονται την ταυτότητα του παίκτη. Με σύνδεση Moodle χρησιμοποίησε δύο διαφορετικούς λογαριασμούς.
-- Για να δοκιμάσεις την ενημέρωση βαθμών, ολοκλήρωσε πρώτα τον γύρο του Α και έπειτα ξεκίνησε τον Β. Αν ο Α λύσει τις λέξεις 1, 2, 3 και ο Β τις 2, 3, 4, ο Α ξεκινά με τρεις βαθμούς και το τελικό σκορ γίνεται 4–4.
-- Αν αποσυρθεί ή αντικατασταθεί μια ερώτηση πριν από την αντιστοίχιση, ο παλιός γύρος δεν χρησιμοποιείται για σύγκριση. Ο εκπαιδευτικός βλέπει πόσες μονομαχίες έχουν ολοκληρωθεί και πόσες προκλήσεις περιμένουν αντίπαλο.
+## Common rules
 
-## Κοινοί κανόνες
+- Letters come from the first eligible 100%-credit answer. Other full-credit answers formed from the same letters are accepted. Question case sensitivity applies.
+- Answers require at least one letter and two distinct characters, up to 100 characters after Unicode normalisation. Asterisk patterns, backslash, inequality symbols and control characters are excluded. Accents and repeated letters are preserved; space appears as ␣. Clues and hints are plain text.
+- Select letters in order. In Split Coop and Split Team Race use the seat's Undo; otherwise click a placed letter to return it. The last letter submits automatically. Unanimity and Majority score only after all votes and a decision.
+- In Alone and Split correct answers award one point. Wrong answers reshuffle the same word without penalty; skip reveals for zero.
+- Points accumulate across repetitions. In the four individually scored modes, progress counts distinct questions with a correct latest answer. An error or skip can reduce the counter until the next correct answer.
+- Refresh restores pending word and saved seat score. Split Coop and Split Team Race store accepted moves on the server; in other modes incomplete moves remain local until submitted.
+- Teachers can pause, display results and change period; each period has separate progress.
 
-- Τα γράμματα προέρχονται από την πρώτη κατάλληλη απάντηση με βαθμό 100%. Το παιχνίδι δέχεται και άλλες πλήρως σωστές απαντήσεις που σχηματίζονται με τα ίδια γράμματα. Σέβεται τη ρύθμιση διάκρισης πεζών και κεφαλαίων.
-- Χρησιμοποιούνται απαντήσεις με τουλάχιστον ένα γράμμα και δύο διαφορετικούς χαρακτήρες, έως 100 χαρακτήρες μετά την κανονικοποίηση Unicode. Αποκλείονται τα μοτίβα με αστερίσκο, η ανάστροφη κάθετος, τα σύμβολα ανισότητας και οι χαρακτήρες ελέγχου. Οι τόνοι και τα διπλά γράμματα διατηρούνται. Το κενό εμφανίζεται ως ␣. Η εκφώνηση και η βοήθεια εμφανίζονται ως απλό κείμενο.
-- Επίλεξε τα γράμματα με τη σειρά. Στο Split Coop και στο Split Team Race χρησιμοποίησε την Αναίρεση της θέσης σου. Στα άλλα modes πάτησε ένα τοποθετημένο γράμμα για να το επιστρέψεις. Το τελευταίο γράμμα υποβάλλει αυτόματα την απάντηση. Στην Ομοφωνία και την Πλειοψηφία η ομάδα βαθμολογείται μόνο όταν προκύψει απόφαση μετά την ψήφο όλων.
-- Στα Alone και Split η σωστή απάντηση δίνει έναν βαθμό. Σε λάθος, η ίδια λέξη εμφανίζεται ξανά ανακατεμένη χωρίς αφαίρεση βαθμού. Η παράλειψη δείχνει τη λύση χωρίς βαθμό.
-- Οι βαθμοί αθροίζονται και στις επαναλήψεις. Στα τέσσερα modes με ατομική βαθμολογία η πρόοδος μετρά διαφορετικές ερωτήσεις με σωστή τελευταία απάντηση. Ένα λάθος ή παράλειψη μπορεί να μειώσει τον μετρητή μέχρι την επόμενη επιτυχία.
-- Η ανανέωση ανακτά την εκκρεμή λέξη και την αποθηκευμένη βαθμολογία της θέσης. Το Split Coop και το Split Team Race αποθηκεύουν κάθε αποδεκτή κίνηση στον διακομιστή. Στα άλλα modes οι ημιτελείς κινήσεις παραμένουν τοπικές μέχρι την υποβολή.
-- Ο εκπαιδευτικός μπορεί να διακόψει προσωρινά το παιχνίδι, να εμφανίσει αποτελέσματα ή να αλλάξει περίοδο. Κάθε περίοδος διατηρεί χωριστή πρόοδο.
+## Controls
 
-## Χειρισμός
+Use touch, mouse or keyboard. Clicking a panel selects the active seat; Backspace undoes; arrows and Enter navigate/select letters. In Split, Split Race, Split Coop, Split Team Race, Unanimity and Majority the top number row 1–9 belongs to the first seat and numeric keypad numbers to the second, when present. A compatible gamepad supports directional selection, select/undo, the top button for skip/pass/vote and Start to begin.
 
-Η επιλογή γίνεται με αφή, ποντίκι ή πληκτρολόγιο. Με κλικ σε ένα τμήμα της
-οθόνης επιλέγεις ποιος παίκτης χειρίζεται τα γράμματα. Με Backspace αναιρείς
-την τελευταία επιλογή. Τα βέλη και το Enter μετακινούν και επιλέγουν γράμματα.
-Στα Split, Split Race, Split Coop, Split Team Race, Unanimity και Majority τα πλήκτρα 1–9 της επάνω σειράς αντιστοιχούν στις θέσεις του πρώτου παίκτη,
-ενώ οι αριθμοί του αριθμητικού πληκτρολογίου αντιστοιχούν στον δεύτερο όταν υπάρχει.
-Για συμβατό χειριστήριο χρησιμοποιούνται οι κατευθύνσεις, τα πλήκτρα επιλογής
-και αναίρεσης, το πάνω πλήκτρο για παράλειψη, πάσο ή ψήφο και το Start για έναρξη.
+For verification, run corresponding PHPUnit/Behat suites in the separate environment described in the [validation record](../../docs/release_validation.md).
 
-Για ελέγχους χρησιμοποίησε την αντίστοιχη σουίτα PHPUnit/Behat στο απομονωμένο περιβάλλον που περιγράφεται στην [τεκμηρίωση ελέγχων](../../docs/release_validation.md).
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.

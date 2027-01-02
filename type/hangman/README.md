@@ -1,6 +1,8 @@
 # Hangman
 
-Included in Octopus Learning Games **2027010204** (Stable), Hangman subplugin version **2027010202**, targeting Moodle 4.5–5.3; see the parent validation record for prior and pending CI checks.
+**English** | [Ελληνικά](README.el.md)
+
+Included in Octopus Learning Games **2027010205** (Stable), Hangman subplugin version **2027010202**, targeting Moodle 4.5–5.3; see the parent validation record for prior and pending CI checks.
 Install the full activity module using the [parent installation guide](../../README.md).
 Hangman supports one or two seats in Alone and ADuel and one in Step.
 The expanded full-width chooser supports the existing seat limits.
@@ -27,3 +29,7 @@ see the [current release validation](../../docs/release_validation.md).
 Do not assume individual attribution to pupils sharing a device. Native
 Hangman regression coverage is part of the complete validated PHPUnit and
 Behat suites. Use the dedicated test environment described in that document.
+
+## Citation
+
+Please see [Citing Octopus Learning Games](../../README.md#citing-octopus-learning-games) for the relevant scholarly publications.
